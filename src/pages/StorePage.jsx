@@ -1,23 +1,35 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import {
-  MapPin, Package, ShieldCheck, MessageCircle, Phone,
+  MapPin, Package, ShieldCheck, Phone, Search,
   Mail, Star, Award, Users,
   ChevronRight, Globe, Calendar, Building2, Tag, LogIn, Store, Heart,
-  Camera, BarChart3, Settings, Pencil, ShoppingCart, Megaphone,
-  Check, Sparkles, ImageIcon, FileText,
+  Camera, BarChart3, Settings, Pencil, AlertTriangle,
+  Check, Sparkles, ImageIcon, FileText, Plus, Trash2, X,
+  Upload, Landmark, Clock, Paperclip, Trophy, Flame,
 } from 'lucide-react';
 import { useFollow } from '../context/FollowContext';
-import { useMessages } from '../context/MessageContext';
+import { useApplications } from '../context/ApplicationContext';
 import { useAuth } from '../context/AuthContext';
 import { companies, products } from '../data/mockData';
 import VerificationBadge from '../components/ui/VerificationBadge';
+import FeaturedBadge from '../components/ui/FeaturedBadge';
+import RecognitionsGrid from '../components/ui/RecognitionsGrid';
+import { buildRecognitions, getShowRecognitions, setShowRecognitions, getHiddenRecognitions, toggleRecognition } from '../utils/recognitions';
+import { buildMonthlyRanking, buildProductMonthlyRanking } from '../utils/monthlyRanking';
 import { ProductCard } from '../components/home/FeaturedProducts';
+import AddProductModal from '../components/ui/AddProductModal';
+import EditProfileModal from '../components/ui/EditProfileModal';
+import ProductDetailModal from '../components/ui/ProductDetailModal';
+
+const isRealImage = (v) => typeof v === 'string' && (v.startsWith('data:image') || v.startsWith('http://') || v.startsWith('https://'));
+const normalize = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 const tabs = [
   { id: 'about', label: 'Acerca de la Empresa' },
   { id: 'catalog', label: 'Catálogo de Productos' },
   { id: 'certifications', label: 'Certificaciones y Contacto' },
+  { id: 'recognitions', label: 'Reconocimientos' },
 ];
 
 // ── ABOUT TAB ──────────────────────────────────────────────
@@ -97,9 +109,55 @@ function AboutTab({ company }) {
 }
 
 // ── CATALOG TAB ────────────────────────────────────────────
-function CatalogTab({ companyProducts }) {
+function CatalogTab({ companyProducts, featuredProducts = [] }) {
+  const [selected, setSelected] = useState(null);
+  const featuredIds = new Set(featuredProducts.map((p) => p.id));
   return (
     <div>
+      {featuredProducts.length > 0 ? (
+        <>
+          {/* ── Productos Destacados del Mes ── */}
+          <div className="mb-4 rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 p-4 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-400 to-amber-500 flex items-center justify-center shadow-md flex-shrink-0">
+              <Flame className="w-4.5 h-4.5 text-white" />
+            </div>
+            <div>
+              <h3 className="font-bold text-stone-800 text-sm" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                Productos Destacados del Mes
+              </h3>
+              <p className="text-[11px] text-stone-500">
+                Todos los meses evaluamos los productos según las solicitudes de los compradores, las calificaciones y su calidad.
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+            {featuredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} onSelect={setSelected} storeView isFeatured />
+            ))}
+          </div>
+
+          {/* Separador hacia el catálogo completo */}
+          <div className="flex items-center gap-4 mt-10 mb-5">
+            <span className="h-px flex-1 bg-stone-200" />
+            <span className="text-[10px] font-bold text-stone-500 uppercase tracking-widest flex items-center gap-1.5">
+              <Package className="w-3.5 h-3.5" />
+              Todos los productos
+            </span>
+            <span className="h-px flex-1 bg-stone-200" />
+          </div>
+        </>
+      ) : (
+        <div className="mb-8 rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center">
+          <div className="w-12 h-12 mx-auto rounded-xl bg-stone-100 flex items-center justify-center mb-3">
+            <Sparkles className="w-5 h-5 text-stone-400" />
+          </div>
+          <h3 className="font-semibold text-stone-700 text-sm">Aún no cuenta con productos destacados del mes</h3>
+          <p className="text-stone-400 text-xs mt-1 max-w-md mx-auto">
+            Cada mes elegimos los mejores productos según las calificaciones de los compradores y su calidad. Vuelve a revisar este perfil el próximo mes.
+          </p>
+        </div>
+      )}
+
       <div className="flex items-center justify-between mb-5">
         <h3 className="font-bold text-stone-700 text-sm">
           {companyProducts.length} productos disponibles
@@ -108,9 +166,10 @@ function CatalogTab({ companyProducts }) {
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
         {companyProducts.map((product) => (
-          <ProductCard key={product.id} product={product} />
+          <ProductCard key={product.id} product={product} onSelect={setSelected} storeView isFeatured={featuredIds.has(product.id)} />
         ))}
       </div>
+      <ProductDetailModal product={selected} onClose={() => setSelected(null)} storeView />
     </div>
   );
 }
@@ -187,20 +246,51 @@ function CertificationsTab({ company }) {
   );
 }
 
+// ── RECOGNITIONS TAB ───────────────────────────────────────
+function RecognitionsTab({ company }) {
+  const topIds = useMemo(() => new Set(buildMonthlyRanking(companies).slice(0, 6).map((r) => r.company.id)), []);
+  const items = buildRecognitions(company, topIds);
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className="w-9 h-9 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
+          <Trophy className="w-4.5 h-4.5 text-amber-600" />
+        </div>
+        <div>
+          <h3 className="font-bold text-stone-800 text-base">Reconocimientos</h3>
+          <p className="text-stone-400 text-xs">Trofeos y logros ganados dentro de AgroSync.</p>
+        </div>
+        <span className="ml-auto px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">
+          {items.length} logros
+        </span>
+      </div>
+      <RecognitionsGrid items={items} />
+    </div>
+  );
+}
+
 // ── MI LOCAL (LOGGED IN) ────────────────────────────────────
 const setupItems = [
-  { id: 'logo', icon: Camera, label: 'Sube el logo de tu empresa', hint: 'Usa el botón de la cámara sobre tu logo' },
-  { id: 'banner', icon: ImageIcon, label: 'Ponle un banner a tu local', hint: 'Usa el botón "Cambiar banner" arriba' },
-  { id: 'info', icon: FileText, label: 'Cuenta la historia de tu empresa', hint: 'Qué exportas y hacia dónde' },
+  { id: 'logo', icon: Camera, label: 'Sube el logo de tu empresa', hint: 'Se sube en "Editar perfil"' },
+  { id: 'banner', icon: ImageIcon, label: 'Ponle un banner a tu local', hint: 'Se sube en "Editar perfil"' },
+  { id: 'info', icon: FileText, label: 'Cuenta la historia de tu empresa', hint: 'Editala en "Editar perfil"' },
   { id: 'producto', icon: Package, label: 'Publica tu primer producto', hint: 'Tu catálogo sale al Marketplace' },
-  { id: 'certificaciones', icon: ShieldCheck, label: 'Añade tus certificaciones', hint: 'Genera confianza en tus clientes' },
+  { id: 'certificaciones', icon: ShieldCheck, label: 'Añade tus certificaciones (opcional)', hint: 'Solo si quieres mostrarlas en tu perfil' },
   { id: 'contacto', icon: Phone, label: 'Verifica tus datos de contacto', hint: 'Email de comercio y WhatsApp' },
 ];
 
-function MiLocalDashboard({ user, toggleChat, unreadMessagesCount }) {
+function MiLocalDashboard({ user, updateUser }) {
+  const { myApplications, counts, updateStatus } = useApplications();
   const isNewCompany = !!user.newCompany;
   const [activeUtility, setActiveUtility] = useState(null);
+  const [readyShown, setReadyShown] = useState(true);
+  const [appTab, setAppTab] = useState('solicitud');
+
+  // Visitas: una empresa nueva arranca en 0 porque nadie la ha visitado aún.
   const [visits] = useState(() => {
+    if (isNewCompany) {
+      return { total: 0, today: 0 };
+    }
     const now = Date.now();
     const today = new Date().toDateString();
     try {
@@ -229,6 +319,44 @@ function MiLocalDashboard({ user, toggleChat, unreadMessagesCount }) {
     }
   });
 
+  // Datos del local: logo, banner, descripción, certificaciones y contacto.
+  const [media, setMedia] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(`agrosync_media_${user.id}`)) || {}; } catch { return {}; }
+  });
+  const [profile, setProfile] = useState(() => {
+    const fallback = { description: '', certifications: [], email: user.email || '', whatsapp: '' };
+    try {
+      const saved = JSON.parse(localStorage.getItem(`agrosync_profile_${user.id}`));
+      if (!saved || typeof saved !== 'object') return fallback;
+      return {
+        ...fallback,
+        ...saved,
+        description: typeof saved.description === 'string' ? saved.description : '',
+        certifications: Array.isArray(saved.certifications) ? saved.certifications : [],
+      };
+    } catch { return fallback; }
+  });
+  const [userProducts, setUserProducts] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(`agrosync_products_${user.id}`));
+      return Array.isArray(saved) ? saved : [];
+    } catch { return []; }
+  });
+
+  const persistMedia = (next) => {
+    setMedia(next);
+    try { localStorage.setItem(`agrosync_media_${user.id}`, JSON.stringify(next)); } catch {}
+  };
+  const persistProfile = (next) => {
+    setProfile(next);
+    try { localStorage.setItem(`agrosync_profile_${user.id}`, JSON.stringify(next)); } catch {}
+  };
+  const persistProducts = (next) => {
+    setUserProducts(next);
+    try { localStorage.setItem(`agrosync_products_${user.id}`, JSON.stringify(next)); } catch {}
+  };
+
+  // Checklist de puesta en marcha.
   const [done, setDone] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(`agrosync_setup_${user.id}`));
@@ -239,58 +367,264 @@ function MiLocalDashboard({ user, toggleChat, unreadMessagesCount }) {
   });
 
   const allDone = done.length === setupItems.length;
-  const showAnalytics = !isNewCompany || allDone;
   const setupPct = Math.round((done.length / setupItems.length) * 100);
+  // El mensaje "¡Todo listo!" se muestra 30 s en cada visita al local.
+  const showReady = allDone && readyShown;
 
-  const markItem = (id) => {
-    if (done.includes(id)) return;
-    const next = [...done, id];
-    setDone(next);
-    try {
-      localStorage.setItem(`agrosync_setup_${user.id}`, JSON.stringify(next));
-    } catch {
-      // no bloqueamos la vista
-    }
+  useEffect(() => {
+    if (!allDone) return;
+    const t = setTimeout(() => setReadyShown(false), 30000);
+    return () => clearTimeout(t);
+  }, [allDone]);
+
+  const completeItem = (id) => {
+    setDone((prev) => {
+      if (prev.includes(id)) return prev;
+      const next = [...prev, id];
+      try { localStorage.setItem(`agrosync_setup_${user.id}`, JSON.stringify(next)); } catch {}
+      return next;
+    });
   };
 
-  const toggleItem = (id) => {
-    if (done.includes(id)) {
-      const next = done.filter((d) => d !== id);
-      setDone(next);
-      try {
-        localStorage.setItem(`agrosync_setup_${user.id}`, JSON.stringify(next));
-      } catch {
-        // no bloqueamos la vista
-      }
+  // Productos: crear / editar / eliminar.
+  const [productModalOpen, setProductModalOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
+
+  const openAddProduct = () => { setEditingProduct(null); setProductModalOpen(true); };
+  const openEditProduct = (p) => { setEditingProduct(p); setProductModalOpen(true); };
+  const openEditProfile = () => setEditProfileOpen(true);
+
+  // Aviso de bienvenida: se cierra con la X y no vuelve a salir en este local.
+  const [welcomeDismissed, setWelcomeDismissed] = useState(() => {
+    try { return localStorage.getItem(`agrosync_welcome_${user.id}`) === '1'; } catch { return false; }
+  });
+  const dismissWelcome = () => {
+    setWelcomeDismissed(true);
+    try { localStorage.setItem(`agrosync_welcome_${user.id}`, '1'); } catch {}
+  };
+
+  // Guarda los cambios del perfil desde el modal "Editar perfil".
+  const saveProfileChanges = ({ empresa, description, logo, banner }) => {
+    const cleanName = String(empresa || '').trim().slice(0, 60);
+    updateUser({ empresa: cleanName || user.empresa });
+    persistProfile({ ...profile, description: String(description || '') });
+    const nextMedia = { ...media };
+    if (logo !== undefined) nextMedia.logo = logo || null;
+    if (banner !== undefined) nextMedia.banner = banner || null;
+    persistMedia(nextMedia);
+    if (logo) completeItem('logo');
+    if (banner) completeItem('banner');
+    completeItem('info');
+    setEditProfileOpen(false);
+  };
+
+  // Tienda del local: productos que vende.
+  const linkedCompany = companies.find((c) => c.slug === user.slug);
+  const topIds = useMemo(() => new Set(buildMonthlyRanking(companies).slice(0, 6).map((r) => r.company.id)), []);
+  const isFeatured = !!linkedCompany && topIds.has(linkedCompany.id);
+  const [showRec, setShowRec] = useState(() => getShowRecognitions(linkedCompany?.slug));
+  const [hiddenRecs, setHiddenRecs] = useState(() => getHiddenRecognitions(linkedCompany?.slug));
+  const mockStoreProducts = linkedCompany ? products.filter((p) => p.companyId === linkedCompany.id) : [];
+  const storeProducts = [...userProducts, ...mockStoreProducts].map((p) => ({
+    ...p,
+    tags: p.tags && p.tags.length ? p.tags : [p.availability],
+    imageBg: p.imageBg || '#f5f5f4',
+    imageColor: p.imageColor || '#78716c',
+  }));
+  const storeCategories = ['all', ...Array.from(new Set(storeProducts.map((p) => p.category)))];
+  const [storeCategory, setStoreCategory] = useState('all');
+  const [showAllProducts, setShowAllProducts] = useState(false);
+  const [storeSearch, setStoreSearch] = useState('');
+  const [storeSortBy, setStoreSortBy] = useState('name');
+  const [showVitrina, setShowVitrina] = useState(false);
+  const [vitrinaSections, setVitrinaSections] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(`agrosync_vitrina_${user.id}`)) || [];
+    } catch { return []; }
+  });
+  const [newSectionName, setNewSectionName] = useState('');
+  const [newSectionCategory, setNewSectionCategory] = useState('');
+
+  const storeRef = useRef(null);
+  const statsRef = useRef(null);
+  const utilitiesRef = useRef(null);
+  const goToStats = () => statsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const goToUtilities = () => utilitiesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const persistVitrinaSections = (sections) => {
+    setVitrinaSections(sections);
+    try { localStorage.setItem(`agrosync_vitrina_${user.id}`, JSON.stringify(sections)); } catch {}
+  };
+
+  const addVitrinaSection = () => {
+    if (!newSectionName.trim() || !newSectionCategory.trim()) return;
+    const next = [...vitrinaSections, {
+      id: Date.now(),
+      name: newSectionName.trim(),
+      category: newSectionCategory.trim(),
+      productIds: [],
+    }];
+    persistVitrinaSections(next);
+    setNewSectionName('');
+    setNewSectionCategory('');
+  };
+
+  const removeVitrinaSection = (sectionId) => {
+    persistVitrinaSections(vitrinaSections.filter((s) => s.id !== sectionId));
+  };
+
+  const toggleProductInSection = (sectionId, productId) => {
+    const next = vitrinaSections.map((s) => {
+      if (s.id !== sectionId) return s;
+      const has = s.productIds.includes(productId);
+      return { ...s, productIds: has ? s.productIds.filter((id) => id !== productId) : [...s.productIds, productId] };
+    });
+    persistVitrinaSections(next);
+  };
+
+  const SECCIONES_SUGERIDAS = [
+    'Lácteos', 'Frutas', 'Verduras', 'Cereales', 'Tubérculos',
+    'Carnes', 'Aves', 'Piscicultura', 'Frutos secos',
+    'Maquinaria agrícola', 'Insumos agrícolas', 'Fertilizantes',
+    'Cultivo y cuidado de plantas', 'Semillas', 'Herramientas',
+    'Embalajes y empaques', 'Servicios logísticos', 'Otros',
+  ];
+
+  // Estadísticas de ventas: los locales nuevos aún no tienen historial → todo en 0.
+  const periodOptions = [
+    { id: 'mes', label: 'Este mes' },
+    { id: 'trimestre', label: 'Este trimestre' },
+    { id: 'semestre', label: 'Este semestre' },
+    { id: 'anio', label: 'Este año' },
+  ];
+  const PERIOD_FACTOR = { mes: 1, trimestre: 3, semestre: 6, anio: 12 };
+  const [statsPeriod, setStatsPeriod] = useState('mes');
+  const hasSalesHistory = isNewCompany ? false : storeProducts.length > 0;
+
+  const salesData = storeProducts.map((p) => {
+    let seed = 0;
+    const s = String(p.id);
+    for (let i = 0; i < s.length; i++) seed = (seed * 31 + s.charCodeAt(i)) >>> 0;
+    const value = hasSalesHistory ? ((seed % 89) + 8) * PERIOD_FACTOR[statsPeriod] : 0;
+    return {
+      id: p.id,
+      name: p.name,
+      image: p.image,
+      imageBg: p.imageBg || '#f5f5f4',
+      unit: p.unit,
+      price: p.price,
+      value,
+    };
+  });
+  const sortedSales = [...salesData].sort((a, b) => b.value - a.value);
+  const maxSale = Math.max(...sortedSales.map((s) => s.value), 1);
+
+  const removeUserProduct = (id) => {
+    persistProducts(userProducts.filter((p) => p.id !== id));
+  };
+
+  const handleAddProduct = (product) => {
+    persistProducts([product, ...userProducts]);
+    completeItem('producto');
+    setProductModalOpen(false);
+  };
+
+  const handleUpdateProduct = (product) => {
+    if (userProducts.some((p) => p.id === product.id)) {
+      persistProducts(userProducts.map((p) => (p.id === product.id ? product : p)));
     } else {
-      markItem(id);
+      persistProducts([product, ...userProducts]);
+      completeItem('producto');
     }
+    setProductModalOpen(false);
+  };
+
+  const handleDeleteProduct = (id) => {
+    persistProducts(userProducts.filter((p) => p.id !== id));
+  };
+
+  const [newCert, setNewCert] = useState('');
+
+  // Documentación legal enviada al equipo AgroSync para validar la empresa.
+  const [docs, setDocs] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(`agrosync_docs_${user.id}`));
+      return saved || { sent: false, docs: [], status: null, correctionNote: null };
+    } catch { return { sent: false, docs: [], status: null, correctionNote: null }; }
+  });
+  const [docType, setDocType] = useState('');
+  const [docFile, setDocFile] = useState('');
+  const [nit, setNit] = useState('');
+
+  const persistDocs = (next) => {
+    setDocs(next);
+    try { localStorage.setItem(`agrosync_docs_${user.id}`, JSON.stringify(next)); } catch {}
+  };
+
+  const handleSendDocs = () => {
+    if (!docType || !docFile.trim()) return;
+    persistDocs({
+      sent: true,
+      status: 'pending',
+      correctionNote: null,
+      nit: nit.trim(),
+      docs: [...docs.docs, { type: docType, file: docFile.trim(), at: new Date().toISOString() }],
+    });
+    setDocType('');
+    setDocFile('');
+  };
+
+  const addCertification = (cert) => {
+    if (!cert.trim()) return;
+    const next = { ...profile, certifications: [...(profile.certifications || []), cert.trim()] };
+    persistProfile(next);
+    completeItem('certificaciones');
+    setNewCert('');
+  };
+
+  const removeCertification = (cert) => {
+    persistProfile({ ...profile, certifications: (profile.certifications || []).filter((c) => c !== cert) });
+  };
+
+  const saveContact = () => {
+    persistProfile({ ...profile });
+    completeItem('contacto');
+  };
+
+  const toggleUtility = (id) => {
+    if (id === 'productos') { setActiveUtility((prev) => (prev === 'productos' ? null : 'productos')); return; }
+    if (id === 'estadisticas') { goToStats(); return; }
+    setActiveUtility((prev) => (prev === id ? null : id));
+  };
+
+  const invokeChecklist = (id) => {
+    if (id === 'logo' || id === 'banner' || id === 'info') { openEditProfile(); return; }
+    if (id === 'producto') { openAddProduct(); return; }
+    if (id === 'certificaciones') { setActiveUtility('certificaciones'); goToUtilities(); return; }
+    if (id === 'contacto') { setActiveUtility('config'); goToUtilities(); return; }
   };
 
   const utilities = [
-    { id: 'logo', icon: Camera, title: 'Logo y banner', desc: 'Sube la foto de tu logo y un banner de tu local. Es lo primero que ven los compradores: haz que destaque.' },
-    { id: 'productos', icon: Package, title: 'Productos', desc: 'Publica lo que exportas o vendes: fotos, precios y disponibilidad. Tu catálogo se muestra en el Marketplace.' },
-    { id: 'pedidos', icon: ShoppingCart, title: 'Pedidos', desc: 'Recibe y gestiona las órdenes de tus compradores en un solo lugar, con estados claros.' },
-    { id: 'estadisticas', icon: BarChart3, title: 'Estadísticas', desc: 'Mira visitas a tu local, productos más vistos y ventas mes a mes para tomar mejores decisiones.' },
-    { id: 'mensajes', icon: MessageCircle, title: 'Mensajes', desc: `Conversa con tus clientes y proveedores (${unreadMessagesCount} sin leer). Responde rápido para cerrar más negocios.` },
-    { id: 'perfil', icon: Pencil, title: 'Perfil e historia', desc: 'Cuenta tu historia, certificaciones y contactos. Una empresa con buen perfil genera más confianza.' },
-    { id: 'promociones', icon: Megaphone, title: 'Promociones', desc: 'Crea ofertas y descuentos por tiempo limitado para atraer más compradores a tu vitrina.' },
+    { id: 'documentacion', icon: FileText, title: 'Documentación legal', desc: 'Envía la documentación legal de tu empresa al equipo AgroSync para validación. Recibirás notificación de aprobación o corrección.' },
+    { id: 'certificaciones', icon: Award, title: 'Certificados y sellos', desc: 'Sellos gubernamentales como manipulación de alimentos, calidad, etc. Sube los tuyos para generar confianza en compradores.' },
+    { id: 'reconocimientos', icon: Trophy, title: 'Reconocimientos', desc: 'Insignias otorgadas por AgroSync por logros de ventas, calificación y más. Como logros de Steam, tú decides si mostrarlas.' },
     { id: 'config', icon: Settings, title: 'Configuración', desc: 'Administra datos de tu empresa, red de contacto y preferencias de tu local.' },
   ];
 
   return (
     <main className="pt-16 min-h-screen bg-stone-50 pb-16">
       {/* Banner */}
-      <div className="relative bg-gradient-to-r from-green-900 via-green-800 to-emerald-900 h-44 sm:h-52 overflow-hidden">
-        <div className="absolute inset-0 opacity-15" style={{ backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.3) 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-        <button
-          onClick={() => markItem('banner')}
-          className="absolute top-4 right-4 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 backdrop-blur text-green-100 text-xs font-semibold hover:bg-white/20 transition-colors"
-        >
-          <Camera className="w-3.5 h-3.5" />
-          Cambiar banner
-        </button>
+      <div
+        className="relative bg-gradient-to-r from-green-900 via-green-800 to-emerald-900 h-44 sm:h-52 overflow-hidden"
+        style={media.banner ? { backgroundImage: `url(${media.banner})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
+      >
+        {!media.banner && (
+          <>
+            <div className="absolute inset-0 opacity-15" style={{ backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.3) 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+          </>
+        )}
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -299,16 +633,13 @@ function MiLocalDashboard({ user, toggleChat, unreadMessagesCount }) {
           <div className="bg-white rounded-2xl shadow-xl border border-stone-100 p-5 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:items-center gap-5">
               <div className="relative flex-shrink-0 w-fit">
-                <div className="w-24 h-24 rounded-2xl border-4 border-white shadow-xl bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center text-5xl">
-                  🏷️
+                <div className="w-24 h-24 rounded-2xl border-4 border-white shadow-xl bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center overflow-hidden">
+                  {media.logo ? (
+                    <img src={media.logo} alt="Logo" className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-5xl">🏷️</span>
+                  )}
                 </div>
-                <button
-                  onClick={() => markItem('logo')}
-                  className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-green-600 hover:bg-green-500 text-white flex items-center justify-center shadow-lg border-2 border-white transition-transform hover:scale-105 active:scale-95"
-                  title="Subir logo"
-                >
-                  <Camera className="w-4 h-4" />
-                </button>
               </div>
 
               <div className="flex-1 min-w-0">
@@ -317,6 +648,7 @@ function MiLocalDashboard({ user, toggleChat, unreadMessagesCount }) {
                     {user.empresa}
                   </h1>
                   <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold border border-amber-200">PLAN {user.plan}</span>
+                  {isFeatured && <FeaturedBadge />}
                 </div>
                 <div className="flex flex-wrap items-center gap-4 text-sm text-stone-500 mb-2">
                   <span className="flex items-center gap-1.5">
@@ -333,25 +665,35 @@ function MiLocalDashboard({ user, toggleChat, unreadMessagesCount }) {
                   </span>
                 </div>
                 <p className="text-stone-500 text-sm leading-relaxed max-w-2xl">
-                  Este es tu local digital. Desde aquí administras tu vitrina, tus productos y tu red de contactos en AgroSync.
+                  {profile.description || 'Este es tu local digital. Desde aquí administras tu vitrina, tus productos y tu red de contactos en AgroSync.'}
                 </p>
+                <div className="flex items-center gap-2 mt-3">
+                  <button
+                    onClick={openEditProfile}
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg border border-stone-200 text-stone-600 text-xs font-semibold hover:border-green-300 hover:text-green-700 transition-all"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    {profile.description ? 'Editar perfil' : 'Añadir descripción'}
+                  </button>
+                </div>
               </div>
 
-              <button
-                onClick={toggleChat}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-green-700 hover:bg-green-600 text-white font-semibold text-xs transition-all shadow-lg shadow-green-900/20 active:scale-95"
-              >
-                <MessageCircle className="w-4 h-4" />
-                Abrir mensajes
-              </button>
+
             </div>
           </div>
         </div>
 
         {/* Welcome hero — solo para empresas recién registradas */}
-        {isNewCompany && (
+        {isNewCompany && !welcomeDismissed && (
           <div className="mt-6 animate-fade-in-up">
-            <div className="bg-gradient-to-r from-green-700 to-emerald-800 rounded-2xl shadow-xl overflow-hidden">
+            <div className="relative bg-gradient-to-r from-green-700 to-emerald-800 rounded-2xl shadow-xl overflow-hidden">
+              <button
+                onClick={dismissWelcome}
+                className="absolute top-3 right-3 p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+                aria-label="Cerrar aviso de bienvenida"
+              >
+                <X className="w-4 h-4" />
+              </button>
               <div className="p-5 sm:p-8">
                 <div className="flex items-center gap-2 text-amber-300 text-[10px] font-bold uppercase tracking-[0.2em] mb-2">
                   <Sparkles className="w-3.5 h-3.5" />
@@ -363,6 +705,13 @@ function MiLocalDashboard({ user, toggleChat, unreadMessagesCount }) {
                 <p className="text-green-100/85 text-sm mt-2 max-w-2xl">
                   Agradecemos que tu empresa se una a nuestra vitrina. Sigue los pasos de abajo para dejar tu local listo: cuando completes cada uno, se marcará automáticamente.
                 </p>
+                <button
+                  onClick={goToUtilities}
+                  className="mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-xs font-semibold hover:bg-white/20 transition-colors"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                  Ver novedades
+                </button>
               </div>
             </div>
           </div>
@@ -405,7 +754,7 @@ function MiLocalDashboard({ user, toggleChat, unreadMessagesCount }) {
                   return (
                     <button
                       key={item.id}
-                      onClick={() => toggleItem(item.id)}
+                      onClick={() => invokeChecklist(item.id)}
                       className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all active:scale-[0.99] ${
                         isDone
                           ? 'border-green-300 bg-green-50'
@@ -432,7 +781,7 @@ function MiLocalDashboard({ user, toggleChat, unreadMessagesCount }) {
               </div>
             </div>
           </div>
-        ) : (
+        ) : showReady ? (
           <div className="mt-6 animate-fade-in-up">
             <div className="flex items-center justify-between gap-4 bg-gradient-to-r from-green-600 to-emerald-700 rounded-2xl shadow-xl p-5 sm:p-6">
               <div className="flex items-center gap-4">
@@ -453,65 +802,952 @@ function MiLocalDashboard({ user, toggleChat, unreadMessagesCount }) {
               </span>
             </div>
           </div>
-        )}
+        ) : null}
 
-        {/* Utilities */}
-        {showAnalytics && (
-          <div className="mt-8">
-            <h2 className="font-bold text-stone-800 text-lg mb-4" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-              Utilidades de tu local
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {utilities.map((u) => {
-                const Icon = u.icon;
-                const isActive = activeUtility === u.id;
-                return (
-                  <button
-                    key={u.id}
-                    onClick={() => setActiveUtility(isActive ? null : u.id)}
-                    className={`text-left rounded-2xl border p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
-                      isActive
-                        ? 'border-green-400 bg-green-50 shadow-md'
-                        : 'bg-white border-stone-100 hover:border-green-200'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${isActive ? 'bg-green-600 text-white' : 'bg-green-50 text-green-600'}`}>
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      {isActive && <Check className="w-4 h-4 text-green-600" />}
-                    </div>
-                    <h3 className="font-semibold text-stone-800 text-sm mb-1.5">{u.title}</h3>
-                    <p className={`text-xs leading-relaxed transition-colors ${isActive ? 'text-green-900' : 'text-stone-500'}`}>
-                      {u.desc}
-                    </p>
-                  </button>
-                );
-              })}
+        {/* ── TIENDA: productos del local (estilo vitrina) ── */}
+        <section ref={storeRef} className="mt-10 scroll-mt-24">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold mb-3">
+                <Store className="w-3.5 h-3.5" />
+                Tu vitrina
+              </div>
+              <h2 className="font-bold text-stone-800 text-2xl" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                Productos de {user.empresa}
+              </h2>
+              <p className="text-stone-500 text-sm mt-1">
+                Así ven tus compradores el local, organizado por categorías.
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setShowVitrina(!showVitrina)}
+                className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all active:scale-95 ${
+                  showVitrina
+                    ? 'bg-amber-100 text-amber-700 border border-amber-300'
+                    : 'bg-stone-100 text-stone-700 border border-stone-200 hover:bg-stone-200'
+                }`}
+              >
+                <Store className="w-4 h-4" />
+                Mi vitrina
+              </button>
+              <button
+                onClick={openAddProduct}
+                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-green-700 hover:bg-green-600 text-white font-semibold text-sm transition-all shadow-lg active:scale-95"
+              >
+                <Plus className="w-4 h-4" />
+                Agregar producto
+              </button>
             </div>
           </div>
+
+          {storeProducts.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-dashed border-stone-200 p-12 text-center">
+              <span className="text-5xl mb-3 block">🛍️</span>
+              <h3 className="font-semibold text-stone-700 text-base mb-1">Tu tienda aún está vacía</h3>
+              <p className="text-stone-400 text-sm max-w-md mx-auto mb-5">
+                Publica tu primer producto y aparecerá aquí, organizado por categorías y listo para el Marketplace.
+              </p>
+              <button
+                onClick={openAddProduct}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-green-700 hover:bg-green-600 text-white text-sm font-semibold transition-all"
+              >
+                <Plus className="w-4 h-4" />
+                Publicar mi primer producto
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* Vista previa: primeros 4 productos */}
+              {!showAllProducts && (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                    {storeProducts.slice(0, 4).map((product) => (
+                      <div key={product.id} className="relative">
+                        <ProductCard product={product} onEdit={openEditProduct} />
+                        {userProducts.some((up) => up.id === product.id) && (
+                          <button
+                            onClick={() => removeUserProduct(product.id)}
+                            className="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-white/90 shadow border border-stone-200 text-red-500 hover:bg-red-50 hover:text-red-600 flex items-center justify-center transition-all"
+                            title="Quitar producto"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  {storeProducts.length > 4 && (
+                    <div className="mt-6 text-center">
+                      <button
+                        onClick={() => setShowAllProducts(true)}
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border-2 border-green-600 text-green-700 font-semibold text-sm hover:bg-green-50 transition-all active:scale-95"
+                      >
+                        <Package className="w-4 h-4" />
+                        Ver todos mis productos ({storeProducts.length})
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* Vista completa: todos los productos con filtros */}
+              {showAllProducts && (
+                <>
+                  <div className="flex items-center justify-between gap-4 mb-5">
+                    <button
+                      onClick={() => setShowAllProducts(false)}
+                      className="text-green-700 text-sm font-semibold hover:underline"
+                    >
+                      ← Volver a vista previa
+                    </button>
+                    <span className="text-stone-400 text-xs">{storeProducts.length} productos</span>
+                  </div>
+
+                  {/* Filtros completos */}
+                  <div className="bg-white rounded-2xl border border-stone-100 shadow-sm p-4 mb-5">
+                    <div className="flex flex-col sm:flex-row gap-3">
+                      {/* Búsqueda */}
+                      <div className="flex-1 relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+                        <input
+                          type="text"
+                          value={storeSearch}
+                          onChange={(e) => setStoreSearch(e.target.value)}
+                          placeholder="Buscar productos..."
+                          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 transition-all"
+                        />
+                      </div>
+                      {/* Categoría */}
+                      <select
+                        value={storeCategory}
+                        onChange={(e) => setStoreCategory(e.target.value)}
+                        className="px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 cursor-pointer transition-all"
+                      >
+                        {storeCategories.map((cat) => (
+                          <option key={cat} value={cat}>{cat === 'all' ? 'Todas las categorías' : cat}</option>
+                        ))}
+                      </select>
+                      {/* Ordenar */}
+                      <select
+                        value={storeSortBy}
+                        onChange={(e) => setStoreSortBy(e.target.value)}
+                        className="px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 cursor-pointer transition-all"
+                      >
+                        <option value="name">Nombre A-Z</option>
+                        <option value="price_asc">Menor precio</option>
+                        <option value="price_desc">Mayor precio</option>
+                        <option value="category">Categoría</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Productos filtrados */}
+                  {storeProducts
+                    .filter((p) => {
+                      const matchCategory = storeCategory === 'all' || p.category === storeCategory;
+                      const matchSearch = !storeSearch || 
+                        normalize(p.name).includes(normalize(storeSearch)) ||
+                        normalize(p.category).includes(normalize(storeSearch));
+                      return matchCategory && matchSearch;
+                    })
+                    .sort((a, b) => {
+                      if (storeSortBy === 'price_asc') return a.price - b.price;
+                      if (storeSortBy === 'price_desc') return b.price - a.price;
+                      if (storeSortBy === 'category') return a.category.localeCompare(b.category);
+                      return a.name.localeCompare(b.name);
+                    }).length === 0 ? (
+                    <div className="text-center py-12 text-stone-400 text-sm">No hay productos con estos filtros.</div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                      {storeProducts
+                        .filter((p) => {
+                          const matchCategory = storeCategory === 'all' || p.category === storeCategory;
+                          const matchSearch = !storeSearch || 
+                            normalize(p.name).includes(normalize(storeSearch)) ||
+                            normalize(p.category).includes(normalize(storeSearch));
+                          return matchCategory && matchSearch;
+                        })
+                        .sort((a, b) => {
+                          if (storeSortBy === 'price_asc') return a.price - b.price;
+                          if (storeSortBy === 'price_desc') return b.price - a.price;
+                          if (storeSortBy === 'category') return a.category.localeCompare(b.category);
+                          return a.name.localeCompare(b.name);
+                        })
+                        .map((product) => (
+                          <div key={product.id} className="relative">
+                            <ProductCard product={product} onEdit={openEditProduct} />
+                            {userProducts.some((up) => up.id === product.id) && (
+                              <button
+                                onClick={() => removeUserProduct(product.id)}
+                                className="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-white/90 shadow border border-stone-200 text-red-500 hover:bg-red-50 hover:text-red-600 flex items-center justify-center transition-all"
+                                title="Quitar producto"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                    </div>
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </section>
+
+        {/* ── VITRINA: secciones personalizables ── */}
+        {showVitrina && (
+          <section className="mt-6 scroll-mt-24">
+            <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+              <div className="p-5 border-b border-stone-100">
+                <div className="flex items-center gap-3 mb-1">
+                  <Store className="w-5 h-5 text-amber-600" />
+                  <h3 className="font-bold text-stone-800 text-lg" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                    Mi vitrina
+                  </h3>
+                </div>
+                <p className="text-xs text-stone-500 leading-relaxed mt-1">
+                  Organiza tus productos en secciones personalizadas. Los compradores verán tu vitrina organizada por tipo de producto.
+                </p>
+              </div>
+
+              <div className="p-5">
+                {/* Agregar nueva sección */}
+                <div className="flex flex-wrap gap-3 mb-5 p-4 bg-stone-50 rounded-xl border border-stone-100">
+                  <input
+                    value={newSectionName}
+                    onChange={(e) => setNewSectionName(e.target.value)}
+                    placeholder="Nombre de la sección (ej: Lácteos)"
+                    className="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-white focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
+                  />
+                  <select
+                    value={newSectionCategory}
+                    onChange={(e) => setNewSectionCategory(e.target.value)}
+                    className="px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
+                  >
+                    <option value="">Selecciona categoría</option>
+                    {SECCIONES_SUGERIDAS.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                  <button
+                    onClick={addVitrinaSection}
+                    disabled={!newSectionName.trim() || !newSectionCategory.trim()}
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-green-700 hover:bg-green-600 disabled:bg-stone-300 disabled:cursor-not-allowed text-white text-sm font-semibold transition-all"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Agregar
+                  </button>
+                </div>
+
+                {/* Lista de secciones */}
+                {vitrinaSections.length === 0 ? (
+                  <div className="text-center py-8">
+                    <div className="text-4xl mb-3">📋</div>
+                    <h4 className="font-semibold text-stone-700 text-sm mb-1">Aún no tienes secciones</h4>
+                    <p className="text-stone-400 text-xs max-w-sm mx-auto mb-4">
+                      Crea secciones para organizar tu vitrina por tipo de producto.
+                    </p>
+                    <div className="flex flex-wrap gap-2 justify-center">
+                      {SECCIONES_SUGERIDAS.slice(0, 8).map((s) => (
+                        <button
+                          key={s}
+                          onClick={() => { setNewSectionName(s); setNewSectionCategory(s); }}
+                          className="px-3 py-1.5 rounded-full bg-stone-100 text-stone-600 text-[11px] font-semibold hover:bg-green-100 hover:text-green-700 transition-all"
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {vitrinaSections.map((section) => {
+                      const sectionProducts = storeProducts.filter((p) => section.productIds.includes(p.id));
+                      const allCategoryProducts = storeProducts.filter((p) => p.category === section.category);
+                      const unassignedProducts = allCategoryProducts.filter((p) => !section.productIds.includes(p.id));
+
+                      return (
+                        <div key={section.id} className="border border-stone-200 rounded-xl overflow-hidden">
+                          <div className="flex items-center justify-between p-4 bg-stone-50 border-b border-stone-100">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-bold text-stone-700">{section.name}</span>
+                              <span className="px-2 py-0.5 rounded-full bg-stone-200 text-stone-600 text-[10px] font-semibold">
+                                {section.category}
+                              </span>
+                              <span className="text-[10px] text-stone-400">· {sectionProducts.length} productos</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <button
+                                onClick={() => removeVitrinaSection(section.id)}
+                                className="p-1.5 rounded-lg text-stone-400 hover:text-red-500 hover:bg-red-50 transition-all"
+                                title="Eliminar sección"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="p-4">
+                            {sectionProducts.length > 0 && (
+                              <div className="mb-3">
+                                <div className="text-[10px] font-semibold text-stone-500 mb-2">Productos asignados</div>
+                                <div className="flex flex-wrap gap-2">
+                                  {sectionProducts.map((p) => (
+                                    <span
+                                      key={p.id}
+                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-50 border border-green-200 text-green-700 text-[11px] font-semibold"
+                                    >
+                                      {p.name}
+                                      <button
+                                        onClick={() => toggleProductInSection(section.id, p.id)}
+                                        className="w-4 h-4 rounded-full bg-green-200 hover:bg-red-200 flex items-center justify-center transition-colors"
+                                      >
+                                        <X className="w-2.5 h-2.5" />
+                                      </button>
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {unassignedProducts.length > 0 && (
+                              <div>
+                                <div className="text-[10px] font-semibold text-stone-400 mb-2">Disponibles en esta categoría</div>
+                                <div className="flex flex-wrap gap-2">
+                                  {unassignedProducts.map((p) => (
+                                    <button
+                                      key={p.id}
+                                      onClick={() => toggleProductInSection(section.id, p.id)}
+                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100 border border-stone-200 text-stone-600 text-[11px] font-semibold hover:bg-green-50 hover:border-green-300 hover:text-green-700 transition-all"
+                                    >
+                                      <Plus className="w-3 h-3" />
+                                      {p.name}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {sectionProducts.length === 0 && unassignedProducts.length === 0 && (
+                              <div className="text-xs text-stone-400 text-center py-4">
+                                No hay productos en la categoría "{section.category}". Publica productos en esta categoría para asignarlos.
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
         )}
 
-        {/* Quick stats */}
-        {showAnalytics && (
-          <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
+        {/* ── SOLICITUDES (solo login) ── */}
+        <section className="mt-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold mb-3">
+                <FileText className="w-3.5 h-3.5" />
+                Gestión de contactos
+              </div>
+              <h2 className="font-bold text-stone-800 text-2xl" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                Solicitudes de compra
+              </h2>
+              <p className="text-stone-500 text-sm mt-1">
+                Contactos directos de compradores interesados en tus productos.
+              </p>
+            </div>
+          </div>
+
+          {/* Tabs de estado */}
+          <div className="flex flex-wrap gap-2 mb-5">
+            {[
+              { id: 'solicitud', label: 'Solicitudes', count: counts.solicitud, color: 'amber' },
+              { id: 'negociacion', label: 'Negociaciones en proceso', count: counts.negociacion, color: 'blue' },
+              { id: 'finalizado', label: 'Proceso finalizado', count: counts.finalizado, color: 'green' },
+              { id: 'rechazada', label: 'Solicitudes rechazadas', count: counts.rechazada, color: 'red' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setAppTab(tab.id)}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border-2 ${
+                  appTab === tab.id
+                    ? tab.color === 'amber' ? 'border-amber-400 bg-amber-50 text-amber-700' :
+                      tab.color === 'blue' ? 'border-blue-400 bg-blue-50 text-blue-700' :
+                      tab.color === 'green' ? 'border-green-400 bg-green-50 text-green-700' :
+                      'border-red-400 bg-red-50 text-red-700'
+                    : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'
+                }`}
+              >
+                {tab.label}
+                <span className={`ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  appTab === tab.id
+                    ? tab.color === 'amber' ? 'bg-amber-200 text-amber-800' :
+                      tab.color === 'blue' ? 'bg-blue-200 text-blue-800' :
+                      tab.color === 'green' ? 'bg-green-200 text-green-800' :
+                      'bg-red-200 text-red-800'
+                    : 'bg-stone-100 text-stone-500'
+                }`}>
+                  {tab.count}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {/* Lista de aplicaciones */}
+          <div className="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
+            {myApplications.filter((a) => a.status === appTab).length === 0 ? (
+              <div className="text-center py-12">
+                <span className="text-4xl mb-3 block">
+                  {appTab === 'solicitud' ? '📩' : appTab === 'negociacion' ? '🤝' : appTab === 'finalizado' ? '✅' : '❌'}
+                </span>
+                <h3 className="font-semibold text-stone-700 text-sm mb-1">
+                  {appTab === 'solicitud' ? 'No hay solicitudes pendientes' :
+                   appTab === 'negociacion' ? 'No hay negociaciones en proceso' :
+                   appTab === 'finalizado' ? 'No hay procesos finalizados' :
+                   'No hay solicitudes rechazadas'}
+                </h3>
+                <p className="text-stone-400 text-xs max-w-sm mx-auto">
+                  {appTab === 'solicitud' ? 'Las solicitudes de compra de compradores aparecerán aquí.' :
+                   appTab === 'negociacion' ? 'Las negociaciones activas se mostrarán aquí.' :
+                   appTab === 'finalizado' ? 'Los procesos completados aparecerán aquí.' :
+                   'Las solicitudes rechazadas se listarán aquí.'}
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-stone-50">
+                {myApplications
+                  .filter((a) => a.status === appTab)
+                  .map((app) => (
+                    <div key={app.id} className="p-4 sm:p-5 hover:bg-stone-50/50 transition-colors">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-sm font-bold text-stone-800 truncate">{app.productName}</span>
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              app.status === 'solicitud' ? 'bg-amber-100 text-amber-700' :
+                              app.status === 'negociacion' ? 'bg-blue-100 text-blue-700' :
+                              app.status === 'finalizado' ? 'bg-green-100 text-green-700' :
+                              'bg-red-100 text-red-700'
+                            }`}>
+                              {app.status === 'solicitud' ? 'Pendiente' :
+                               app.status === 'negociacion' ? 'En proceso' :
+                               app.status === 'finalizado' ? 'Finalizado' : 'Rechazada'}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-3 text-xs text-stone-500 mt-1">
+                            <span>De: <span className="font-semibold text-stone-700">{app.buyerName}</span></span>
+                            <span className="text-stone-300">·</span>
+                            <span>{new Date(app.createdAt).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                          </div>
+                        </div>
+                        <div className="flex gap-2 flex-shrink-0">
+                          {app.status === 'solicitud' && (
+                            <>
+                              <button
+                                onClick={() => updateStatus(app.id, 'negociacion')}
+                                className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-all"
+                              >
+                                Aceptar
+                              </button>
+                              <button
+                                onClick={() => updateStatus(app.id, 'rechazada')}
+                                className="px-3 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-600 text-xs font-semibold transition-all"
+                              >
+                                Rechazar
+                              </button>
+                            </>
+                          )}
+                          {app.status === 'negociacion' && (
+                            <button
+                              onClick={() => updateStatus(app.id, 'finalizado')}
+                              className="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-white text-xs font-semibold transition-all"
+                            >
+                              Finalizar
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* ── ESTADÍSTICAS DEL LOCAL ── */}
+        <section ref={statsRef} className="mt-12 scroll-mt-24">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold mb-3">
+                <BarChart3 className="w-3.5 h-3.5" />
+                Estadísticas del local
+              </div>
+              <h2 className="font-bold text-stone-800 text-2xl" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                Rendimiento de {user.empresa}
+              </h2>
+              <p className="text-stone-500 text-sm mt-1">
+                Visitas, catálogo y lo más vendido por periodo.
+              </p>
+            </div>
+          </div>
+
+          {/* Tarjetas resumen */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white rounded-2xl border border-stone-100 p-4 shadow-sm">
               <div className="text-2xl font-bold text-green-700" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{visits.total}</div>
               <div className="text-xs text-stone-500 font-semibold mt-0.5">Visitas a tu local</div>
               <div className="text-[10px] text-green-600 mt-1">{visits.today} nuevo{visits.today !== 1 ? 's' : ''} visitante{visits.today !== 1 ? 's' : ''} hoy</div>
             </div>
-            {[
-              { label: 'Productos publicados', value: '0', trend: 'Sube tu primer producto' },
-              { label: 'Pedidos recibidos', value: '0', trend: 'Llegan aquí' },
-              { label: 'Mensajes', value: String(unreadMessagesCount), trend: 'Revisa tu bandeja' },
-            ].map((s) => (
-              <div key={s.label} className="bg-white rounded-2xl border border-stone-100 p-4 shadow-sm">
-                <div className="text-2xl font-bold text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{s.value}</div>
-                <div className="text-xs text-stone-500 font-semibold mt-0.5">{s.label}</div>
-                <div className="text-[10px] text-green-600 mt-1">{s.trend}</div>
-              </div>
-            ))}
+            <div className="bg-white rounded-2xl border border-stone-100 p-4 shadow-sm">
+              <div className="text-2xl font-bold text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{storeProducts.length}</div>
+              <div className="text-xs text-stone-500 font-semibold mt-0.5">Productos publicados</div>
+              <div className="text-[10px] text-green-600 mt-1">{storeProducts.length > 0 ? 'Listos en el Marketplace' : 'Publica tu primer producto'}</div>
+            </div>
+            <div className="bg-white rounded-2xl border border-stone-100 p-4 shadow-sm">
+              <div className="text-2xl font-bold text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{counts.solicitud}</div>
+              <div className="text-xs text-stone-500 font-semibold mt-0.5">Solicitudes recibidas</div>
+              <div className="text-[10px] text-green-600 mt-1">{counts.solicitud > 0 ? 'Tienes solicitudes pendientes' : 'Aún sin solicitudes'}</div>
+            </div>
+            <div className="bg-white rounded-2xl border border-stone-100 p-4 shadow-sm">
+              <div className="text-2xl font-bold text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{counts.solicitud}</div>
+              <div className="text-xs text-stone-500 font-semibold mt-0.5">Solicitudes</div>
+              <div className="text-[10px] text-green-600 mt-1">Pendientes de respuesta</div>
+            </div>
           </div>
+
+          {/* Lo más vendido por periodo */}
+          <div className="mt-6 bg-white rounded-2xl border border-stone-100 shadow-sm p-5 sm:p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 className="font-bold text-stone-800 text-base" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                  Lo más vendido
+                </h3>
+                <p className="text-stone-400 text-xs mt-0.5">Volumen despachado por producto según el periodo.</p>
+              </div>
+              <div className="flex flex-wrap gap-1.5 bg-stone-100 rounded-xl p-1">
+                {periodOptions.map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => setStatsPeriod(p.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      statsPeriod === p.id ? 'bg-white text-green-700 shadow-sm' : 'text-stone-500 hover:text-stone-700'
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {hasSalesHistory ? (
+              <div className="space-y-4">
+                {sortedSales.map((s) => (
+                  <div key={s.id} className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg flex items-center justify-center text-lg flex-shrink-0 overflow-hidden" style={{ backgroundColor: s.imageBg }}>
+                      {isRealImage(s.image) ? <img src={s.image} alt={s.name} className="w-full h-full object-cover" /> : s.image}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="text-xs font-semibold text-stone-700 truncate">{s.name}</span>
+                        <span className="text-xs font-bold text-green-700 flex-shrink-0">{s.value.toLocaleString('es-CO')} {s.unit}</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-stone-100 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-green-500 to-emerald-600 transition-all duration-500"
+                          style={{ width: `${(s.value / maxSale) * 100}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-10">
+                <div className="w-16 h-16 rounded-2xl bg-stone-100 flex items-center justify-center text-3xl mx-auto mb-3">📊</div>
+                <h4 className="font-semibold text-stone-700 text-sm mb-1">Aún no hay ventas que mostrar</h4>
+                <p className="text-stone-400 text-xs max-w-sm mx-auto">
+                  Aún no has publicado productos ni recibido solicitudes. Cuando empieces a vender, aquí verás las barras de lo más vendido en cada periodo.
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* ── UTILIDADES DE TU EMPRESA ── */}
+        <section ref={utilitiesRef} className="mt-12 scroll-mt-24">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 className="font-bold text-stone-800 text-lg" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+              Utilidades de tu empresa
+            </h2>
+            <span className="text-xs text-stone-400">Todo lo que puedes hacer desde tu local</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {utilities.map((u) => {
+              const Icon = u.icon;
+              const isActive = activeUtility === u.id;
+              return (
+                <button
+                  key={u.id}
+                  onClick={() => toggleUtility(u.id)}
+                  className={`text-left rounded-2xl border p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
+                    isActive
+                      ? 'border-green-400 bg-green-50 shadow-md'
+                      : 'bg-white border-stone-100 hover:border-green-200'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${isActive ? 'bg-green-600 text-white' : 'bg-green-50 text-green-600'}`}>
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    {isActive && <Check className="w-4 h-4 text-green-600" />}
+                  </div>
+                  <h3 className="font-semibold text-stone-800 text-sm mb-1.5">{u.title}</h3>
+                  <p className={`text-xs leading-relaxed transition-colors ${isActive ? 'text-green-900' : 'text-stone-500'}`}>
+                    {u.desc}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {activeUtility && (
+          <div className="mt-4 bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden animate-fade-in-up">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100 bg-stone-50/60">
+              <h3 className="font-bold text-stone-800 text-sm">
+                {utilities.find((u) => u.id === activeUtility)?.title}
+              </h3>
+              <button
+                onClick={() => setActiveUtility(null)}
+                className="p-1.5 rounded-lg hover:bg-stone-200/60 text-stone-500 transition-colors"
+                aria-label="Cerrar panel"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5">
+              {activeUtility === 'documentacion' && (
+                <div className="space-y-5">
+                  <div className="rounded-xl bg-sky-50 border border-sky-200 p-4 flex gap-3">
+                    <Landmark className="w-5 h-5 text-sky-600 flex-shrink-0" />
+                    <div className="text-xs text-sky-900 leading-relaxed">
+                      <p>
+                        Envía la documentación legal de tu empresa. El equipo de <strong>AgroSync</strong> la revisará
+                        desde nuestro backoffice de validación.
+                      </p>
+                      <p className="mt-2">
+                        <strong>Estados posibles:</strong> Pendiente → Aprobada o Corrección requerida.
+                        Si se requiere corrección, recibirás una notificación con los detalles.
+                      </p>
+                    </div>
+                  </div>
+
+                  {docs.sent ? (
+                    <div className="space-y-4">
+                      <div className={`rounded-xl border p-4 ${
+                        docs.status === 'approved' ? 'bg-green-50 border-green-200' :
+                        docs.status === 'correction' ? 'bg-amber-50 border-amber-200' :
+                        'bg-green-50 border-green-200'
+                      }`}>
+                        <div className={`flex items-center gap-2 font-semibold text-sm mb-1 ${
+                          docs.status === 'approved' ? 'text-green-800' :
+                          docs.status === 'correction' ? 'text-amber-800' :
+                          'text-green-800'
+                        }`}>
+                          {docs.status === 'approved' ? (
+                            <><Check className="w-4 h-4" /> ¡Documentación aprobada!</>
+                          ) : docs.status === 'correction' ? (
+                            <><AlertTriangle className="w-4 h-4" /> Corrección requerida</>
+                          ) : (
+                            <><Check className="w-4 h-4" /> ¡Recibimos tu documentación!</>
+                          )}
+                        </div>
+                        <p className={`text-xs leading-relaxed ${
+                          docs.status === 'approved' ? 'text-green-700/80' :
+                          docs.status === 'correction' ? 'text-amber-700/80' :
+                          'text-green-700/80'
+                        }`}>
+                          {docs.status === 'approved' ? (
+                            'Tu documentación fue validada por AgroSync. Tu empresa ya tiene la insignia verificada.'
+                          ) : docs.status === 'correction' ? (
+                            docs.correctionNote || 'El equipo de AgroSync requiere ajustes en tu documentación. Revisa los detalles abajo.'
+                          ) : (
+                            'El equipo de AgroSync está validando tu empresa. Te avisaremos por correo cuando esté lista.'
+                          )}
+                        </p>
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-semibold text-stone-500 mb-2">Documentos enviados</h4>
+                        <ul className="space-y-2">
+                          {docs.docs.map((d, i) => (
+                            <li key={i} className="flex items-center gap-3 rounded-xl border border-stone-100 bg-stone-50 px-4 py-2.5">
+                              <Paperclip className="w-4 h-4 text-stone-400" />
+                              <div className="flex-1 min-w-0">
+                                <div className="text-sm font-medium text-stone-700 truncate">{d.file}</div>
+                                <div className="text-xs text-stone-400">{d.type}</div>
+                              </div>
+                              <span className={`inline-flex items-center gap-1 text-[11px] font-semibold rounded-full px-2.5 py-1 ${
+                                docs.status === 'approved' ? 'text-green-600 bg-green-50 border border-green-200' :
+                                docs.status === 'correction' ? 'text-amber-600 bg-amber-50 border border-amber-200' :
+                                'text-amber-600 bg-amber-50 border border-amber-200'
+                              }`}>
+                                {docs.status === 'approved' ? (
+                                  <><Check className="w-3 h-3" /> Aprobado</>
+                                ) : docs.status === 'correction' ? (
+                                  <><AlertTriangle className="w-3 h-3" /> Corrección</>
+                                ) : (
+                                  <><Clock className="w-3 h-3" /> En revisión</>
+                                )}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      {docs.status !== 'correction' && (
+                        <button
+                          onClick={() => setDocs({ sent: false, docs: [], status: null, correctionNote: null })}
+                          className="text-xs text-stone-400 hover:text-stone-600 transition-colors"
+                        >
+                          Enviar nueva documentación
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="space-y-4 max-w-lg">
+                      <div>
+                        <label className="block text-xs font-semibold text-stone-500 mb-1.5">NIT o identificación de la empresa</label>
+                        <input
+                          value={nit}
+                          onChange={(e) => setNit(e.target.value)}
+                          placeholder="Ej: 901.123.456-7"
+                          maxLength={30}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-stone-500 mb-1.5">Tipo de documento</label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {['Cámara de Comercio', 'RUT / NIT', 'Registro Invima', 'Certificado fitosanitario'].map((t) => (
+                            <button
+                              key={t}
+                              onClick={() => setDocType(t)}
+                              className={`px-3.5 py-2.5 rounded-xl border text-xs font-medium transition-all text-left ${
+                                docType === t
+                                  ? 'border-green-500 bg-green-50 text-green-800 ring-2 ring-green-500/20'
+                                  : 'border-stone-200 bg-white text-stone-600 hover:border-green-300'
+                              }`}
+                            >
+                              {t}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-stone-500 mb-1.5">Adjuntar documento (PDF, máx. 10 MB)</label>
+                        <label className="flex items-center gap-3 rounded-xl border-2 border-dashed border-stone-200 px-4 py-3.5 cursor-pointer hover:border-green-400 hover:bg-green-50/50 transition-colors">
+                          <Upload className="w-5 h-5 text-stone-400" />
+                          <span className={`text-xs truncate ${docFile ? 'font-medium text-stone-700' : 'text-stone-400'}`}>
+                            {docFile || 'Haz clic para adjuntar tu documento legal'}
+                          </span>
+                          <input
+                            type="file"
+                            accept=".pdf,application/pdf,image/*"
+                            className="hidden"
+                            onChange={(e) => { const f = e.target.files?.[0]; if (f) setDocFile(f.name); e.target.value = ''; }}
+                          />
+                        </label>
+                      </div>
+                      <button
+                        onClick={handleSendDocs}
+                        disabled={!docType || !docFile.trim()}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+                          docType && docFile.trim()
+                            ? 'bg-green-700 hover:bg-green-600 text-white'
+                            : 'bg-stone-200 text-stone-400 cursor-not-allowed'
+                        }`}
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        Enviar documentación a AgroSync
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeUtility === 'certificaciones' && (
+                <div className="space-y-5 max-w-lg">
+                  <div className="rounded-xl bg-green-50 border border-green-200 p-4 flex gap-3">
+                    <Award className="w-5 h-5 text-green-600 flex-shrink-0" />
+                    <div className="text-xs text-green-900 leading-relaxed">
+                      <p>
+                        Los certificados son sellos <strong>gubernamentales</strong> como manipulación de alimentos,
+                        calidad certificada, registros sanitarios, etc.
+                      </p>
+                      <p className="mt-2">
+                        <strong>Son recomendados:</strong> si tu empresa no tiene certificados, los compradores
+                        verán tu perfil como menos confiable. Sube los que tengas para generar más confianza.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex flex-wrap gap-2 mb-3">
+                      {(profile.certifications || []).length > 0 ? (
+                        profile.certifications.map((cert) => (
+                          <span key={cert} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-50 text-green-700 text-xs font-medium border border-green-100">
+                            <ShieldCheck className="w-3.5 h-3.5" />
+                            {cert}
+                            <button
+                              onClick={() => removeCertification(cert)}
+                              className="ml-0.5 text-green-400 hover:text-red-500 transition-colors"
+                              aria-label={`Quitar ${cert}`}
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-stone-400 text-xs">Aún sin certificaciones. Agrega la primera si quieres:</span>
+                      )}
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        value={newCert}
+                        onChange={(e) => setNewCert(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addCertification(newCert); } }}
+                        placeholder="Ej: Orgánico USDA, Global G.A.P., Rainforest Alliance"
+                        maxLength={60}
+                        className="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
+                      />
+                      <button
+                        onClick={() => addCertification(newCert)}
+                        className="px-4 py-2.5 rounded-xl bg-green-700 hover:bg-green-600 text-white text-sm font-semibold transition-all"
+                        aria-label="Agregar certificación"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeUtility === 'reconocimientos' && (
+                <div className="space-y-5 max-w-2xl">
+                  <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 flex gap-3">
+                    <Trophy className="w-5 h-5 text-amber-600 flex-shrink-0" />
+                    <div className="text-xs text-amber-900 leading-relaxed">
+                      <p>
+                        Los reconocimientos son <strong>distinciones otorgadas por AgroSync</strong> que certifican
+                        los hitos alcanzados por tu empresa en la plataforma. Cada reconocimiento representa
+                        un nivel de excelencia y compromiso comprobado.
+                      </p>
+                      <p className="mt-2">
+                        <strong>Tú decides cuáles mostrar</strong> en tu perfil público. Las empresas con más
+                        distinciones activas generan mayor confianza en los compradores.
+                      </p>
+                    </div>
+                  </div>
+
+                  {linkedCompany ? (
+                    <>
+                      <div className="flex items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-4">
+                        <div>
+                          <div className="font-semibold text-stone-800 text-sm">Mostrar reconocimientos en mi perfil</div>
+                          <div className="text-xs text-stone-400 mt-0.5">
+                            Los compradores verán los trofeos en el apartado "Reconocimientos" de tu local.
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => { const next = !showRec; setShowRec(next); setShowRecognitions(linkedCompany.slug, next); }}
+                          className={`relative w-11 h-6 rounded-full transition-colors flex-shrink-0 ${showRec ? 'bg-green-600' : 'bg-stone-300'}`}
+                          aria-label="Alternar visibilidad de reconocimientos"
+                        >
+                          <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${showRec ? 'translate-x-5' : ''}`} />
+                        </button>
+                      </div>
+
+                      <div>
+                        <h4 className="text-xs font-semibold text-stone-500 mb-3">
+                          Reconocimientos ganados ({buildRecognitions(linkedCompany, topIds).length})
+                        </h4>
+                        <RecognitionsGrid
+                          items={buildRecognitions(linkedCompany, topIds)}
+                          hiddenKinds={hiddenRecs}
+                          onToggle={(kind) => {
+                            const next = toggleRecognition(linkedCompany.slug, kind);
+                            setHiddenRecs(next);
+                          }}
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <div className="rounded-xl bg-stone-50 border border-stone-200 p-4 text-xs text-stone-500 leading-relaxed">
+                      Tus reconocimientos se activarán automáticamente cuando vinculemos tu vitrina pública.
+                      Los trofeos se ganan con ventas, calificaciones y logros dentro de AgroSync.
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeUtility === 'config' && (
+                <div className="space-y-4 max-w-lg">
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-500 mb-2">Email comercial</label>
+                    <input
+                      value={profile.email}
+                      onChange={(e) => setProfile({ ...profile, email: e.target.value })}
+                      maxLength={80}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-500 mb-2">WhatsApp empresarial</label>
+                    <input
+                      value={profile.whatsapp}
+                      onChange={(e) => setProfile({ ...profile, whatsapp: e.target.value })}
+                      placeholder="+57 300 000 0000"
+                      maxLength={20}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
+                    />
+                  </div>
+                  <button
+                    onClick={saveContact}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-700 hover:bg-green-600 text-white text-xs font-semibold transition-all"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    Guardar contacto
+                  </button>
+                </div>
+              )}
+
+            </div>
+          </div>
+        )}
+
+        {/* Modal de productos (crear o editar) */}
+        {productModalOpen && (
+          <AddProductModal
+            onClose={() => setProductModalOpen(false)}
+            onSave={editingProduct ? handleUpdateProduct : handleAddProduct}
+            onDelete={editingProduct && userProducts.some((up) => up.id === editingProduct.id) ? handleDeleteProduct : undefined}
+            product={editingProduct}
+            companyName={user.empresa}
+            companyId={user.id}
+          />
+        )}
+
+        {/* Modal de edición de perfil */}
+        {editProfileOpen && (
+          <EditProfileModal
+            user={user}
+            profile={profile}
+            media={media}
+            onClose={() => setEditProfileOpen(false)}
+            onSave={saveProfileChanges}
+          />
         )}
       </div>
     </main>
@@ -522,9 +1758,14 @@ function MiLocalDashboard({ user, toggleChat, unreadMessagesCount }) {
 export default function StorePage() {
   const { slug } = useParams();
   const { isFollowing, toggleFollow } = useFollow();
-  const { startConversation, unreadMessagesCount, toggleChat } = useMessages();
-  const { user, openAuth } = useAuth();
+  const { user, openAuth, updateUser } = useAuth();
   const [activeTab, setActiveTab] = useState('about');
+
+  // Empresas entre las mejores del mes → insignia "Destacada del mes".
+  const topIds = useMemo(() => new Set(buildMonthlyRanking(companies).slice(0, 6).map((r) => r.company.id)), []);
+
+  // Ranking mensual de productos: todas las empresas compiten cada mes.
+  const productRanking = useMemo(() => buildProductMonthlyRanking(products, new Date(), companies), []);
 
   // Si no hay slug, mostramos el empty state de "Iniciar sesión"
   // o el dashboard de "Mi Local" si hay sesión iniciada.
@@ -533,8 +1774,7 @@ export default function StorePage() {
       return (
         <MiLocalDashboard
           user={user}
-          toggleChat={toggleChat}
-          unreadMessagesCount={unreadMessagesCount}
+          updateUser={updateUser}
         />
       );
     }
@@ -581,9 +1821,20 @@ export default function StorePage() {
   const company = companies.find(c => c.slug === slug);
   const companyProducts = company ? products.filter((p) => p.companyId === company.id) : [];
 
+  // Productos de esta empresa que ganaron el ranking mensual → "destacados del mes".
+  const featuredCompanyProducts = company
+    ? productRanking.filter((r) => r.product.companyId === company.id).map((r) => r.product)
+    : [];
+  const featuredProductIds = new Set(featuredCompanyProducts.map((p) => p.id));
+  const hasFeaturedProducts = featuredProductIds.size > 0;
+
   if (!company) {
     return <main className="pt-32 text-center text-stone-500 min-h-screen bg-stone-50">Empresa no encontrada.</main>;
   }
+
+  const isFeatured = topIds.has(company.id);
+  const showRecognitions = getShowRecognitions(company.slug);
+  const visibleTabs = showRecognitions ? tabs : tabs.filter((t) => t.id !== 'recognitions');
 
   return (
     <main className="pt-16 min-h-screen bg-stone-50">
@@ -625,6 +1876,16 @@ export default function StorePage() {
                   {company.plan === 'Pro' && (
                     <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold border border-amber-200">⭐ PRO</span>
                   )}
+                  {isFeatured && <FeaturedBadge />}
+                  {hasFeaturedProducts && (
+                    <span
+                      className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-100 text-orange-700 text-[10px] font-bold border border-orange-200"
+                      title="Esta empresa tiene producto(s) destacado(s) del mes"
+                    >
+                      <Star className="w-3 h-3 fill-current" />
+                      Producto del mes
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4 text-sm text-stone-500 mb-4">
@@ -660,10 +1921,12 @@ export default function StorePage() {
                     {isFollowing(company.slug) ? 'Siguiendo' : 'Seguir'}
                   </button>
                   <button
-                    onClick={() => startConversation(company.id)}
+                    onClick={() => {
+                      if (!user) { openAuth('login'); return; }
+                    }}
                     className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-green-700 hover:bg-green-600 text-white font-semibold text-sm transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg shadow-green-900/20"
                   >
-                    <MessageCircle className="w-4 h-4" />
+                    <Package className="w-4 h-4" />
                     Contactar
                   </button>
 
@@ -693,7 +1956,7 @@ export default function StorePage() {
         {/* ── TABS ── */}
         <div className="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden mb-6">
           <div className="flex border-b border-stone-100 overflow-x-auto">
-            {tabs.map((tab) => (
+            {visibleTabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
@@ -711,8 +1974,9 @@ export default function StorePage() {
           {/* Tab content */}
           <div className="p-5 sm:p-6">
             {activeTab === 'about' && <AboutTab company={company} />}
-            {activeTab === 'catalog' && <CatalogTab companyProducts={companyProducts} />}
+            {activeTab === 'catalog' && <CatalogTab companyProducts={companyProducts} featuredProducts={featuredCompanyProducts} />}
             {activeTab === 'certifications' && <CertificationsTab company={company} />}
+            {activeTab === 'recognitions' && showRecognitions && <RecognitionsTab company={company} />}
           </div>
         </div>
       </div>

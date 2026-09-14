@@ -99,6 +99,23 @@ function clamp(text, max) {
 // Lista blanca: recupera del localStorage SOLO campos conocidos y con tipos
 // controlados. Impide que un localStorage manipulado inyecte datos raros o
 // campos extra (password, __proto__, etc.) dentro del estado de la app.
+//
+// ─── REGLA DE NEGOCIO (PARA EL DESPLIEGUE EN ENTORNO REAL) ───────────────────
+// Estado de verificación de una empresa (campo `verified`):
+//   1) Registro        → verified = false (nueva, aún sin validar y sin documentos).
+//   2) Verificación    → cuando la empresa ENVÍA sus documentos al equipo de
+//                        AgroSync ("Documentación legal"), pasa a estado PENDIENTE
+//                        (en revisión). PERMISOS en este estado:
+//                          ✔ Puede COMPRAR por el Marketplace.
+//                          ✘ NO puede vender (publicar/administrar productos a la venta).
+//                          ✘ NO puede entrar a las Oportunidades; SÍ puede OBSERVAR
+//                            el tablón, pero al hacer clic en "más información" se
+//                            muestra el aviso "Tu empresa está en validación".
+//   3) Verificada       → verified = true (autorizada por AgroSync). Acceso completo:
+//                          comprar, vender y contactar oportunidades.
+// NOTA: hoy los usuarios demo fijan `verified` a mano (testUsers). En producción
+// definitivo lo asigna el equipo de AgroSync al aprobar la documentación.
+// ─────────────────────────────────────────────────────────────────────────────
 function sanitizePersistedUser(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const id = Number(raw.id);
@@ -176,6 +193,16 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('agrosync_user');
   }, []);
 
+  const updateUser = useCallback((patch) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, ...patch };
+      if (typeof next.empresa === 'string') next.empresa = next.empresa.trim().slice(0, 60);
+      localStorage.setItem('agrosync_user', JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
   const openAuth = useCallback((mode = 'login') => {
     setAuthMode(mode);
     setShowAuth(true);
@@ -195,6 +222,7 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
+        updateUser,
       }}
     >
       {children}

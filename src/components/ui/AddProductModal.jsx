@@ -1,0 +1,485 @@
+import { useState } from 'react';
+import { X, Plus, Pencil, ImageIcon, Check, Trash2, Upload, Star, Award, Camera } from 'lucide-react';
+import { categories } from '../../data/mockData';
+
+const availabilityStyle = {
+  'Disponible': 'border-green-200 bg-green-50 text-green-700',
+  'Bajo Pedido': 'border-amber-200 bg-amber-50 text-amber-700',
+  'Temporada': 'border-blue-200 bg-blue-50 text-blue-700',
+  'Agotado': 'border-red-200 bg-red-50 text-red-700',
+  'Próximamente': 'border-purple-200 bg-purple-50 text-purple-700',
+};
+
+// Unidades coherentes según el tipo de producto: evita publicar café "por litros".
+const unitsByCategory = {
+  cafe: ['Kg', 'Libra (500 g)', 'Arroba (12,5 kg)', 'Saco (70 kg)', 'Caja (50 kg)', 'Canastilla'],
+  cacao: ['Kg', 'Arroba (12,5 kg)', 'Bulto (50 kg)', 'Saco (70 kg)', 'Caja', 'Canastilla'],
+  frutas: ['Kg', 'Caja', 'Canastilla', 'Bulto', 'Docena', 'Unidad'],
+  hortalizas: ['Kg', 'Libra (500 g)', 'Atado / manojo', 'Canastilla', 'Caja', 'Bulto'],
+  lacteos: ['Litro', 'Galón', 'Botella', 'Kg', 'Unidad'],
+  insumos: ['Kg', 'Litro', 'Galón', 'Saco (50 kg)', 'Bulto', 'Frasco', 'Bolsa'],
+  maquinaria: ['Unidad', 'Equipo', 'Kit', 'Juego'],
+};
+const DEFAULT_UNITS = ['Kg', 'Unidad', 'Litro'];
+
+const certificationsSuggestions = [
+  '100% colombiano', 'Origen único', 'Orgánico', 'Comercio justo',
+  'Rainforest Alliance', 'Alta fermentación', 'Grano especial', 'De exportación',
+];
+
+const MAX_PHOTOS = 10;
+
+const readFileAsDataURL = (file) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = reject;
+  reader.readAsDataURL(file);
+});
+
+export default function AddProductModal({ onClose, onSave, onDelete, companyName, companyId, product }) {
+  const isEditing = !!product;
+  const [form, setForm] = useState(() => (product ? {
+    name: product.name || '',
+    category: categories.find((c) => c.label === product.category)?.id || categories[1]?.id || 'frutas',
+    price: product.price != null ? String(product.price) : '',
+    unit: product.unit || 'kg',
+    availability: product.availability || 'Disponible',
+    availableQty: product.availableQty != null ? String(product.availableQty) : '',
+    minOrder: product.minOrder || '',
+    maxOrder: product.maxOrder != null ? String(product.maxOrder) : '',
+    cover: product.cover || '',
+    photos: Array.isArray(product.photos) ? product.photos : [],
+    certifications: Array.isArray(product.certifications) ? product.certifications : [],
+    description: product.description || '',
+  } : {
+    name: '',
+    category: categories[1]?.id || 'frutas',
+    price: '',
+    unit: 'Kg',
+    availability: 'Disponible',
+    availableQty: '',
+    minOrder: '',
+    maxOrder: '',
+    cover: '',
+    photos: [],
+    certifications: [],
+    description: '',
+  }));
+  const [saved, setSaved] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [newCert, setNewCert] = useState('');
+  const [reading, setReading] = useState(false);
+
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const unitOptions = (() => {
+    const opts = unitsByCategory[form.category] || DEFAULT_UNITS;
+    return opts.includes(form.unit) ? opts : [form.unit, ...opts];
+  })();
+
+  const hasPhoto = !!form.cover || form.photos.length > 0;
+  const canSubmit = form.name.trim() && Number(form.price) > 0 && unitOptions.length > 0 && hasPhoto;
+
+  const handleCoverFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setReading(true);
+    try {
+      const url = await readFileAsDataURL(file);
+      setForm((f) => ({ ...f, cover: url }));
+    } finally {
+      setReading(false);
+    }
+  };
+
+  const handlePhotosFile = async (e) => {
+    const files = Array.from(e.target.files || []).slice(0, MAX_PHOTOS - form.photos.length);
+    e.target.value = '';
+    if (!files.length) return;
+    setReading(true);
+    try {
+      const urls = await Promise.all(files.map(readFileAsDataURL));
+      setForm((f) => ({ ...f, photos: [...f.photos, ...urls].slice(0, MAX_PHOTOS) }));
+    } finally {
+      setReading(false);
+    }
+  };
+
+  const addCert = () => {
+    if (!newCert.trim()) return;
+    setForm((f) => ({ ...f, certifications: [...f.certifications, newCert.trim()] }));
+    setNewCert('');
+  };
+
+  const removeCert = (cert) => setForm((f) => ({ ...f, certifications: f.certifications.filter((c) => c !== cert) }));
+
+  const handleSubmit = () => {
+    if (!canSubmit) return;
+    const activeCategory = categories.find((c) => c.id === form.category);
+    const stock = Math.max(1, Math.floor(Number(form.availableQty)) || 1);
+    onSave({
+      ...product,
+      id: product?.id || Date.now(),
+      name: form.name.trim(),
+      category: activeCategory?.label || categories[1]?.label || form.category,
+      price: Number(form.price),
+      unit: form.unit,
+      availability: form.availability,
+      availableQty: stock,
+      maxOrder: Math.max(1, Math.floor(Number(form.maxOrder)) || stock),
+      minOrder: form.minOrder.trim() || `10 ${form.unit}`,
+      cover: form.cover || null,
+      photos: [...form.photos],
+      certifications: [...form.certifications],
+      image: form.cover || form.photos[0] || '',
+      imageBg: '#f5f5f4',
+      imageColor: '#78716c',
+      companyId,
+      companyName,
+      companyVerified: product?.companyVerified || false,
+      description: form.description.trim() || `${form.name.trim()} de ${companyName}, listo para cotizar.`,
+      tags: [form.availability],
+      featured: product?.featured || false,
+    });
+    setSaved(true);
+    setTimeout(() => setSaved(false), 900);
+  };
+
+  const handleDelete = () => {
+    if (!confirmingDelete) { setConfirmingDelete(true); return; }
+    if (onDelete) onDelete(product.id);
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose}>
+      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto animate-scale-in" onClick={(e) => e.stopPropagation()}>
+        {/* Header */}
+        <div className={`sticky top-0 z-10 px-5 py-4 flex items-center justify-between ${isEditing ? 'bg-stone-800' : 'bg-green-700'}`}>
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+              {isEditing ? <Pencil className="w-4.5 h-4.5 text-white" /> : <ImageIcon className="w-4.5 h-4.5 text-white" />}
+            </div>
+            <div>
+              <h2 className="text-white font-bold text-base" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                {isEditing ? 'Editar producto' : 'Nuevo producto'}
+              </h2>
+              <p className="text-white/80 text-xs truncate max-w-[220px]">{isEditing ? form.name.trim() || product.name : `Para ${companyName}`}</p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Cerrar"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="p-5 sm:p-6">
+          {/* Fotos del producto */}
+          <div className="space-y-4 mb-6">
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-semibold text-stone-500">Fotos del producto</label>
+              <span className={`text-[11px] font-semibold ${form.photos.length >= MAX_PHOTOS ? 'text-red-500' : 'text-stone-400'}`}>
+                {form.photos.length}/{MAX_PHOTOS}
+              </span>
+            </div>
+
+            {/* Foto principal (opcional, recomendada) */}
+            <div className={`rounded-2xl border-2 border-dashed overflow-hidden ${form.cover ? 'border-green-300' : 'border-stone-200'} ${reading ? 'opacity-70' : ''}`}>
+              {form.cover ? (
+                <div className="relative h-36 sm:h-40">
+                  <img src={form.cover} alt="Foto principal" className="w-full h-full object-cover" />
+                  <div className="absolute inset-x-0 bottom-0 p-2 flex gap-2 justify-end">
+                    <label className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/50 backdrop-blur text-white text-[11px] font-semibold cursor-pointer hover:bg-black/60 transition-colors">
+                      <Camera className="w-3 h-3" />
+                      Cambiar
+                      <input type="file" accept="image/*" className="hidden" onChange={handleCoverFile} />
+                    </label>
+                    <button
+                      onClick={() => setForm((f) => ({ ...f, cover: '' }))}
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/50 backdrop-blur text-white text-[11px] font-semibold hover:bg-red-600/80 transition-colors"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      Quitar
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <label className="block h-28 sm:h-32 cursor-pointer hover:bg-green-50/60 transition-colors flex flex-col items-center justify-center gap-1.5">
+                  <Star className="w-6 h-6 text-amber-400" />
+                  <span className="text-xs font-semibold text-stone-600">Foto principal (opcional, recomendada)</span>
+                  <span className="text-[10px] text-stone-400">Se muestra primero en tu vitrina y en el Marketplace</span>
+                  <input type="file" accept="image/*" className="hidden" onChange={handleCoverFile} />
+                </label>
+              )}
+            </div>
+
+            {/* Galería (máx. 10) */}
+            <div className="grid grid-cols-5 gap-2">
+              {form.photos.map((photo, i) => (
+                <div key={i} className="relative aspect-square rounded-xl overflow-hidden border border-stone-200 group">
+                  <img src={photo} alt={`Foto ${i + 1}`} className="w-full h-full object-cover" />
+                  <button
+                    onClick={() => setForm((f) => ({ ...f, photos: f.photos.filter((_, idx) => idx !== i) }))}
+                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    aria-label={`Quitar foto ${i + 1}`}
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              ))}
+              {form.photos.length < MAX_PHOTOS && (
+                <label className="aspect-square rounded-xl border-2 border-dashed border-stone-200 hover:border-green-400 hover:bg-green-50/50 cursor-pointer flex flex-col items-center justify-center gap-1 transition-colors">
+                  <Upload className="w-5 h-5 text-green-600" />
+                  <span className="text-[10px] font-semibold text-stone-500">Subir</span>
+                  <input type="file" accept="image/*" multiple className="hidden" onChange={handlePhotosFile} />
+                </label>
+              )}
+            </div>
+            <p className="text-[11px] text-stone-400">
+              Fotos reales del producto (sin logos ni emojis). Mínimo 1 foto para publicar. Hasta {MAX_PHOTOS} fotos + una principal.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-stone-500 mb-1.5">Nombre del producto</label>
+              <input
+                value={form.name}
+                onChange={set('name')}
+                maxLength={60}
+                placeholder="Ej: Cacao Fino de Aroma 58%"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Categoría</label>
+                <select
+                  value={form.category}
+                  onChange={(e) => setForm((f) => {
+                    const opts = unitsByCategory[e.target.value] || DEFAULT_UNITS;
+                    return { ...f, category: e.target.value, unit: opts.includes(f.unit) ? f.unit : opts[0] };
+                  })}
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
+                >
+                  {categories.filter((c) => c.id !== 'all').map((c) => (
+                    <option key={c.id} value={c.id}>{c.icon} {c.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Unidad</label>
+                <select
+                  value={form.unit}
+                  onChange={set('unit')}
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
+                >
+                  {unitOptions.map((u) => (
+                    <option key={u} value={u}>{u}</option>
+                  ))}
+                </select>
+                <p className="text-[10px] text-stone-400 mt-1">Unidades según la categoría</p>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-stone-500 mb-1.5">Disponibilidad</label>
+              <div className="flex flex-wrap gap-2">
+                {['Disponible', 'Agotado', 'Próximamente', 'Bajo Pedido', 'Temporada'].map((a) => (
+                  <button
+                    key={a}
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, availability: a }))}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                      form.availability === a
+                        ? availabilityStyle[a]
+                        : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300'
+                    }`}
+                  >
+                    {a}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Precio (COP)</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={form.price}
+                  onChange={set('price')}
+                  placeholder="250000"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Stock disponible</label>
+                <input
+                  type="number"
+                  min="1"
+                  value={form.availableQty}
+                  onChange={set('availableQty')}
+                  placeholder="500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Pedido mínimo</label>
+                <input
+                  value={form.minOrder}
+                  onChange={set('minOrder')}
+                  maxLength={20}
+                  placeholder={`10 ${form.unit}`}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
+                />
+              </div>
+              <div>
+                <label className="flex items-center gap-1 text-xs font-semibold text-stone-500 mb-1.5">
+                  Máximo por pedido
+                  <span className="font-normal text-[10px] text-stone-400">({form.unit})</span>
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  value={form.maxOrder}
+                  onChange={set('maxOrder')}
+                  placeholder="Igual al stock"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
+                />
+                <p className="text-[10px] text-stone-400 mt-1">Los compradores no pueden pedir más que este límite.</p>
+              </div>
+            </div>
+
+            {/* Reconocimientos del producto (ilimitados) */}
+            <div>
+              <label className="flex items-center gap-1.5 text-xs font-semibold text-stone-500 mb-1.5">
+                <Award className="w-3.5 h-3.5 text-amber-500" />
+                Reconocimientos del producto <span className="font-normal text-stone-400">(ilimitados)</span>
+              </label>
+              <div className="flex flex-wrap gap-2 mb-2">
+                {(form.certifications.length === 0 ? [] : form.certifications).map((cert) => (
+                  <span key={cert} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-medium border border-amber-200">
+                    <Award className="w-3 h-3" />
+                    {cert}
+                    <button onClick={() => removeCert(cert)} className="text-amber-400 hover:text-red-500 transition-colors" aria-label={`Quitar ${cert}`}>
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  value={newCert}
+                  onChange={(e) => setNewCert(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addCert(); } }}
+                  placeholder="Ej: Café 100% colombiano"
+                  maxLength={60}
+                  className="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
+                />
+                <button
+                  onClick={addCert}
+                  className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-sm font-semibold transition-all"
+                  aria-label="Agregar reconocimiento"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+              {(certificationsSuggestions.length > 0) && (
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {certificationsSuggestions
+                    .filter((s) => !form.certifications.includes(s))
+                    .slice(0, 4)
+                    .map((s) => (
+                      <button
+                        key={s}
+                        onClick={() => setForm((f) => ({ ...f, certifications: [...f.certifications, s] }))}
+                        className="px-2.5 py-1 rounded-full border border-stone-200 text-[11px] text-stone-500 hover:border-amber-300 hover:text-amber-700 hover:bg-amber-50 transition-all"
+                      >
+                        + {s}
+                      </button>
+                    ))}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-stone-500 mb-1.5">Descripción</label>
+              <textarea
+                value={form.description}
+                onChange={set('description')}
+                rows={3}
+                maxLength={200}
+                placeholder="Origen, calidad, presentación, condiciones de venta..."
+                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all resize-none"
+              />
+            </div>
+
+            {!hasPhoto && (
+              <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-xs text-red-600 font-medium">
+                Sube al menos una foto real del producto para publicarlo.
+              </div>
+            )}
+
+            <button
+              onClick={handleSubmit}
+              disabled={!canSubmit || reading}
+              className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl text-white font-bold text-sm transition-all duration-200 active:scale-95 shadow-lg ${
+                saved
+                  ? 'bg-green-600'
+                  : !canSubmit || reading
+                    ? 'bg-stone-200 text-stone-400 shadow-none cursor-not-allowed'
+                    : 'bg-green-700 hover:bg-green-600 shadow-green-900/20'
+              }`}
+            >
+              {saved ? (
+                <>
+                  <Check className="w-4 h-4" />
+                  ¡Guardado!
+                </>
+              ) : reading ? (
+                <>
+                  <ImageIcon className="w-4 h-4 animate-pulse" />
+                  Procesando fotos...
+                </>
+              ) : isEditing ? (
+                <>
+                  <Check className="w-4 h-4" />
+                  Guardar cambios
+                </>
+              ) : (
+                <>
+                  <Plus className="w-4 h-4" />
+                  Publicar producto
+                </>
+              )}
+            </button>
+
+            {isEditing && onDelete && (
+              <button
+                onClick={handleDelete}
+                className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl border font-bold text-sm transition-all duration-200 active:scale-95 ${
+                  confirmingDelete
+                    ? 'bg-red-600 border-red-600 text-white'
+                    : 'border-red-200 bg-red-50/60 text-red-600 hover:bg-red-100'
+                }`}
+              >
+                <Trash2 className="w-4 h-4" />
+                {confirmingDelete ? '¿Eliminar producto? Haz clic otra vez' : 'Eliminar producto'}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

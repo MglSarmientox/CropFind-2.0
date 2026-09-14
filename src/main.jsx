@@ -6,20 +6,17 @@ import App from './App.jsx'
 
 import { AuthProvider } from './context/AuthContext.jsx';
 import { FollowProvider } from './context/FollowContext.jsx';
-import { MessageProvider } from './context/MessageContext.jsx';
-import { CartProvider } from './context/CartContext.jsx';
+import { ApplicationProvider } from './context/ApplicationContext.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <MessageProvider>
-          <CartProvider>
-            <FollowProvider>
-              <App />
-            </FollowProvider>
-          </CartProvider>
-        </MessageProvider>
+        <ApplicationProvider>
+          <FollowProvider>
+            <App />
+          </FollowProvider>
+        </ApplicationProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

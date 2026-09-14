@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Search, Sliders, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { stats } from '../../data/mockData';
+import GlobalSearch from '../search/GlobalSearch';
 
 const suggestions = ['Cacao orgánico', 'Café especial Huila', 'Maracuyá exportación', 'Empaques biodegradables'];
 
@@ -12,7 +12,12 @@ export default function HeroSection() {
 
   const handleSearch = (e) => {
     e.preventDefault();
-    navigate('/marketplace');
+    navigate(`/marketplace?search=${encodeURIComponent(query.trim())}`);
+  };
+
+  const goSuggestion = (s) => {
+    setQuery(s);
+    navigate(`/marketplace?search=${encodeURIComponent(s)}`);
   };
 
   return (
@@ -38,24 +43,18 @@ export default function HeroSection() {
         <div className="absolute bottom-1/3 left-1/5 w-96 h-96 rounded-full bg-amber-500/5 blur-3xl animate-float" style={{ animationDelay: '1.5s' }} />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 w-full">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20 w-full">
         <div className="max-w-4xl mx-auto text-center">
-
-          {/* Eyebrow tag */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-900/60 border border-green-700/50 text-green-300 text-xs font-medium mb-8 backdrop-blur-sm">
-            <span className="w-2 h-2 rounded-full bg-green-400 pulse-green" />
-            Plataforma B2B Agroindustrial de Colombia
-          </div>
 
           {/* Main headline */}
           <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold text-white leading-[1.1] tracking-tight mb-6" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-            El Centro Comercial{' '}
+            La Plataforma{' '}
             <span className="gradient-text">Digital</span>{' '}
             de la{' '}
             <span className="gradient-text">Agroindustria</span>
           </h1>
 
-          <p className="text-green-200/60 text-lg sm:text-xl leading-relaxed mb-10 max-w-2xl mx-auto">
+          <p className="text-green-200/60 text-lg sm:text-xl leading-relaxed mb-12 max-w-2xl mx-auto">
             Descubre empresas, explora productos y establece relaciones comerciales 
             en el ecosistema digital del agro colombiano.
           </p>
@@ -89,37 +88,24 @@ export default function HeroSection() {
             </div>
           </form>
 
+          {/* Resultados en vivo */}
+          {query.trim() && (
+            <div className="relative max-w-2xl mx-auto mb-4 z-20">
+              <GlobalSearch query={query} onNavigate={() => setQuery('')} maxItems={4} compact />
+            </div>
+          )}
+
           {/* Suggestions */}
-          <div className="flex flex-wrap justify-center gap-2 mb-16">
+          <div className="flex flex-wrap justify-center gap-2 mb-8">
             <span className="text-green-500/60 text-xs self-center">Sugerencias:</span>
             {suggestions.map((s) => (
               <button
                 key={s}
-                onClick={() => { setQuery(s); navigate('/marketplace'); }}
+                onClick={() => goSuggestion(s)}
                 className="px-3 py-1 rounded-full bg-green-900/50 border border-green-700/40 text-green-300 text-xs hover:bg-green-800/60 hover:border-green-600/60 transition-all"
               >
                 {s}
               </button>
-            ))}
-          </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto">
-            {[
-              { value: `${stats.companies}+`, label: 'Empresas activas' },
-              { value: `${stats.products.toLocaleString()}+`, label: 'Productos' },
-              { value: `${stats.transactions.toLocaleString()}+`, label: 'Transacciones' },
-              { value: `${stats.regions}`, label: 'Departamentos' },
-            ].map(({ value, label }) => (
-              <div
-                key={label}
-                className="glass rounded-2xl py-4 px-3 text-center border border-white/10"
-              >
-                <div className="text-2xl sm:text-3xl font-bold text-white mb-0.5" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                  {value}
-                </div>
-                <div className="text-green-400/60 text-xs">{label}</div>
-              </div>
             ))}
           </div>
         </div>

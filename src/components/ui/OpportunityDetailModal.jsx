@@ -1,9 +1,11 @@
-import { X, TrendingUp, Package, MapPin, Clock, MessageCircle, Store, Wallet } from 'lucide-react';
+import { useState } from 'react';
+import { X, TrendingUp, Package, MapPin, Clock, Store, Wallet, Check, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { companies } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
-import { useMessages } from '../../context/MessageContext';
+import { useApplications } from '../../context/ApplicationContext';
 import VerificationBadge from './VerificationBadge';
+import OpportunityAccessModal from './OpportunityAccessModal';
 
 const typeConfig = {
   blue: { badge: 'bg-blue-100 text-blue-700 border-blue-200', dot: 'bg-blue-500' },
@@ -13,8 +15,10 @@ const typeConfig = {
 
 export default function OpportunityDetailModal({ opp, onClose }) {
   const { user, openAuth } = useAuth();
-  const { startConversation, sendMessage } = useMessages();
+  const { apply } = useApplications();
   const navigate = useNavigate();
+  const [accessReason, setAccessReason] = useState(null);
+  const [applied, setApplied] = useState(false);
 
   if (!opp) return null;
 
@@ -22,17 +26,14 @@ export default function OpportunityDetailModal({ opp, onClose }) {
   const company = companies.find((c) => c.name === opp.company);
 
   const handleContact = () => {
-    if (!user) {
-      openAuth('login');
+    if (!user?.verified) {
+      setAccessReason(user ? 'pending' : 'login');
       return;
     }
     if (!company) return;
-    startConversation(company.id);
-    sendMessage(
-      company.id,
-      `Hola, me interesa su oportunidad: "${opp.title}". ¿Podemos coordinar? Busco ${opp.quantity}${opp.category ? ` de ${opp.category}` : ''}.`
-    );
-    onClose();
+    apply({ id: opp.id, name: opp.title, companyId: company.id }, company);
+    setApplied(true);
+    setTimeout(() => { setApplied(false); onClose(); }, 1500);
   };
 
   return (
@@ -121,10 +122,18 @@ export default function OpportunityDetailModal({ opp, onClose }) {
           <div className="flex flex-col sm:flex-row gap-3">
             <button
               onClick={handleContact}
-              className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-green-700 hover:bg-green-600 text-white font-bold text-sm transition-all duration-200 active:scale-95 shadow-lg shadow-green-900/20"
+              disabled={applied}
+              className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-white font-bold text-sm transition-all duration-200 active:scale-95 shadow-lg ${
+                applied
+                  ? 'bg-emerald-600 shadow-emerald-900/20'
+                  : 'bg-green-700 hover:bg-green-600 shadow-green-900/20'
+              }`}
             >
-              <MessageCircle className="w-4 h-4" />
-              Contactar
+              {applied ? (
+                <><Check className="w-4 h-4" /> Solicitud enviada</>
+              ) : (
+                <><ShieldCheck className="w-4 h-4" /> Contactar</>
+              )}
             </button>
             {company && (
               <button
@@ -139,11 +148,18 @@ export default function OpportunityDetailModal({ opp, onClose }) {
 
           {!user && (
             <p className="text-[11px] text-stone-400 mt-3 text-center">
-              Necesitas iniciar sesión para contactar por mensajes.
+              Necesitas iniciar sesión para contactar.
             </p>
           )}
         </div>
       </div>
+
+      <OpportunityAccessModal
+        reason={accessReason}
+        onClose={() => setAccessReason(null)}
+        onLogin={() => { setAccessReason(null); openAuth('login'); }}
+        onRegister={() => { setAccessReason(null); openAuth('register'); }}
+      />
     </div>
   );
 }

@@ -372,7 +372,7 @@ export default function AuthModal({ onAuthenticated }) {
               <div className="text-sm font-bold text-stone-900 leading-none" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                 Agro<span className="text-green-600">Sync</span>
               </div>
-              <div className="text-[10px] text-stone-400 mt-0.5">Centro Comercial Digital Agroindustrial</div>
+              <div className="text-[10px] text-stone-400 mt-0.5">Ecosistema B2B del agro</div>
             </div>
           </div>
           <button onClick={closeAuth} className="p-2 rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-600 transition-colors" aria-label="Cerrar">

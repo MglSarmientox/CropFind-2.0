@@ -91,13 +91,13 @@ export default function FollowingPage() {
             </div>
             <h3 className="text-xl font-bold text-stone-800 mb-2">Aún no sigues a ninguna empresa</h3>
             <p className="text-stone-500 text-sm max-w-md mx-auto mb-6">
-              Explora nuestro directorio o el marketplace para descubrir nuevos socios comerciales.
+              Explora el marketplace para descubrir nuevos socios comerciales.
             </p>
             <button 
-              onClick={() => navigate('/directorio')}
+              onClick={() => navigate('/marketplace?tab=empresas')}
               className="px-6 py-2.5 rounded-xl bg-green-700 text-white font-semibold text-sm hover:bg-green-600 transition-colors"
             >
-              Explorar Directorio
+              Explorar Empresas
             </button>
           </div>
         )}
