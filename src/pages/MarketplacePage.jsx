@@ -228,7 +228,7 @@ function RankingModal({ rows, onClose, onSelect }) {
                   Las {rows.length} mejores empresas del mes
                 </h3>
                 <p className="text-amber-100 text-xs mt-0.5">
-                  Ranking AgroSync · ventas del mes + calificación de compradores
+                  Ranking CropFind · ventas del mes + calificación de compradores
                 </p>
               </div>
             </div>
@@ -334,7 +334,7 @@ export default function MarketplacePage() {
   const [companyView, setCompanyView] = useState('grid');
   const [rankingOpen, setRankingOpen] = useState(false);
 
-  // Las 20 mejores empresas del mes (Ranking AgroSync).
+  // Las 20 mejores empresas del mes (Ranking CropFind).
   const destacadas = useMemo(
     () => buildMonthlyRanking(companies.filter((c) => c.verified)).slice(0, 20),
     []
@@ -425,7 +425,7 @@ export default function MarketplacePage() {
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-6 animate-fade-in-up">
             <h1 className="text-3xl sm:text-4xl font-bold text-white mb-2" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-              Marketplace Agro<span className="text-green-400">Sync</span>
+              Marketplace Crop<span className="text-green-400">Find</span>
             </h1>
             <p className="text-green-300/60 text-sm">
               {tab === 'productos'

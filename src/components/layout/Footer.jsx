@@ -9,7 +9,7 @@ const quickLinks = [
 ];
 
 const socialLinks = [
-  { label: 'Sitio web', href: 'https://agrosync.co', icon: Globe },
+  { label: 'Sitio web', href: 'https://cropfind.co', icon: Globe },
   { label: 'Redes sociales', href: 'https://instagram.com', icon: Share2 },
   { label: 'LinkedIn', href: 'https://linkedin.com', icon: Link2 },
   { label: 'WhatsApp', href: 'https://wa.me/573001234567', icon: MessageCircle },
@@ -28,7 +28,7 @@ export default function Footer() {
             </div>
             <div className="flex flex-col leading-none">
               <span className="text-white font-bold text-sm" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                Agro<span className="text-green-400">Sync</span>
+                Crop<span className="text-green-400">Find</span>
               </span>
               <span className="text-green-600 text-[8px] font-medium tracking-widest uppercase">Centro Comercial Digital</span>
             </div>
@@ -50,11 +50,11 @@ export default function Footer() {
           {/* Contact */}
           <div className="flex items-center gap-4 flex-wrap justify-center">
             <a
-              href="mailto:hola@agrosync.co"
+              href="mailto:hola@cropfind.co"
               className="flex items-center gap-1.5 text-green-400/70 text-xs hover:text-green-300 transition-colors"
             >
               <Mail className="w-3.5 h-3.5" />
-              hola@agrosync.co
+              hola@cropfind.co
             </a>
             <a
               href="tel:+573001234567"
@@ -89,7 +89,7 @@ export default function Footer() {
         {/* Bottom line */}
         <div className="border-t border-green-800/30 py-2 px-1 flex items-center justify-between gap-2">
           <p className="text-green-500/50 text-[11px]">
-            © 2026 AgroSync. Todos los derechos reservados.
+            © 2026 CropFind. Todos los derechos reservados.
           </p>
           <p className="text-green-600/40 text-[11px] hidden sm:block">
             Hecho con 🌱 para el agro colombiano

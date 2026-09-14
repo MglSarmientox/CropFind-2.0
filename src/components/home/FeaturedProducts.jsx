@@ -284,7 +284,7 @@ export default function FeaturedProducts() {
                   <h3 className="font-bold text-stone-800 text-sm" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                     Top pedidos del mes
                   </h3>
-                  <p className="text-[10px] text-stone-400">Los más pedidos según el ranking AgroSync</p>
+                  <p className="text-[10px] text-stone-400">Los más pedidos según el ranking CropFind</p>
                 </div>
               </div>
 

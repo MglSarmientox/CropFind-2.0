@@ -24,7 +24,7 @@ export function FollowProvider({ children }) {
     {
       id: 1,
       icon: '🎉',
-      title: '¡Bienvenido a AgroSync!',
+      title: '¡Bienvenido a CropFind!',
       message: 'Completa tus datos y abre tu local digital para empezar a recibir pedidos.',
       time: 'Hace 1 día',
       read: true,

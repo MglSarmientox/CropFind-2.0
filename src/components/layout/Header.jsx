@@ -88,7 +88,7 @@ export default function Header() {
               </div>
               <div className="flex flex-col leading-none pt-0.5">
                 <span className="text-white font-bold text-xl tracking-tight" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                  Agro<span className="text-green-400">Sync</span>
+                  Crop<span className="text-green-400">Find</span>
                 </span>
                 <span className="text-green-500 text-[9px] font-medium tracking-[0.18em] uppercase mt-1">
                   Ecosistema B2B del agro
@@ -146,7 +146,7 @@ export default function Header() {
                   <button
                     onClick={() => setPlansOpen(true)}
                     className="flex items-center gap-2 px-3 py-2 rounded-xl border border-green-700 text-green-300 text-xs font-semibold hover:bg-green-900/60 hover:text-green-200 transition-all"
-                    title="Planes AgroSync"
+                    title="Planes CropFind"
                   >
                     <Crown className="w-4 h-4 text-amber-400" />
                     Planes
@@ -251,7 +251,7 @@ export default function Header() {
               <Leaf className="w-4 h-4 text-white" strokeWidth={2.5} />
             </div>
             <span className="text-white font-bold text-lg" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-              Agro<span className="text-green-400">Sync</span>
+              Crop<span className="text-green-400">Find</span>
             </span>
           </div>
           <button
@@ -270,7 +270,7 @@ export default function Header() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar en AgroSync..."
+              placeholder="Buscar en CropFind..."
               className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-green-900/60 border border-green-700/50 text-green-100 placeholder-green-500 text-sm focus:outline-none focus:border-green-500 transition-all"
             />
           </div>
@@ -325,7 +325,7 @@ export default function Header() {
                 className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-amber-950 font-bold text-sm transition-all shadow-lg active:scale-95"
               >
                 <Crown className="w-4 h-4" />
-                Ver planes AgroSync
+                Ver planes CropFind
               </button>
             </>
           ) : (

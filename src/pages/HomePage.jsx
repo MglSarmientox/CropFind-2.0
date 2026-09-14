@@ -20,7 +20,7 @@ function CtaBanner() {
           <Leaf className="w-8 h-8 text-white" strokeWidth={2} />
         </div>
         <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-          ¿Tu empresa aún no está en AgroSync?
+          ¿Tu empresa aún no está en CropFind?
         </h2>
         <p className="text-green-300/70 text-lg mb-8 max-w-2xl mx-auto">
           Abre tu local digital, presenta tus productos y conecta con cientos de empresas del sector agroindustrial colombiano.

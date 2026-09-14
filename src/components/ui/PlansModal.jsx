@@ -19,7 +19,7 @@ const plans = [
     features: [
       '1 local digital',
       'Hasta 10 productos',
-      'Insignia básica AgroSync',
+      'Insignia básica CropFind',
       'Soporte por correo',
     ],
     cta: 'Empezar con Pro',
@@ -80,7 +80,7 @@ export default function PlansModal({ open, onClose }) {
               <div>
                 <div className="flex items-center gap-2 text-amber-300 text-[10px] font-bold uppercase tracking-[0.2em] mb-2">
                   <Crown className="w-4 h-4" />
-                  Planes AgroSync
+                  Planes CropFind
                 </div>
                 <h2 className="text-white font-bold text-xl sm:text-2xl" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                   Elige el plan para tu empresa

@@ -53,7 +53,7 @@ export default function WelcomeSplash({ user, isNew = false, onContinue }) {
         <p className="text-green-200/60 text-sm max-w-sm mb-8">
           {isNew
             ? 'Completa los pasos de tu local para salir a la vitrina del campo colombiano.'
-            : 'Qué bueno verte de nuevo en AgroSync. Revisa tu local, tus mensajes y las novedades del marketplace.'}
+            : 'Qué bueno verte de nuevo en CropFind. Revisa tu local, tus mensajes y las novedades del marketplace.'}
         </p>
 
         <button

@@ -188,7 +188,7 @@ export default function FeaturedCompanies() {
                   <h3 className="font-bold text-stone-900 text-sm" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                     Podio del mes
                   </h3>
-                  <p className="text-[10px] text-stone-400">Las 3 mejores según el ranking AgroSync</p>
+                  <p className="text-[10px] text-stone-400">Las 3 mejores según el ranking CropFind</p>
                 </div>
               </div>
 

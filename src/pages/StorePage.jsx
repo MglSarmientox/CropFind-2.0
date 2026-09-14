@@ -258,7 +258,7 @@ function RecognitionsTab({ company }) {
         </div>
         <div>
           <h3 className="font-bold text-stone-800 text-base">Reconocimientos</h3>
-          <p className="text-stone-400 text-xs">Trofeos y logros ganados dentro de AgroSync.</p>
+          <p className="text-stone-400 text-xs">Trofeos y logros ganados dentro de CropFind.</p>
         </div>
         <span className="ml-auto px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">
           {items.length} logros
@@ -546,7 +546,7 @@ function MiLocalDashboard({ user, updateUser }) {
 
   const [newCert, setNewCert] = useState('');
 
-  // Documentación legal enviada al equipo AgroSync para validar la empresa.
+  // Documentación legal enviada al equipo CropFind para validar la empresa.
   const [docs, setDocs] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(`agrosync_docs_${user.id}`));
@@ -606,9 +606,9 @@ function MiLocalDashboard({ user, updateUser }) {
   };
 
   const utilities = [
-    { id: 'documentacion', icon: FileText, title: 'Documentación legal', desc: 'Envía la documentación legal de tu empresa al equipo AgroSync para validación. Recibirás notificación de aprobación o corrección.' },
+    { id: 'documentacion', icon: FileText, title: 'Documentación legal', desc: 'Envía la documentación legal de tu empresa al equipo CropFind para validación. Recibirás notificación de aprobación o corrección.' },
     { id: 'certificaciones', icon: Award, title: 'Certificados y sellos', desc: 'Sellos gubernamentales como manipulación de alimentos, calidad, etc. Sube los tuyos para generar confianza en compradores.' },
-    { id: 'reconocimientos', icon: Trophy, title: 'Reconocimientos', desc: 'Insignias otorgadas por AgroSync por logros de ventas, calificación y más. Como logros de Steam, tú decides si mostrarlas.' },
+    { id: 'reconocimientos', icon: Trophy, title: 'Reconocimientos', desc: 'Insignias otorgadas por CropFind por logros de ventas, calificación y más. Como logros de Steam, tú decides si mostrarlas.' },
     { id: 'config', icon: Settings, title: 'Configuración', desc: 'Administra datos de tu empresa, red de contacto y preferencias de tu local.' },
   ];
 
@@ -665,7 +665,7 @@ function MiLocalDashboard({ user, updateUser }) {
                   </span>
                 </div>
                 <p className="text-stone-500 text-sm leading-relaxed max-w-2xl">
-                  {profile.description || 'Este es tu local digital. Desde aquí administras tu vitrina, tus productos y tu red de contactos en AgroSync.'}
+                  {profile.description || 'Este es tu local digital. Desde aquí administras tu vitrina, tus productos y tu red de contactos en CropFind.'}
                 </p>
                 <div className="flex items-center gap-2 mt-3">
                   <button
@@ -697,10 +697,10 @@ function MiLocalDashboard({ user, updateUser }) {
               <div className="p-5 sm:p-8">
                 <div className="flex items-center gap-2 text-amber-300 text-[10px] font-bold uppercase tracking-[0.2em] mb-2">
                   <Sparkles className="w-3.5 h-3.5" />
-                  Bienvenido a AgroSync
+                  Bienvenido a CropFind
                 </div>
                 <h2 className="text-white font-bold text-xl sm:text-2xl" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                  ¡Bienvenido a la familia AgroSync, {user.empresa}!
+                  ¡Bienvenido a la familia CropFind, {user.empresa}!
                 </h2>
                 <p className="text-green-100/85 text-sm mt-2 max-w-2xl">
                   Agradecemos que tu empresa se una a nuestra vitrina. Sigue los pasos de abajo para dejar tu local listo: cuando completes cada uno, se marcará automáticamente.
@@ -1435,7 +1435,7 @@ function MiLocalDashboard({ user, updateUser }) {
                     <Landmark className="w-5 h-5 text-sky-600 flex-shrink-0" />
                     <div className="text-xs text-sky-900 leading-relaxed">
                       <p>
-                        Envía la documentación legal de tu empresa. El equipo de <strong>AgroSync</strong> la revisará
+                        Envía la documentación legal de tu empresa. El equipo de <strong>CropFind</strong> la revisará
                         desde nuestro backoffice de validación.
                       </p>
                       <p className="mt-2">
@@ -1471,11 +1471,11 @@ function MiLocalDashboard({ user, updateUser }) {
                           'text-green-700/80'
                         }`}>
                           {docs.status === 'approved' ? (
-                            'Tu documentación fue validada por AgroSync. Tu empresa ya tiene la insignia verificada.'
+                            'Tu documentación fue validada por CropFind. Tu empresa ya tiene la insignia verificada.'
                           ) : docs.status === 'correction' ? (
-                            docs.correctionNote || 'El equipo de AgroSync requiere ajustes en tu documentación. Revisa los detalles abajo.'
+                            docs.correctionNote || 'El equipo de CropFind requiere ajustes en tu documentación. Revisa los detalles abajo.'
                           ) : (
-                            'El equipo de AgroSync está validando tu empresa. Te avisaremos por correo cuando esté lista.'
+                            'El equipo de CropFind está validando tu empresa. Te avisaremos por correo cuando esté lista.'
                           )}
                         </p>
                       </div>
@@ -1570,7 +1570,7 @@ function MiLocalDashboard({ user, updateUser }) {
                         }`}
                       >
                         <Upload className="w-3.5 h-3.5" />
-                        Enviar documentación a AgroSync
+                        Enviar documentación a CropFind
                       </button>
                     </div>
                   )}
@@ -1640,7 +1640,7 @@ function MiLocalDashboard({ user, updateUser }) {
                     <Trophy className="w-5 h-5 text-amber-600 flex-shrink-0" />
                     <div className="text-xs text-amber-900 leading-relaxed">
                       <p>
-                        Los reconocimientos son <strong>distinciones otorgadas por AgroSync</strong> que certifican
+                        Los reconocimientos son <strong>distinciones otorgadas por CropFind</strong> que certifican
                         los hitos alcanzados por tu empresa en la plataforma. Cada reconocimiento representa
                         un nivel de excelencia y compromiso comprobado.
                       </p>
@@ -1686,7 +1686,7 @@ function MiLocalDashboard({ user, updateUser }) {
                   ) : (
                     <div className="rounded-xl bg-stone-50 border border-stone-200 p-4 text-xs text-stone-500 leading-relaxed">
                       Tus reconocimientos se activarán automáticamente cuando vinculemos tu vitrina pública.
-                      Los trofeos se ganan con ventas, calificaciones y logros dentro de AgroSync.
+                      Los trofeos se ganan con ventas, calificaciones y logros dentro de CropFind.
                     </div>
                   )}
                 </div>
@@ -1791,7 +1791,7 @@ export default function StorePage() {
             </div>
             
             <h2 className="text-2xl sm:text-3xl font-bold text-stone-800 mb-3" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-              ¿Deseas ser parte de AgroSync?
+              ¿Deseas ser parte de CropFind?
             </h2>
             <p className="text-stone-500 text-sm mb-8 leading-relaxed px-4">
               Estás a un paso de llevar tu empresa al siguiente nivel. Crea tu local digital, presenta tus productos y conecta con cientos de empresas del sector agroindustrial.

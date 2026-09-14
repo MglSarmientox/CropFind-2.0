@@ -87,7 +87,7 @@ export default function NotificationsPanel({ open, notifications, onClose, onMar
 
         {/* Pie */}
         <div className="px-5 py-2.5 border-t border-stone-100 bg-stone-50/70 text-center text-[10px] text-stone-400 flex-shrink-0">
-          AgroSync te mantiene al día con la agroindustria colombiana 🌱
+          CropFind te mantiene al día con la agroindustria colombiana 🌱
         </div>
       </div>
     </>,

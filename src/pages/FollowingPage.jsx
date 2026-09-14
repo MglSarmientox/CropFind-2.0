@@ -72,7 +72,7 @@ export default function FollowingPage() {
               Siguiendo
             </h1>
             <p className="text-stone-500 mt-2 max-w-2xl text-sm">
-              Las empresas y aliados estratégicos que sigues en AgroSync. Mantente al tanto de sus nuevos productos y novedades.
+              Las empresas y aliados estratégicos que sigues en CropFind. Mantente al tanto de sus nuevos productos y novedades.
             </p>
           </div>
         </div>

@@ -1,5 +1,5 @@
-// ── Sistema de ranking mensual de AgroSync ─────────────────
-// AgroSync calcula cada mes las 20 mejores empresas entre todas las registradas:
+// ── Sistema de ranking mensual de CropFind ─────────────────
+// CropFind calcula cada mes las 20 mejores empresas entre todas las registradas:
 //   1er criterio → ventas totales del mes
 //   2do criterio → calificación promedio de compradores (1 a 5 estrellas)
 // El comprador califica a la empresa tras recibir sus productos.

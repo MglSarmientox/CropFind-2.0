@@ -3,7 +3,7 @@ import { X, Lock, ShieldCheck, Clock, UserPlus, LogIn } from 'lucide-react';
 
 // Modal de acceso al tablón de oportunidades:
 // - 'login'   → el visitante no ha iniciado sesión.
-// - 'pending' → la empresa está en proceso de verificación por AgroSync.
+// - 'pending' → la empresa está en proceso de verificación por CropFind.
 // Se renderiza en un portal sobre el body para que quede SIEMPRE por encima
 // de cualquier otro modal (detalle, auth) y cierre correctamente.
 export default function OpportunityAccessModal({ reason, onClose, onLogin, onRegister }) {
@@ -29,7 +29,7 @@ export default function OpportunityAccessModal({ reason, onClose, onLogin, onReg
                 <h3 className="text-white text-lg font-bold" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                   ¡Un momento!
                 </h3>
-                <p className="text-green-200/80 text-sm mt-1">Aún no has iniciado sesión en AgroSync</p>
+                <p className="text-green-200/80 text-sm mt-1">Aún no has iniciado sesión en CropFind</p>
               </div>
             </div>
             <div className="p-6">
@@ -73,12 +73,12 @@ export default function OpportunityAccessModal({ reason, onClose, onLogin, onReg
                 <h3 className="text-amber-950 text-lg font-bold" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                   Tu empresa está en validación
                 </h3>
-                <p className="text-amber-900/80 text-sm mt-1">El equipo de AgroSync la está revisando</p>
+                <p className="text-amber-900/80 text-sm mt-1">El equipo de CropFind la está revisando</p>
               </div>
             </div>
             <div className="p-6">
               <p className="text-stone-600 text-sm leading-relaxed mb-6">
-                El tablón de oportunidades <b>solo está disponible para empresas verificadas y autorizadas por AgroSync</b>.
+                El tablón de oportunidades <b>solo está disponible para empresas verificadas y autorizadas por CropFind</b>.
                 En cuanto validemos tus datos, podrás ver todas las oportunidades de negocio nacionales, internacionales e importaciones.
               </p>
               <div className="flex items-center gap-2 justify-center bg-green-50 border border-green-100 rounded-xl px-4 py-3 mb-5">

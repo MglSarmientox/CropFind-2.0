@@ -104,17 +104,17 @@ function clamp(text, max) {
 // Estado de verificación de una empresa (campo `verified`):
 //   1) Registro        → verified = false (nueva, aún sin validar y sin documentos).
 //   2) Verificación    → cuando la empresa ENVÍA sus documentos al equipo de
-//                        AgroSync ("Documentación legal"), pasa a estado PENDIENTE
+//                        CropFind ("Documentación legal"), pasa a estado PENDIENTE
 //                        (en revisión). PERMISOS en este estado:
 //                          ✔ Puede COMPRAR por el Marketplace.
 //                          ✘ NO puede vender (publicar/administrar productos a la venta).
 //                          ✘ NO puede entrar a las Oportunidades; SÍ puede OBSERVAR
 //                            el tablón, pero al hacer clic en "más información" se
 //                            muestra el aviso "Tu empresa está en validación".
-//   3) Verificada       → verified = true (autorizada por AgroSync). Acceso completo:
+//   3) Verificada       → verified = true (autorizada por CropFind). Acceso completo:
 //                          comprar, vender y contactar oportunidades.
 // NOTA: hoy los usuarios demo fijan `verified` a mano (testUsers). En producción
-// definitivo lo asigna el equipo de AgroSync al aprobar la documentación.
+// definitivo lo asigna el equipo de CropFind al aprobar la documentación.
 // ─────────────────────────────────────────────────────────────────────────────
 function sanitizePersistedUser(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;

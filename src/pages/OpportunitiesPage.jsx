@@ -21,7 +21,7 @@ const TABS = [
     desc: 'Todo lo que cruza fronteras: oportunidades de exportación (vender tus productos al exterior) e importación (traer productos desde el exterior). Empresas que buscan importar encuentran aquí proveedores internacionales.',
     caution: {
       title: 'Precaución — Operaciones internacionales',
-      text: 'Por el momento, todo lo relacionado con aduanas, logística internacional y trámites de exportación e importación se realizará directamente entre las partes. AgroSync no interviene en estos procesos.',
+      text: 'Por el momento, todo lo relacionado con aduanas, logística internacional y trámites de exportación e importación se realizará directamente entre las partes. CropFind no interviene en estos procesos.',
     },
   },
 ];
@@ -82,7 +82,7 @@ export default function OpportunitiesPage() {
           </h1>
           <p className="text-stone-500 text-sm max-w-2xl">
             Conecta tu empresa con oportunidades nacionales e internacionales: exporta tus productos al mundo o
-            importa desde el exterior. Solo empresas <b>verificadas por AgroSync</b> pueden acceder y contactar.
+            importa desde el exterior. Solo empresas <b>verificadas por CropFind</b> pueden acceder y contactar.
           </p>
         </div>
 
@@ -166,7 +166,7 @@ export default function OpportunitiesPage() {
         {/* Nota de acceso */}
         {user && !user.verified && (
           <p className="text-center text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mt-8">
-            Tu cuenta está en revisión: cuando el equipo de AgroSync valide tu empresa podrás entrar a todas las oportunidades.
+            Tu cuenta está en revisión: cuando el equipo de CropFind valide tu empresa podrás entrar a todas las oportunidades.
           </p>
         )}
       </div>

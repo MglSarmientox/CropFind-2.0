@@ -325,7 +325,7 @@ function RegisterView({ onSuccess }) {
         <input type="checkbox" required id="terms" className="mt-0.5 accent-green-600" />
         <label htmlFor="terms" className="text-[11px] text-stone-500 leading-snug">
           Acepto los <span className="text-green-700 font-medium">Términos de Uso</span> y la{' '}
-          <span className="text-green-700 font-medium">Política de Privacidad</span> de AgroSync.
+          <span className="text-green-700 font-medium">Política de Privacidad</span> de CropFind.
         </label>
       </div>
 
@@ -370,7 +370,7 @@ export default function AuthModal({ onAuthenticated }) {
             </div>
             <div>
               <div className="text-sm font-bold text-stone-900 leading-none" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                Agro<span className="text-green-600">Sync</span>
+                Crop<span className="text-green-600">Find</span>
               </div>
               <div className="text-[10px] text-stone-400 mt-0.5">Ecosistema B2B del agro</div>
             </div>
@@ -421,14 +421,14 @@ export default function AuthModal({ onAuthenticated }) {
             <>
               <div className="mb-5">
                 <h2 className="text-lg font-bold text-stone-900" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                  Crea tu cuenta en AgroSync 🌱
+                  Crea tu cuenta en CropFind 🌱
                 </h2>
                 <p className="text-stone-500 text-sm mt-1">
                   ¿Somos una empresa o una persona natural? Cualquier actor del agro puede ser parte de la vitrina.
                 </p>
                 <div className="flex items-center gap-2 mt-3 px-3 py-2 rounded-lg bg-green-50 border border-green-100 text-green-800 text-xs">
                   <ShieldCheck className="w-4 h-4 flex-shrink-0" />
-                  Datos usados solo para tu perfil público en AgroSync. Sin costos ocultos.
+                  Datos usados solo para tu perfil público en CropFind. Sin costos ocultos.
                 </div>
               </div>
               <RegisterView onSuccess={handleSuccess} />
