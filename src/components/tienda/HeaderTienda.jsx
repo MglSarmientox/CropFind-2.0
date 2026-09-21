@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ArrowLeft, Sun, Moon, Leaf } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import SafeImage from '../ui/SafeImage';
 
 export default function HeaderTienda({ company, onBack }) {
   const navigate = useNavigate();
@@ -47,9 +48,9 @@ export default function HeaderTienda({ company, onBack }) {
                 style={{ backgroundColor: logoColor }}
               >
                 {logoSrc && logoSrc.startsWith('data:image') ? (
-                  <img src={logoSrc} alt={company?.empresa || 'Logo'} className="w-7 h-7 rounded-xl object-cover" />
+                  <SafeImage src={logoSrc} alt={company?.empresa || 'Logo'} className="w-7 h-7 rounded-xl object-cover" fallback="Logo" />
                 ) : logoSrc && (logoSrc.startsWith('http') || logoSrc.startsWith('https')) ? (
-                  <img src={logoSrc} alt={company?.empresa || 'Logo'} className="w-7 h-7 rounded-xl object-cover" />
+                  <SafeImage src={logoSrc} alt={company?.empresa || 'Logo'} className="w-7 h-7 rounded-xl object-cover" fallback="Logo" />
                 ) : (
                   <Leaf className="w-6 h-6 text-white" strokeWidth={2.5} />
                 )}

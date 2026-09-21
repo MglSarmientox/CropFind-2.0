@@ -1,5 +1,6 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Package, Eye, Clock } from 'lucide-react';
+import SafeImage from '../ui/SafeImage';
 
 const formatPrice = (price) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(price);
@@ -102,10 +103,11 @@ export default function ComprarDeNuevo({ companyName, products, onProductClick, 
               >
                 <div className="relative aspect-square rounded-2xl overflow-hidden bg-stone-100 dark:bg-stone-800">
                   {isImage(product.cover || product.photos?.[0] || product.image) ? (
-                    <img
+                    <SafeImage
                       src={product.cover || product.photos?.[0] || product.image}
                       alt={product.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      fallback="Producto"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-4xl" style={{ backgroundColor: product.imageBg || '#f5f5f4' }}>

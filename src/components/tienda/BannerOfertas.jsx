@@ -1,4 +1,5 @@
 import { Flame, Tag, ChevronRight, Clock, Percent } from 'lucide-react';
+import SafeImage from '../ui/SafeImage';
 
 const formatPrice = (price) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(price);
@@ -48,10 +49,11 @@ export default function BannerOfertas({ companyName, products, onProductClick })
                 >
                   <div className="aspect-square relative overflow-hidden">
                     {isImage(product.cover || product.photos?.[0] || product.image) ? (
-                      <img
+                      <SafeImage
                         src={product.cover || product.photos?.[0] || product.image}
                         alt={product.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        fallback="Oferta"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-4xl" style={{ backgroundColor: product.imageBg || '#166534' }}>

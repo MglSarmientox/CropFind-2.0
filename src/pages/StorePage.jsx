@@ -21,6 +21,7 @@ import { ProductCard } from '../components/home/FeaturedProducts';
 import AddProductModal from '../components/ui/AddProductModal';
 import EditProfileModal from '../components/ui/EditProfileModal';
 import ProductDetailModal from '../components/ui/ProductDetailModal';
+import SafeImage from '../components/ui/SafeImage';
 
 const isRealImage = (v) => typeof v === 'string' && (v.startsWith('data:image') || v.startsWith('http://') || v.startsWith('https://'));
 const normalize = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -783,7 +784,7 @@ function MiLocalDashboard({ user, updateUser }) {
               <div className="relative flex-shrink-0 w-fit">
                 <div className="w-24 h-24 rounded-2xl border-4 border-white shadow-xl bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center overflow-hidden">
                   {media.logo ? (
-                    <img src={media.logo} alt="Logo" className="w-full h-full object-cover" />
+                    <SafeImage src={media.logo} alt="Logo" className="w-full h-full object-cover" fallback="Logo" />
                   ) : (
                     <span className="text-5xl">🏷️</span>
                   )}
@@ -1503,7 +1504,7 @@ function MiLocalDashboard({ user, updateUser }) {
                 {sortedSales.map((s) => (
                   <div key={s.id} className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-lg flex items-center justify-center text-lg flex-shrink-0 overflow-hidden" style={{ backgroundColor: s.imageBg }}>
-                      {isRealImage(s.image) ? <img src={s.image} alt={s.name} className="w-full h-full object-cover" /> : s.image}
+                      {isRealImage(s.image) ? <SafeImage src={s.image} alt={s.name} className="w-full h-full object-cover" fallback="Producto" /> : <span>{s.image}</span>}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2 mb-1">
@@ -2031,7 +2032,7 @@ export default function StorePage() {
                 style={{ borderColor: company.logoColor }}
               >
                 {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
-                  <img src={company.logo} alt={company.name} className="w-full h-full object-cover" />
+                    <SafeImage src={company.logo} alt={company.name} className="w-full h-full object-cover" fallback="Empresa" />
                 ) : (
                   <span className="text-5xl">{company.logo}</span>
                 )}

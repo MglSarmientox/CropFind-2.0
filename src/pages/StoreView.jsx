@@ -4,6 +4,7 @@ import { ArrowLeft, Search, Clock3, MapPin, Star, ShoppingBag, ChevronRight, Spa
 import { companies, products } from '../data/mockData';
 import { useAuth } from '../context/AuthContext';
 import ProductDetailModal from '../components/ui/ProductDetailModal';
+import SafeImage from '../components/ui/SafeImage';
 
 const normalize = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -87,7 +88,7 @@ export default function StoreView() {
             <div className="mt-5 flex items-center gap-3">
               <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-[22px] border-4 border-white/20 bg-white/10 shadow-xl">
                 {company.logo && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
-                  <img src={company.logo} alt={company.empresa} className="h-full w-full object-cover" />
+                  <SafeImage src={company.logo} alt={company.empresa} className="h-full w-full object-cover" fallback="Empresa" />
                 ) : (
                   <ShoppingBag className="h-8 w-8" />
                 )}
@@ -181,7 +182,7 @@ export default function StoreView() {
                       }`}
                     >
                       {image && (image.startsWith('http://') || image.startsWith('https://') || image.startsWith('data:image')) ? (
-                        <img src={image} alt={product.name} className="h-full w-full object-cover" />
+                        <SafeImage src={image} alt={product.name} className="h-full w-full object-cover" fallback="Producto" />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center bg-[#f8f4dc] text-3xl">
                           {product.image || '📦'}
@@ -245,7 +246,7 @@ export default function StoreView() {
                       >
                         <div className="relative h-38 overflow-hidden bg-stone-100">
                           {image && (image.startsWith('http://') || image.startsWith('https://') || image.startsWith('data:image')) ? (
-                            <img src={image} alt={product.name} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                            <SafeImage src={image} alt={product.name} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" fallback="Producto" />
                           ) : (
                             <div className="flex h-full w-full items-center justify-center text-4xl" style={{ backgroundColor: product.imageBg || '#f0fdf4' }}>
                               {product.image || '📦'}
@@ -318,7 +319,7 @@ export default function StoreView() {
                       >
                         <div className="h-16 w-16 overflow-hidden rounded-[16px] bg-stone-100">
                           {image && (image.startsWith('http://') || image.startsWith('https://') || image.startsWith('data:image')) ? (
-                            <img src={image} alt={product.name} className="h-full w-full object-cover" />
+                            <SafeImage src={image} alt={product.name} className="h-full w-full object-cover" fallback="Producto" />
                           ) : (
                             <div className="flex h-full w-full items-center justify-center text-2xl">{product.image || '📦'}</div>
                           )}

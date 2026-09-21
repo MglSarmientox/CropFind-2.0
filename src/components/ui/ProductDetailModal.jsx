@@ -3,6 +3,7 @@ import { X, ShieldCheck, Check, Award, Package } from 'lucide-react';
 import { companies } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
 import { useApplications } from '../../context/ApplicationContext';
+import SafeImage from './SafeImage';
 
 const formatPrice = (value) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value);
@@ -49,7 +50,7 @@ export default function ProductDetailModal({ product, onClose, storeView = false
         {/* ── IMAGEN + NAV INTEGRADO ── */}
         <div className="relative h-48 sm:h-56 bg-stone-100 overflow-hidden rounded-t-3xl">
           {isImage(mainImage) ? (
-            <img src={photos[activePhoto] || mainImage} alt={product.name} className="w-full h-full object-cover" />
+            <SafeImage src={photos[activePhoto] || mainImage} alt={product.name} className="w-full h-full object-cover" fallback="Producto" />
           ) : (
             <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: product.imageBg }}>
               <span className="text-7xl drop-shadow-sm animate-float">{mainImage}</span>

@@ -3,6 +3,7 @@ import { Search, ShoppingBag, Building2, TrendingUp, ArrowRight, ShieldCheck } f
 import { useNavigate } from 'react-router-dom';
 import { products, companies } from '../../data/mockData';
 import { useOpportunities } from '../../context/OpportunityContext';
+import SafeImage from '../ui/SafeImage';
 
 const normalize = (s) =>
   String(s ?? '')
@@ -74,10 +75,10 @@ export default function GlobalSearch({ query, onNavigate, maxItems = 4, compact 
             {productHits.map((p) => (
               <button key={p.id} onClick={() => go(`/marketplace?search=${encodeURIComponent(q)}&product=${p.id}`)} className={rowClass}>
                 <span className="w-9 h-9 rounded-xl flex items-center justify-center text-lg flex-shrink-0 overflow-hidden" style={{ backgroundColor: p.imageBg }}>
-                  {isRealImage(p.cover) || isRealImage(p.photos?.[0]) ? (
-                    <img src={p.cover || p.photos[0]} alt={p.name} className="w-full h-full object-cover" />
+                  {isRealImage(p.cover) || isRealImage(p.photos?.[0]) || isRealImage(p.image) ? (
+                    <SafeImage src={p.cover || p.photos?.[0] || p.image} alt={p.name} className="w-full h-full object-cover" fallback="Producto" />
                   ) : (
-                    p.image
+                    <span className="text-sm font-bold text-stone-500">{p.category?.slice(0, 2)}</span>
                   )}
                 </span>
                 <span className="min-w-0 flex-1">

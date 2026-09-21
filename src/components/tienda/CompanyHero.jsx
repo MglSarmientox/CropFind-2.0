@@ -1,4 +1,5 @@
 import { Store, MapPin, Phone, Mail, Star, Award, ShieldCheck } from 'lucide-react';
+import SafeImage from '../ui/SafeImage';
 
 const isImage = (v) => typeof v === 'string' && (v.startsWith('data:image') || v.startsWith('http://') || v.startsWith('https://'));
 
@@ -18,10 +19,11 @@ export default function CompanyHero({ company }) {
       {/* Banner de fondo */}
       <div className="relative h-40 sm:h-48 md:h-56 w-full">
         {isImage(bannerSrc) ? (
-          <img
+          <SafeImage
             src={bannerSrc}
             alt=""
             className="w-full h-full object-cover"
+            fallback="Banner de empresa"
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-green-800 via-green-700 to-emerald-900" style={{ backgroundColor: bannerSrc || '#166534' }} />
@@ -40,7 +42,7 @@ export default function CompanyHero({ company }) {
                   style={{ backgroundColor: logoColor }}
                 >
                   {isImage(logoSrc) ? (
-                    <img src={logoSrc} alt={company.empresa} className="w-full h-full rounded-2xl object-cover" />
+                    <SafeImage src={logoSrc} alt={company.empresa} className="w-full h-full rounded-2xl object-cover" fallback="Empresa" />
                   ) : (
                     <Store className="w-12 h-12 text-white mx-auto my-auto" strokeWidth={2} />
                   )}

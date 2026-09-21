@@ -11,6 +11,7 @@ import VerificationBadge from '../components/ui/VerificationBadge';
 import Reveal from '../components/ui/Reveal';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { buildMonthlyRanking } from '../utils/monthlyRanking';
+import SafeImage from '../components/ui/SafeImage';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -473,16 +474,13 @@ const CategoryMosaicCard = memo(function CategoryMosaicCard({ category, onSelect
           >
             {product ? (
               isRealImage(product.cover || product.photos?.[0] || product.image) ? (
-                <img
+                <SafeImage
                   src={product.cover || product.photos?.[0] || product.image}
                   alt={product.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
                   decoding="async"
-                  onError={(event) => {
-                    event.currentTarget.style.display = 'none';
-                    event.currentTarget.parentElement?.classList.add('image-fallback');
-                  }}
+                  fallback={category.label}
                 />
               ) : (
                 <span className="text-3xl group-hover:scale-110 transition-transform duration-300">

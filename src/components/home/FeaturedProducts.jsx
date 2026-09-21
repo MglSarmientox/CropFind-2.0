@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import ProductDetailModal from '../ui/ProductDetailModal';
 import { buildProductMonthlyRanking } from '../../utils/monthlyRanking';
 import { getProductSellers, familyName } from '../../utils/productSellers';
+import SafeImage from '../ui/SafeImage';
 
 function ProductCard({ product, onSelect, onEdit, isFeatured = false }) {
   const navigate = useNavigate();
@@ -36,7 +37,7 @@ function ProductCard({ product, onSelect, onEdit, isFeatured = false }) {
         style={isImage(mainImage) ? { backgroundColor: '#f5f5f4' } : { backgroundColor: product.imageBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
       >
         {isImage(mainImage) ? (
-          <img src={mainImage} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+          <SafeImage src={mainImage} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" fallback="Producto" />
         ) : (
           <span className="text-5xl group-hover:scale-110 transition-transform duration-300 drop-shadow-sm">{mainImage}</span>
         )}
