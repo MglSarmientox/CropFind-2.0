@@ -44,10 +44,11 @@ export default function OpportunityDetailModal({ opp, onClose }) {
           <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.3) 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
           <button
             onClick={onClose}
-            className="absolute top-3 right-3 p-2 rounded-lg bg-white/10 text-green-100 hover:bg-white/20 transition-colors"
+            className="absolute top-2 right-2 p-3 rounded-xl bg-white/15 text-white hover:bg-white/25 hover:scale-105 active:scale-95 transition-all duration-150 shadow-lg"
             aria-label="Cerrar"
+            style={{ zIndex: 10 }}
           >
-            <X className="w-5 h-5" />
+            <X className="w-6 h-6" />
           </button>
           <div className="relative">
             <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${config.badge}`}>
@@ -112,11 +113,31 @@ export default function OpportunityDetailModal({ opp, onClose }) {
                 </div>
                 <div>
                   <div className="text-[10px] text-stone-400 uppercase tracking-wide">Vigencia</div>
-                  <div className="text-sm font-semibold text-stone-800">{opp.deadline} · hace {opp.postedDays}d</div>
+                  <div className="text-sm font-semibold text-stone-800">{opp.deadline}{opp.postedDays === 0 ? ' · Hoy' : ` · hace ${opp.postedDays}d`}</div>
                 </div>
               </div>
             </div>
           </div>
+
+          {(opp.payment || opp.incoterm || opp.frequency || opp.deliveryDate || (opp.certifications && opp.certifications.length)) && (
+            <div className="rounded-2xl border border-stone-100 p-4 mb-5 space-y-2">
+              {opp.frequency && (
+                <p className="text-xs text-stone-600"><span className="font-semibold text-stone-800">Frecuencia: </span>{opp.frequency === 'recurrente' ? 'Recurrente (Mensual / Trimestral)' : 'Compra única (Lote puntual)'}</p>
+              )}
+              {opp.incoterm && (
+                <p className="text-xs text-stone-600"><span className="font-semibold text-stone-800">Incoterm: </span>{opp.incoterm}</p>
+              )}
+              {opp.payment && (
+                <p className="text-xs text-stone-600"><span className="font-semibold text-stone-800">Forma de pago: </span>{opp.payment}</p>
+              )}
+              {opp.deliveryDate && (
+                <p className="text-xs text-stone-600"><span className="font-semibold text-stone-800">Entrega requerida: </span>{opp.deliveryDate}</p>
+              )}
+              {opp.certifications?.length > 0 && (
+                <p className="text-xs text-stone-600"><span className="font-semibold text-stone-800">Certificaciones: </span>{opp.certifications.join(', ')}</p>
+              )}
+            </div>
+          )}
 
           {/* Acciones */}
           <div className="flex flex-col sm:flex-row gap-3">

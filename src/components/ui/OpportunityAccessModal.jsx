@@ -98,10 +98,11 @@ export default function OpportunityAccessModal({ reason, onClose, onLogin, onReg
         )}
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 p-2 rounded-lg bg-black/10 text-white/80 hover:bg-black/20 transition-colors"
+          className="absolute top-2 right-2 p-3 rounded-xl bg-black/10 text-white/90 hover:bg-black/20 hover:scale-105 active:scale-95 transition-all duration-150 shadow-lg"
           aria-label="Cerrar"
+          style={{ zIndex: 10 }}
         >
-          <X className="w-4.5 h-4.5" />
+          <X className="w-5 h-5" />
         </button>
       </div>
     </div>,

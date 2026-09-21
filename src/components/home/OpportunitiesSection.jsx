@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { ArrowRight, TrendingUp, Globe2, Ship, PackagePlus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { opportunities } from '../../data/mockData';
+import { useOpportunities } from '../../context/OpportunityContext';
 import OpportunityCard from './OpportunityCard';
 import OpportunityDetailModal from '../ui/OpportunityDetailModal';
 
 export default function OpportunitiesSection() {
   const navigate = useNavigate();
+  const { allOpportunities } = useOpportunities();
   const [selected, setSelected] = useState(null);
 
-  const preview = opportunities.filter((o) => o.scope === 'nacional').slice(0, 4);
-  const intlCount = opportunities.filter((o) => o.scope !== 'nacional').length;
+  const preview = allOpportunities.filter((o) => o.scope === 'nacional').slice(0, 4);
+  const intlCount = allOpportunities.filter((o) => o.scope !== 'nacional').length;
 
   return (
     <section id="oportunidades" className="py-20 bg-stone-50 scroll-mt-24">
@@ -84,7 +85,7 @@ export default function OpportunitiesSection() {
             onClick={() => navigate('/oportunidades')}
             className="inline-flex items-center gap-2 text-green-700 font-semibold text-sm hover:text-green-600 transition-colors"
           >
-            Explorar las {opportunities.length} oportunidades publicadas ({intlCount} internacionales)
+            Explorar las {allOpportunities.length} oportunidades publicadas ({intlCount} internacionales)
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

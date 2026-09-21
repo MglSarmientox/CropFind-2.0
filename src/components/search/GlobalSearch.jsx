@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { Search, ShoppingBag, Building2, TrendingUp, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { products, companies, opportunities } from '../../data/mockData';
+import { products, companies } from '../../data/mockData';
+import { useOpportunities } from '../../context/OpportunityContext';
 
 const normalize = (s) =>
   String(s ?? '')
@@ -23,6 +24,7 @@ function SectionHeader({ icon: Icon, label, count, color }) {
 
 export default function GlobalSearch({ query, onNavigate, maxItems = 4, compact = false }) {
   const navigate = useNavigate();
+  const { allOpportunities } = useOpportunities();
   const q = normalize(query).trim();
 
   const results = useMemo(() => {
@@ -36,11 +38,11 @@ export default function GlobalSearch({ query, onNavigate, maxItems = 4, compact 
     const matchCompanies = companies
       .filter((c) => hit([c.name, c.sector, c.location, c.description]))
       .slice(0, maxItems);
-    const matchOpportunities = opportunities
+    const matchOpportunities = allOpportunities
       .filter((o) => hit([o.title, o.description, o.company, o.category, o.type]))
       .slice(0, maxItems);
     return { products: matchProducts, companies: matchCompanies, opportunities: matchOpportunities };
-  }, [q, maxItems]);
+  }, [q, maxItems, allOpportunities]);
 
   const { products: productHits, companies: companyHits, opportunities: opportunityHits } = results;
   const totalHits = productHits.length + companyHits.length + opportunityHits.length;

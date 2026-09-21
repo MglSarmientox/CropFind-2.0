@@ -179,10 +179,10 @@ export default function FeaturedProducts() {
             </p>
           </div>
           <button
-            onClick={() => navigate('/marketplace')}
+            onClick={() => navigate('/empresas')}
             className="flex items-center gap-2 text-green-700 font-semibold text-sm hover:text-green-600 transition-colors flex-shrink-0"
           >
-            Ver todo el Marketplace
+            Ver todas las empresas
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
@@ -295,7 +295,7 @@ export default function FeaturedProducts() {
                   return (
                     <button
                       key={p.id}
-                      onClick={() => navigate(`/marketplace?tab=empresas&search=${encodeURIComponent(familyName(p.name))}&verified=1`)}
+                      onClick={() => navigate(`/empresas?search=${encodeURIComponent(familyName(p.name))}&verified=1`)}
                       className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-green-50/50 transition-colors text-left group/row"
                     >
                       <span className={`flex items-center justify-center w-7 h-7 rounded-full text-[11px] font-bold flex-shrink-0 shadow-sm ${rankBadge(row.rank)}`}>
@@ -325,10 +325,10 @@ export default function FeaturedProducts() {
               </div>
 
               <button
-                onClick={() => navigate('/marketplace')}
+                onClick={() => navigate('/empresas')}
                 className="flex items-center justify-center gap-2 px-5 py-3 bg-stone-50/80 border-t border-stone-100 text-green-700 text-xs font-semibold hover:bg-green-50 hover:text-green-600 transition-colors"
               >
-                Ver todo el Marketplace
+                Ver todas las empresas
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>

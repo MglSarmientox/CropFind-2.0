@@ -13,14 +13,18 @@ const scopeConfig = {
   importacion: { label: 'Importación', icon: PackagePlus, cls: 'bg-amber-100 text-amber-700 border-amber-200' },
 };
 
-export default function OpportunityCard({ opp, onSelect }) {
+export default function OpportunityCard({ opp, onSelect, isHovered, onMouseEnter, onMouseLeave }) {
   const config = typeConfig[opp.typeColor] || typeConfig.blue;
   const scope = scopeConfig[opp.scope] || scopeConfig.nacional;
 
   return (
     <div
       onClick={() => onSelect(opp)}
-      className="bg-white rounded-2xl border border-stone-100 shadow-sm hover:shadow-lg hover:border-green-200 transition-all duration-300 p-5 card-hover group cursor-pointer"
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      className={`bg-white rounded-2xl border border-stone-100 shadow-sm hover:shadow-lg hover:border-green-200 transition-all duration-300 p-5 card-hover group cursor-pointer ${
+        isHovered ? 'transform scale-105 z-10 shadow-2xl shadow-green-500/20 border-green-300' : ''
+      }`}
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-3 mb-3">
@@ -30,7 +34,7 @@ export default function OpportunityCard({ opp, onSelect }) {
         </span>
         <span className="flex items-center gap-1 text-stone-400 text-xs">
           <Clock className="w-3 h-3" />
-          Hace {opp.postedDays}d
+          {opp.postedDays === 0 ? 'Hoy' : `Hace ${opp.postedDays}d`}
         </span>
       </div>
 

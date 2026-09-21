@@ -12,7 +12,7 @@ import GlobalSearch from '../search/GlobalSearch';
 
 const navLinks = [
   { to: '/', label: 'Inicio', icon: Home },
-  { to: '/marketplace', label: 'Marketplace', icon: Package },
+  { to: '/empresas', label: 'Empresas', icon: Package },
   { to: '/oportunidades', label: 'Oportunidades', icon: TrendingUp },
   { to: '/siguiendo', label: 'Siguiendo', icon: Heart },
   { to: '/mi-local', label: 'Mi Local', icon: Store },

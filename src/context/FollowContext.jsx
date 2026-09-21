@@ -67,13 +67,24 @@ export function FollowProvider({ children }) {
   };
 
   const markAllRead = () => setNotifications(n => n.map(x => ({ ...x, read: true })));
-  
+
+  const addNotification = (notif) => {
+    setNotifications((prev) => [{
+      id: Date.now() + Math.random(),
+      icon: notif.icon || '🔔',
+      title: notif.title || 'Notificación',
+      message: notif.message || '',
+      time: notif.time || 'Justo ahora',
+      read: false,
+    }, ...prev]);
+  };
+
   const unreadCount = notifications.filter(n => !n.read).length;
 
   const isFollowing = (slug) => followedSlugs.includes(slug);
 
   return (
-    <FollowContext.Provider value={{ followedSlugs, toggleFollow, isFollowing, notifications, markAllRead, unreadCount }}>
+    <FollowContext.Provider value={{ followedSlugs, toggleFollow, isFollowing, notifications, markAllRead, addNotification, unreadCount }}>
       {children}
     </FollowContext.Provider>
   );

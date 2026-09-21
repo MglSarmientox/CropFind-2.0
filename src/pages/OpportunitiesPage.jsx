@@ -1,10 +1,12 @@
-import { useState } from 'react';
-import { TrendingUp, AlertTriangle, Globe2, ArrowLeft, Ship, PackagePlus } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { TrendingUp, AlertTriangle, Globe2, ArrowLeft, Ship, PackagePlus, Plus } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { opportunities } from '../data/mockData';
 import { useAuth } from '../context/AuthContext';
+import { useOpportunities } from '../context/OpportunityContext';
 import OpportunityCard from '../components/home/OpportunityCard';
 import OpportunityDetailModal from '../components/ui/OpportunityDetailModal';
+import PublishOpportunityModal from '../components/ui/PublishOpportunityModal';
+import OpportunityAccessModal from '../components/ui/OpportunityAccessModal';
 
 const TABS = [
   {
@@ -33,29 +35,87 @@ const INTL_FILTERS = [
 
 export default function OpportunitiesPage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, openAuth } = useAuth();
+  const { allOpportunities, publishOpportunity } = useOpportunities();
   const [searchParams, setSearchParams] = useSearchParams();
   const [intlFilter, setIntlFilter] = useState('exportacion');
   const [selected, setSelected] = useState(null);
+  const [publishing, setPublishing] = useState(false);
+  const [accessReason, setAccessReason] = useState(null);
 
   // El tab se controla desde la URL (?tab=nacional|internacional).
   const tab = searchParams.get('tab') === 'internacional' ? 'internacional' : 'nacional';
+
+  // Leer filtro internacional desde URL
+  useEffect(() => {
+    const filter = searchParams.get('filter');
+    if (filter && (filter === 'exportacion' || filter === 'importacion')) {
+      setIntlFilter(filter);
+    }
+  }, [searchParams]);
+
+  // Auto-abrir oportunidad desde URL (?opp=ID) - solo una vez al montar
+  useEffect(() => {
+    const oppId = searchParams.get('opp');
+    if (oppId) {
+      const opp = allOpportunities.find((o) => o.id === Number(oppId));
+      if (opp) {
+        if (opp.scope === 'nacional') {
+          const next = new URLSearchParams(searchParams);
+          next.set('tab', 'nacional');
+          next.delete('opp');
+          setSearchParams(next, { replace: true });
+        } else {
+          const filter = opp.scope === 'importacion' ? 'importacion' : 'exportacion';
+          const next = new URLSearchParams(searchParams);
+          next.set('tab', 'internacional');
+          next.set('filter', filter);
+          next.delete('opp');
+          setSearchParams(next, { replace: true });
+        }
+        setSelected(opp);
+      }
+    }
+  }, []); // Solo al montar
+
   const setTab = (id) => {
     if (id === 'nacional' || id === 'internacional') {
       const next = new URLSearchParams(searchParams);
       next.set('tab', id);
+      if (id === 'nacional') {
+        next.delete('filter');
+      }
       setSearchParams(next, { replace: true });
     }
   };
 
-  const list = opportunities.filter((o) => {
+  const setIntlFilterWithUrl = (filter) => {
+    setIntlFilter(filter);
+    const next = new URLSearchParams(searchParams);
+    next.set('filter', filter);
+    setSearchParams(next, { replace: true });
+  };
+
+  const list = allOpportunities.filter((o) => {
     if (tab === 'nacional') return o.scope === 'nacional';
     return o.scope === intlFilter;
   });
 
   const counts = {
-    nacional: opportunities.filter((o) => o.scope === 'nacional').length,
-    internacional: opportunities.filter((o) => o.scope !== 'nacional').length,
+    nacional: allOpportunities.filter((o) => o.scope === 'nacional').length,
+    internacional: allOpportunities.filter((o) => o.scope !== 'nacional').length,
+  };
+
+  const openPublish = () => {
+    if (!user) {
+      setAccessReason('login');
+      return;
+    }
+    if (!user.verified) {
+      setAccessReason('pending');
+      return;
+    }
+    setPublishing(true);
   };
 
   const active = TABS.find((t) => t.id === tab);
@@ -77,13 +137,24 @@ export default function OpportunitiesPage() {
             <TrendingUp className="w-4 h-4" />
             TABLÓN DE OPORTUNIDADES
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-stone-900 mb-2" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-            Oportunidades de Negocio
-          </h1>
-          <p className="text-stone-500 text-sm max-w-2xl">
-            Conecta tu empresa con oportunidades nacionales e internacionales: exporta tus productos al mundo o
-            importa desde el exterior. Solo empresas <b>verificadas por CropFind</b> pueden acceder y contactar.
-          </p>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h1 className="text-3xl sm:text-4xl font-bold text-stone-900 mb-2" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                Oportunidades de Negocio
+              </h1>
+              <p className="text-stone-500 text-sm max-w-2xl">
+                Conecta tu empresa con oportunidades nacionales e internacionales: exporta tus productos al mundo o
+                importa desde el exterior. Solo empresas <b>verificadas por CropFind</b> pueden acceder y contactar.
+              </p>
+            </div>
+            <button
+              onClick={openPublish}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-green-700 hover:bg-green-600 text-white text-sm font-bold shadow-lg shadow-green-900/20 flex-shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              Publicar oportunidad
+            </button>
+          </div>
         </div>
 
         {/* Tabs */}
@@ -129,7 +200,7 @@ export default function OpportunitiesPage() {
             {INTL_FILTERS.map((f) => (
               <button
                 key={f.id}
-                onClick={() => setIntlFilter(f.id)}
+                onClick={() => setIntlFilterWithUrl(f.id)}
                 className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl border text-sm font-semibold transition-all ${
                   intlFilter === f.id
                     ? 'bg-blue-700 border-blue-700 text-white shadow-lg shadow-blue-900/20'
@@ -141,7 +212,7 @@ export default function OpportunitiesPage() {
                 <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
                   intlFilter === f.id ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500'
                 }`}>
-                  {opportunities.filter((o) => o.scope === f.id).length}
+                  {allOpportunities.filter((o) => o.scope === f.id).length}
                 </span>
               </button>
             ))}
@@ -172,6 +243,30 @@ export default function OpportunitiesPage() {
       </div>
 
       <OpportunityDetailModal opp={selected} onClose={() => setSelected(null)} />
+      <PublishOpportunityModal
+        open={publishing}
+        onClose={() => setPublishing(false)}
+        onPublish={(form) => {
+          const result = publishOpportunity(form);
+          if (result?.ok) {
+            const scope = result.opportunity.scope;
+            if (scope === 'nacional') setTab('nacional');
+            else {
+              setTab('internacional');
+              setIntlFilterWithUrl(scope);
+            }
+          }
+          return result;
+        }}
+        companyName={user?.empresa}
+        verified={user?.verified}
+      />
+      <OpportunityAccessModal
+        reason={accessReason}
+        onClose={() => setAccessReason(null)}
+        onLogin={() => { setAccessReason(null); openAuth('login'); }}
+        onRegister={() => { setAccessReason(null); openAuth('register'); }}
+      />
     </main>
   );
 }
