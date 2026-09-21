@@ -150,7 +150,9 @@ export default function ProductDetailModal({ product, onClose, storeView = false
                 {sellers.map((c) => (
                   <button key={c.id} onClick={() => { onClose(); navigate(`/empresa/${c.slug}`); }}
                     className="w-full flex items-center gap-3 p-2.5 rounded-xl bg-stone-50 border border-stone-100 hover:border-green-200 hover:bg-green-50/40 text-left transition-all group">
-                    <span className="w-9 h-9 rounded-lg border bg-white flex items-center justify-center text-lg flex-shrink-0" style={{ borderColor: c.logoColor }}>{c.logo}</span>
+                    <span className="w-9 h-9 rounded-lg border bg-white flex items-center justify-center text-lg flex-shrink-0 overflow-hidden" style={{ borderColor: c.logoColor }}>
+                      {isImage(c.logo) ? <img src={c.logo} alt={c.name} className="w-full h-full object-cover" /> : <span className="text-lg">{c.logo}</span>}
+                    </span>
                     <span className="flex-1 min-w-0">
                       <span className="flex items-center gap-1.5">
                         <span className="text-sm font-semibold text-stone-800 truncate">{c.name}</span>

@@ -21,8 +21,12 @@ function FollowedCompanyCard({ company }) {
 
       <div className="px-5 pb-5">
         {/* Avatar */}
-        <div className="w-16 h-16 -mt-8 rounded-xl border-4 shadow-lg flex items-center justify-center text-3xl bg-white relative z-10" style={{ borderColor: company.logoColor }}>
-          {company.logo}
+        <div className="w-16 h-16 -mt-8 rounded-xl border-4 shadow-lg overflow-hidden flex items-center justify-center bg-white relative z-10" style={{ borderColor: company.logoColor }}>
+          {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
+            <img src={company.logo} alt={company.name} className="w-full h-full object-cover" />
+          ) : (
+            <span className="text-3xl">{company.logo}</span>
+          )}
         </div>
 
         <div className="mt-3">

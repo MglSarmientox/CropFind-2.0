@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useRef } from 'react';
+import { useMemo, useState, useEffect, useRef, memo } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Search, X, MapPin, ShieldCheck, Trophy, Star,
@@ -75,7 +75,7 @@ const PODIUM_CONFIG = {
   },
 };
 
-function PodiumCard({ row }) {
+const PodiumCard = memo(function PodiumCard({ row }) {
   const navigate = useNavigate();
   const cfg = PODIUM_CONFIG[row.rank];
   if (!cfg) return null;
@@ -95,9 +95,13 @@ function PodiumCard({ row }) {
       </span>
 
       {/* Avatar con cover de fondo */}
-      <div className={`relative w-20 h-20 rounded-2xl flex items-center justify-center text-4xl bg-white mt-2 ${cfg.ringClass}`}
+      <div className={`relative w-20 h-20 rounded-2xl flex items-center justify-center overflow-hidden bg-white mt-2 ${cfg.ringClass}`}
         style={{ border: `3px solid ${c.logoColor}` }}>
-        {c.logo}
+        {typeof c.logo === 'string' && (c.logo.startsWith('http://') || c.logo.startsWith('https://')) ? (
+          <img src={c.logo} alt={c.name} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+        ) : (
+          <span className="text-4xl">{c.logo}</span>
+        )}
         {c.plan === 'Pro' && (
           <span className="absolute -bottom-2 -right-2 text-[9px] font-bold bg-amber-400 text-amber-950 px-1.5 py-0.5 rounded-full shadow">PRO</span>
         )}
@@ -135,14 +139,14 @@ function PodiumCard({ row }) {
         className="mt-5 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-green-700 hover:bg-green-600 active:scale-95 text-white text-xs font-bold transition-all shadow-md shadow-green-900/20"
       >
         <Store className="w-3.5 h-3.5" />
-        Ver tienda en Mi Local
+        Ver tienda
         <ChevronRight className="w-3.5 h-3.5" />
       </button>
     </div>
   );
-}
+});
 
-function PodiumSection({ rows, onOpenRanking }) {
+const PodiumSection = memo(function PodiumSection({ rows, onOpenRanking }) {
   const top3 = rows.slice(0, 3);
   return (
     <section className="py-14 bg-gradient-to-b from-white to-stone-50/70 relative overflow-hidden">
@@ -185,11 +189,11 @@ function PodiumSection({ rows, onOpenRanking }) {
       </div>
     </section>
   );
-}
+});
 
 // ─── CropFind Recomienda ──────────────────────────────────────────────────────
 
-function RecommendedCard({ company }) {
+const RecommendedCard = memo(function RecommendedCard({ company }) {
   const navigate = useNavigate();
   return (
     <div
@@ -207,10 +211,14 @@ function RecommendedCard({ company }) {
       <div className="px-4 pb-4">
         {/* Logo con overlap */}
         <div
-          className="w-14 h-14 -mt-7 rounded-xl border-[3px] border-white shadow-lg flex items-center justify-center text-2xl bg-white relative z-10"
+          className="w-14 h-14 -mt-7 rounded-xl border-[3px] border-white shadow-lg overflow-hidden flex items-center justify-center bg-white relative z-10"
           style={{ borderColor: company.logoColor }}
         >
-          {company.logo}
+          {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
+            <img src={company.logo} alt={company.name} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+          ) : (
+            <span className="text-2xl">{company.logo}</span>
+          )}
         </div>
 
         <div className="mt-2">
@@ -240,14 +248,14 @@ function RecommendedCard({ company }) {
           className="mt-3 w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-green-200 text-green-700 text-xs font-semibold hover:bg-green-50 hover:border-green-400 transition-all"
         >
           <Store className="w-3.5 h-3.5" />
-          Ver Mi Local
+          Ver tienda
         </button>
       </div>
     </div>
   );
-}
+});
 
-function RecommendedSection({ companies: list }) {
+const RecommendedSection = memo(function RecommendedSection({ companies: list }) {
   const scrollRef = useRef(null);
 
   const scroll = (dir) => {
@@ -304,11 +312,11 @@ function RecommendedSection({ companies: list }) {
       </div>
     </section>
   );
-}
+});
 
 // ─── Tiendas de tu ciudad ────────────────────────────────────────────────────
 
-function LocalStoreCard({ company }) {
+const LocalStoreCard = memo(function LocalStoreCard({ company }) {
   const navigate = useNavigate();
   return (
     <div
@@ -317,10 +325,14 @@ function LocalStoreCard({ company }) {
     >
       {/* Logo */}
       <div
-        className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl bg-white shadow-sm flex-shrink-0"
+        className="w-14 h-14 rounded-xl overflow-hidden flex items-center justify-center bg-white shadow-sm flex-shrink-0"
         style={{ border: `2px solid ${company.logoColor}` }}
       >
-        {company.logo}
+        {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
+          <img src={company.logo} alt={company.name} className="w-full h-full object-cover" />
+        ) : (
+          <span className="text-2xl">{company.logo}</span>
+        )}
       </div>
 
       <div className="flex-1 min-w-0">
@@ -357,9 +369,9 @@ function LocalStoreCard({ company }) {
       <ChevronRight className="w-4 h-4 text-stone-300 group-hover:text-green-500 flex-shrink-0 mt-1 transition-colors" />
     </div>
   );
-}
+});
 
-function LocalStoresSection({ selectedCity, onCityChange }) {
+const LocalStoresSection = memo(function LocalStoresSection({ selectedCity, onCityChange }) {
   const local = useMemo(() => companiesByCity(selectedCity), [selectedCity]);
   const navigate = useNavigate();
 
@@ -432,11 +444,11 @@ function LocalStoresSection({ selectedCity, onCityChange }) {
       </div>
     </section>
   );
-}
+});
 
 // ─── Categorías de la Semana — Mosaico 2×2 ───────────────────────────────────
 
-function CategoryMosaicCard({ category, onSelect, isActive }) {
+const CategoryMosaicCard = memo(function CategoryMosaicCard({ category, onSelect, isActive }) {
   const prods = useMemo(() => sectorProducts(category.label), [category.label]);
 
   // Padding para rellenar hasta 4 elementos
@@ -465,6 +477,8 @@ function CategoryMosaicCard({ category, onSelect, isActive }) {
                   src={product.cover || product.photos[0]}
                   alt={product.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  loading="lazy"
+                  decoding="async"
                 />
               ) : (
                 <span className="text-3xl group-hover:scale-110 transition-transform duration-300">
@@ -511,9 +525,9 @@ function CategoryMosaicCard({ category, onSelect, isActive }) {
       )}
     </button>
   );
-}
+});
 
-function CategoriesSection({ activeSector, onSectorSelect }) {
+const CategoriesSection = memo(function CategoriesSection({ activeSector, onSectorSelect }) {
   const displayCats = categories.filter((c) => c.id !== 'all');
 
   return (
@@ -557,11 +571,11 @@ function CategoriesSection({ activeSector, onSectorSelect }) {
       </div>
     </section>
   );
-}
+});
 
 // ─── Directorio de Empresas ───────────────────────────────────────────────────
 
-function CompanyDirectoryCard({ company }) {
+const CompanyDirectoryCard = memo(function CompanyDirectoryCard({ company }) {
   const navigate = useNavigate();
   return (
     <div
@@ -579,10 +593,14 @@ function CompanyDirectoryCard({ company }) {
       <div className="px-5 pb-5">
         {/* Avatar */}
         <div
-          className="w-16 h-16 -mt-8 rounded-xl border-4 shadow-lg flex items-center justify-center text-3xl bg-white relative z-10"
+          className="w-16 h-16 -mt-8 rounded-xl border-4 shadow-lg overflow-hidden flex items-center justify-center bg-white relative z-10"
           style={{ borderColor: company.logoColor }}
         >
-          {company.logo}
+          {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
+            <img src={company.logo} alt={company.name} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+          ) : (
+            <span className="text-3xl">{company.logo}</span>
+          )}
         </div>
 
         <div className="mt-3">
@@ -643,9 +661,9 @@ function CompanyDirectoryCard({ company }) {
       </div>
     </div>
   );
-}
+});
 
-function CompanyListRow({ company }) {
+const CompanyListRow = memo(function CompanyListRow({ company }) {
   const navigate = useNavigate();
   return (
     <div
@@ -653,10 +671,14 @@ function CompanyListRow({ company }) {
       className="bg-white rounded-xl border border-stone-100 shadow-sm hover:shadow-md hover:border-green-200 hover:-translate-y-0.5 transition-all duration-200 p-4 flex items-center gap-4 group cursor-pointer"
     >
       <div
-        className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 bg-white shadow-sm"
+        className="w-14 h-14 rounded-xl overflow-hidden flex items-center justify-center text-2xl flex-shrink-0 bg-white shadow-sm"
         style={{ border: `2px solid ${company.logoColor}` }}
       >
-        {company.logo}
+        {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
+          <img src={company.logo} alt={company.name} className="w-full h-full object-cover" />
+        ) : (
+          <span className="text-2xl">{company.logo}</span>
+        )}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
@@ -697,7 +719,7 @@ function CompanyListRow({ company }) {
       </button>
     </div>
   );
-}
+});
 
 const sectors = ['Todos', 'Café', 'Cacao', 'Frutas', 'Hortalizas', 'Lácteos', 'Insumos', 'Maquinaria'];
 
@@ -728,12 +750,12 @@ function CompanyDirectorySection({ searchQuery, activeSector }) {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-100 text-stone-600 text-xs font-bold mb-2">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border-[2px] border-dashed border-amber-300 bg-gradient-to-r from-amber-50 via-white to-green-50 text-amber-800 text-xs font-black uppercase tracking-[0.12em] mb-3 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.8)]">
               <Building2 className="w-3.5 h-3.5" />
-              Directorio Completo
+              CropFind Market
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-              Empresas en CropFind
+              Red de proveedores y empresas del agro
             </h2>
             {activeSector !== 'Todos' && (
               <p className="text-green-700 text-sm font-semibold mt-0.5">
@@ -746,26 +768,26 @@ function CompanyDirectorySection({ searchQuery, activeSector }) {
           <div className="flex items-center gap-3 flex-wrap">
             <button
               onClick={() => setVerifiedOnly(!verifiedOnly)}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+              className={`group relative flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold uppercase tracking-[0.08em] border-[3px] border-dashed transition-all shadow-sm ${
                 verifiedOnly
-                  ? 'border-green-400 bg-green-50 text-green-700'
-                  : 'border-stone-200 bg-white text-stone-500 hover:border-green-300'
+                  ? 'border-green-500 bg-gradient-to-r from-green-50 to-emerald-50 text-green-700 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.9)]'
+                  : 'border-amber-300 bg-gradient-to-r from-amber-50 via-white to-green-50 text-stone-700 hover:border-green-400 hover:shadow-[inset_0_0_0_2px_rgba(22,163,74,0.15)]'
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               Solo verificadas
             </button>
-            <div className="flex items-center border border-stone-200 rounded-lg overflow-hidden">
+            <div className="flex items-center border-2 border-stone-200 rounded-xl overflow-hidden bg-white shadow-sm">
               <button
                 onClick={() => setViewMode('grid')}
-                className={`p-2 transition-all ${viewMode === 'grid' ? 'bg-green-700 text-white' : 'bg-white text-stone-500 hover:bg-stone-50'}`}
+                className={`p-2.5 transition-all ${viewMode === 'grid' ? 'bg-gradient-to-br from-green-700 to-emerald-600 text-white' : 'bg-white text-stone-500 hover:bg-stone-50'}`}
                 title="Vista cuadrícula"
               >
                 <Grid3X3 className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setViewMode('list')}
-                className={`p-2 transition-all ${viewMode === 'list' ? 'bg-green-700 text-white' : 'bg-white text-stone-500 hover:bg-stone-50'}`}
+                className={`p-2.5 transition-all ${viewMode === 'list' ? 'bg-gradient-to-br from-green-700 to-emerald-600 text-white' : 'bg-white text-stone-500 hover:bg-stone-50'}`}
                 title="Vista lista"
               >
                 <List className="w-4 h-4" />
@@ -883,10 +905,14 @@ function RankingModal({ rows, onClose, onSelect }) {
                   {row.rank}
                 </span>
                 <span
-                  className="w-11 h-11 rounded-xl flex items-center justify-center text-xl bg-white shadow-sm flex-shrink-0"
+                  className="w-11 h-11 rounded-xl overflow-hidden flex items-center justify-center bg-white shadow-sm flex-shrink-0"
                   style={{ border: `2px solid ${c.logoColor}` }}
                 >
-                  {c.logo}
+                  {typeof c.logo === 'string' && (c.logo.startsWith('http://') || c.logo.startsWith('https://')) ? (
+                    <img src={c.logo} alt={c.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-xl">{c.logo}</span>
+                  )}
                 </span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -936,7 +962,7 @@ export default function MarketplacePage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('search') ?? '');
-  const [activeSector, setActiveSector] = useState('Todos');
+  const [activeSector, setActiveSector] = useState(() => searchParams.get('sector') ?? 'Todos');
   const [selectedCity, setSelectedCity] = useState('Bogotá');
   const [rankingOpen, setRankingOpen] = useState(false);
 
@@ -961,8 +987,10 @@ export default function MarketplacePage() {
     const params = new URLSearchParams(searchParams);
     if (searchQuery) params.set('search', searchQuery);
     else params.delete('search');
+    if (activeSector !== 'Todos') params.set('sector', activeSector);
+    else params.delete('sector');
     setSearchParams(params, { replace: true });
-  }, [searchQuery]);
+  }, [searchQuery, activeSector]);
 
   const handleSectorSelect = (sector) => {
     setActiveSector(sector);

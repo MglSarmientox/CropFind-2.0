@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import {
-  MapPin, Package, ShieldCheck, Phone, Search,
+  MapPin, Package, ShieldCheck, Phone, Search, ShoppingBag,
   Mail, Star, Award, Users,
   ChevronRight, Globe, Calendar, Building2, Tag, LogIn, Store, Heart,
   Camera, BarChart3, Settings, Pencil, AlertTriangle,
@@ -27,7 +27,7 @@ const normalize = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036
 
 const tabs = [
   { id: 'about', label: 'Acerca de la Empresa' },
-  { id: 'catalog', label: 'Catálogo de Productos' },
+  { id: 'catalog', label: 'Ver tienda' },
   { id: 'certifications', label: 'Certificaciones y Contacto' },
   { id: 'recognitions', label: 'Reconocimientos' },
 ];
@@ -111,64 +111,135 @@ function AboutTab({ company }) {
 // ── CATALOG TAB ────────────────────────────────────────────
 function CatalogTab({ companyProducts, featuredProducts = [] }) {
   const [selected, setSelected] = useState(null);
-  const featuredIds = new Set(featuredProducts.map((p) => p.id));
+  const [activeCategory, setActiveCategory] = useState('Todo');
+  const [search, setSearch] = useState('');
+
+  const categories = ['Todo', ...Array.from(new Set(companyProducts.map((product) => product.category)))];
+  const filteredProducts = companyProducts.filter((product) => {
+    const matchesCategory = activeCategory === 'Todo' || product.category === activeCategory;
+    const term = normalize(search);
+    const matchesSearch = !term || normalize(product.name).includes(term) || normalize(product.category).includes(term);
+    return matchesCategory && matchesSearch;
+  });
+  const storeHighlights = (featuredProducts.length ? featuredProducts : companyProducts).slice(0, 4);
+  const getImage = (product) => product.cover || product.photos?.[0] || product.image;
+
   return (
-    <div>
-      {featuredProducts.length > 0 ? (
-        <>
-          {/* ── Productos Destacados del Mes ── */}
-          <div className="mb-4 rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 p-4 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-400 to-amber-500 flex items-center justify-center shadow-md flex-shrink-0">
-              <Flame className="w-4.5 h-4.5 text-white" />
+    <div className="overflow-hidden rounded-[28px] border border-green-100 bg-[#f4f8f3] shadow-[0_18px_55px_rgba(22,101,52,0.10)]">
+      <div className="bg-gradient-to-br from-[#157347] via-[#16834d] to-[#2ba866] p-5 text-white sm:p-7">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em]">
+              <Store className="h-3.5 w-3.5" />
+              Tienda oficial
             </div>
-            <div>
-              <h3 className="font-bold text-stone-800 text-sm" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                Productos Destacados del Mes
-              </h3>
-              <p className="text-[11px] text-stone-500">
-                Todos los meses evaluamos los productos según las solicitudes de los compradores, las calificaciones y su calidad.
-              </p>
-            </div>
+            <h2 className="text-3xl font-black tracking-tight" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+              Compra directo del productor
+            </h2>
+            <p className="mt-2 max-w-xl text-sm text-green-50/85">
+              Explora productos seleccionados, conoce su disponibilidad y contacta directamente con la empresa.
+            </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} onSelect={setSelected} storeView isFeatured />
-            ))}
+          <div className="hidden h-16 w-16 items-center justify-center rounded-[22px] bg-white/15 sm:flex">
+            <ShoppingBag className="h-8 w-8" />
           </div>
-
-          {/* Separador hacia el catálogo completo */}
-          <div className="flex items-center gap-4 mt-10 mb-5">
-            <span className="h-px flex-1 bg-stone-200" />
-            <span className="text-[10px] font-bold text-stone-500 uppercase tracking-widest flex items-center gap-1.5">
-              <Package className="w-3.5 h-3.5" />
-              Todos los productos
-            </span>
-            <span className="h-px flex-1 bg-stone-200" />
-          </div>
-        </>
-      ) : (
-        <div className="mb-8 rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center">
-          <div className="w-12 h-12 mx-auto rounded-xl bg-stone-100 flex items-center justify-center mb-3">
-            <Sparkles className="w-5 h-5 text-stone-400" />
-          </div>
-          <h3 className="font-semibold text-stone-700 text-sm">Aún no cuenta con productos destacados del mes</h3>
-          <p className="text-stone-400 text-xs mt-1 max-w-md mx-auto">
-            Cada mes elegimos los mejores productos según las calificaciones de los compradores y su calidad. Vuelve a revisar este perfil el próximo mes.
-          </p>
         </div>
-      )}
 
-      <div className="flex items-center justify-between mb-5">
-        <h3 className="font-bold text-stone-700 text-sm">
-          {companyProducts.length} productos disponibles
-        </h3>
-        <span className="text-green-700 text-xs font-semibold">Ver todos</span>
+        <div className="mt-5 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/95 px-4 py-3 text-stone-700 shadow-lg">
+          <Search className="h-5 w-5 text-green-700" />
+          <input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Busca productos en esta tienda..."
+            className="w-full bg-transparent text-sm outline-none placeholder:text-stone-400"
+          />
+          {search && <button onClick={() => setSearch('')} className="text-xs font-bold text-green-700">Limpiar</button>}
+        </div>
+
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+          {categories.map((category) => (
+            <button
+              key={category}
+              onClick={() => setActiveCategory(category)}
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${activeCategory === category ? 'bg-white text-green-800 shadow-lg' : 'border border-white/20 bg-white/10 text-white'}`}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-        {companyProducts.map((product) => (
-          <ProductCard key={product.id} product={product} onSelect={setSelected} storeView isFeatured={featuredIds.has(product.id)} />
-        ))}
+
+      <div className="space-y-6 p-4 sm:p-6">
+        <section className="rounded-[24px] border border-green-100 bg-[#e4f0e5] p-4 sm:p-5">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-green-700">Descubre la tienda</p>
+              <h3 className="mt-1 text-2xl font-black text-green-950" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Lo más destacado</h3>
+            </div>
+            <Sparkles className="h-5 w-5 text-green-700" />
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {storeHighlights.map((product) => {
+              const image = getImage(product);
+              return (
+                <button key={product.id} onClick={() => setSelected(product)} className="group overflow-hidden rounded-2xl border border-white bg-white text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                  <div className="h-28 overflow-hidden bg-stone-100">
+                    {isRealImage(image) ? <img src={image} alt={product.name} className="h-full w-full object-cover transition group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-4xl" style={{ backgroundColor: product.imageBg || '#fef3c7' }}>{image || '📦'}</div>}
+                  </div>
+                  <div className="p-2.5">
+                    <p className="line-clamp-2 text-xs font-bold text-stone-800">{product.name}</p>
+                    <p className="mt-1 text-[11px] font-bold text-green-700">${new Intl.NumberFormat('es-CO').format(product.price)}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section>
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-green-700">Catálogo de la tienda</p>
+              <h3 className="mt-1 text-2xl font-black text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                {activeCategory === 'Todo' ? 'Todos los productos' : activeCategory}
+              </h3>
+            </div>
+            <span className="rounded-full bg-white px-3 py-2 text-xs font-bold text-green-700 shadow-sm">{filteredProducts.length} productos</span>
+          </div>
+
+          {filteredProducts.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center text-sm text-stone-500">No encontramos productos con esa búsqueda.</div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {filteredProducts.map((product) => {
+                const image = getImage(product);
+                return (
+                  <article key={product.id} onClick={() => setSelected(product)} className="group cursor-pointer overflow-hidden rounded-[22px] border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                    <div className="relative h-44 overflow-hidden bg-stone-100">
+                      {isRealImage(image) ? <img src={image} alt={product.name} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-5xl" style={{ backgroundColor: product.imageBg || '#f5f5f4' }}>{image || '📦'}</div>}
+                      {product.discount > 0 && <span className="absolute left-3 top-3 rounded-full bg-red-600 px-2.5 py-1 text-[10px] font-bold text-white">-{product.discount}%</span>}
+                      <button onClick={(event) => event.stopPropagation()} aria-label={`Guardar ${product.name}`} className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-green-700 shadow"><Heart className="h-4 w-4" /></button>
+                    </div>
+                    <div className="p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-green-50 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-green-700">{product.category}</span>
+                        <span className="text-[10px] font-semibold text-green-600">{product.availability || 'Disponible'}</span>
+                      </div>
+                      <h4 className="mt-3 line-clamp-2 text-base font-bold text-stone-900">{product.name}</h4>
+                      <p className="mt-1 line-clamp-1 text-xs text-stone-500">{product.description}</p>
+                      <div className="mt-4 flex items-end justify-between gap-3">
+                        <div><p className="text-xl font-black text-stone-900">${new Intl.NumberFormat('es-CO').format(product.price)}</p><p className="text-[10px] text-stone-500">por {product.unit}</p></div>
+                        <button className="rounded-full bg-green-700 px-4 py-2 text-xs font-bold text-white shadow-md transition hover:bg-green-800">Ver producto</button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </div>
+
       <ProductDetailModal product={selected} onClose={() => setSelected(null)} storeView />
     </div>
   );
@@ -1860,10 +1931,14 @@ export default function StorePage() {
             <div className="flex flex-col sm:flex-row sm:items-start gap-5">
               {/* Logo */}
               <div
-                className="w-24 h-24 -mt-12 sm:-mt-14 rounded-2xl border-4 shadow-xl flex items-center justify-center text-5xl flex-shrink-0 bg-white relative z-10"
+                className="w-24 h-24 -mt-12 sm:-mt-14 rounded-2xl border-4 shadow-xl overflow-hidden flex items-center justify-center flex-shrink-0 bg-white relative z-10"
                 style={{ borderColor: company.logoColor }}
               >
-                {company.logo}
+                {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
+                  <img src={company.logo} alt={company.name} className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-5xl">{company.logo}</span>
+                )}
               </div>
 
               {/* Info */}

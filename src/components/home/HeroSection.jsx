@@ -12,12 +12,12 @@ export default function HeroSection() {
 
   const handleSearch = (e) => {
     e.preventDefault();
-    navigate(`/marketplace?search=${encodeURIComponent(query.trim())}`);
+    navigate(`/empresas?search=${encodeURIComponent(query.trim())}`);
   };
 
   const goSuggestion = (s) => {
     setQuery(s);
-    navigate(`/marketplace?search=${encodeURIComponent(s)}`);
+    navigate(`/empresas?search=${encodeURIComponent(s)}`);
   };
 
   return (

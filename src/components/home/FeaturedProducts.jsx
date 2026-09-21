@@ -200,7 +200,11 @@ export default function FeaturedProducts() {
               <div className="absolute -bottom-20 -left-12 w-72 h-72 rounded-full bg-emerald-400/10 blur-3xl" />
               {/* Emoji producto (marca de agua) */}
               <div className="absolute -right-4 -bottom-10 text-[11rem] leading-none opacity-15 select-none pointer-events-none">
-                {spot.product.image}
+                {typeof spot.product.image === 'string' && (spot.product.image.startsWith('http://') || spot.product.image.startsWith('https://')) ? (
+                  <img src={spot.product.image} alt={spot.product.name} className="w-40 h-40 object-cover rounded-2xl opacity-70 shadow-lg" />
+                ) : (
+                  spot.product.image
+                )}
               </div>
 
               <div className="relative p-7 sm:p-9 flex flex-col h-full">

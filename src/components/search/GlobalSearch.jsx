@@ -100,7 +100,13 @@ export default function GlobalSearch({ query, onNavigate, maxItems = 4, compact 
             <SectionHeader icon={Building2} label="Empresas" count={companyHits.length} color="text-amber-500" />
             {companyHits.map((c) => (
               <button key={c.id} onClick={() => go(`/empresa/${c.slug}`)} className={rowClass}>
-                <span className="w-9 h-9 rounded-xl flex items-center justify-center text-lg bg-stone-50 flex-shrink-0">{c.logo}</span>
+                <span className="w-9 h-9 rounded-xl flex items-center justify-center text-lg bg-stone-50 flex-shrink-0 overflow-hidden">
+                  {isRealImage(c.logo) ? (
+                    <img src={c.logo} alt={c.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-lg">{c.logo}</span>
+                  )}
+                </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5">
                     <span className="block text-sm font-semibold text-stone-800 truncate">{c.name}</span>

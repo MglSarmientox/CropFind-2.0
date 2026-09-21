@@ -7,6 +7,7 @@ import StorePage from './pages/StorePage';
 import StoreView from './pages/StoreView';
 import OpportunitiesPage from './pages/OpportunitiesPage';
 import FollowingPage from './pages/FollowingPage';
+import NewsPage from './pages/NewsPage';
 import AuthModal from './components/auth/AuthModal';
 import WelcomeSplash from './components/auth/WelcomeSplash';
 
@@ -35,6 +36,7 @@ function App() {
           <Route path="/empresas" element={<MarketplacePage />} />
           <Route path="/empresas/:slug" element={<StoreView />} />
           <Route path="/oportunidades" element={<OpportunitiesPage />} />
+          <Route path="/noticias" element={<NewsPage />} />
           <Route path="/siguiendo" element={<FollowingPage />} />
           <Route path="/mi-local" element={<StorePage />} />
           <Route path="/empresa/:slug" element={<StorePage />} />

@@ -201,10 +201,14 @@ export default function FeaturedCompanies() {
                     className="flex flex-col items-center gap-1.5 group flex-1"
                   >
                     <span
-                      className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl transition-transform group-hover:scale-110 ${slot.medal}`}
+                      className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl overflow-hidden transition-transform group-hover:scale-110 ${slot.medal}`}
                       style={{ border: `3px solid ${slot.row.company.logoColor}` }}
                     >
-                      {slot.row.company.logo}
+                      {typeof slot.row.company.logo === 'string' && (slot.row.company.logo.startsWith('http://') || slot.row.company.logo.startsWith('https://')) ? (
+                        <img src={slot.row.company.logo} alt={slot.row.company.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <span className="text-xl">{slot.row.company.logo}</span>
+                      )}
                     </span>
                     <span className={`w-10 rounded-t-lg transition-all ${slot.bar}`} />
                     <span className="text-[10px] text-stone-600 font-semibold truncate max-w-full px-1 group-hover:text-amber-600 transition-colors">
@@ -227,10 +231,14 @@ export default function FeaturedCompanies() {
                       {row.rank}
                     </span>
                     <span
-                      className="w-8 h-8 rounded-lg bg-stone-50 flex items-center justify-center text-base flex-shrink-0 border"
+                      className="w-8 h-8 rounded-lg bg-stone-50 flex items-center justify-center text-base overflow-hidden flex-shrink-0 border"
                       style={{ border: `2px solid ${row.company.logoColor}` }}
                     >
-                      {row.company.logo}
+                      {typeof row.company.logo === 'string' && (row.company.logo.startsWith('http://') || row.company.logo.startsWith('https://')) ? (
+                        <img src={row.company.logo} alt={row.company.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <span className="text-base">{row.company.logo}</span>
+                      )}
                     </span>
                     <span className="flex-1 min-w-0">
                       <span className="block text-xs font-semibold text-stone-700 truncate group-hover:text-amber-600 transition-colors">
