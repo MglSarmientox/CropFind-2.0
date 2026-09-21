@@ -31,6 +31,8 @@ export function ApplicationProvider({ children }) {
       productName: product.name,
       companyId: company.id,
       companyName: company.name,
+      receiverId: company.id,
+      receiverName: company.name,
       status: 'solicitud',
       createdAt: new Date().toISOString(),
     };
@@ -42,6 +44,14 @@ export function ApplicationProvider({ children }) {
     setApplications((prev) =>
       prev.map((a) => (a.id === id ? { ...a, status: newStatus } : a)),
     );
+  }, []);
+
+  const saveEvaluation = useCallback((id, evaluation) => {
+    setApplications((prev) => prev.map((application) => (
+      application.id === id
+        ? { ...application, evaluation: { ...evaluation, submittedAt: new Date().toISOString() } }
+        : application
+    )));
   }, []);
 
   // Mis solicitudes (soy vendedor → companyId === user.id)
@@ -61,13 +71,14 @@ export function ApplicationProvider({ children }) {
       negociacion: myApplications.filter((a) => a.status === 'negociacion').length,
       finalizado: myApplications.filter((a) => a.status === 'finalizado').length,
       rechazada: myApplications.filter((a) => a.status === 'rechazada').length,
+      enviadas: sentApplications.length,
     }),
-    [myApplications],
+    [myApplications, sentApplications],
   );
 
   return (
     <ApplicationContext.Provider
-      value={{ applications, apply, updateStatus, myApplications, sentApplications, counts }}
+      value={{ applications, apply, updateStatus, saveEvaluation, myApplications, sentApplications, counts }}
     >
       {children}
     </ApplicationContext.Provider>

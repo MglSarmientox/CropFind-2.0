@@ -472,13 +472,17 @@ const CategoryMosaicCard = memo(function CategoryMosaicCard({ category, onSelect
             style={{ backgroundColor: product?.imageBg || '#f5f5f4' }}
           >
             {product ? (
-              isRealImage(product.cover || product.photos?.[0]) ? (
+              isRealImage(product.cover || product.photos?.[0] || product.image) ? (
                 <img
-                  src={product.cover || product.photos[0]}
+                  src={product.cover || product.photos?.[0] || product.image}
                   alt={product.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
                   decoding="async"
+                  onError={(event) => {
+                    event.currentTarget.style.display = 'none';
+                    event.currentTarget.parentElement?.classList.add('image-fallback');
+                  }}
                 />
               ) : (
                 <span className="text-3xl group-hover:scale-110 transition-transform duration-300">

@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { X, ShieldCheck, Check, Award, Package, Gauge, Star, Store } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { X, ShieldCheck, Check, Award, Package } from 'lucide-react';
 import { companies } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
-import { getProductSellers } from '../../utils/productSellers';
 import { useApplications } from '../../context/ApplicationContext';
 
 const formatPrice = (value) =>
@@ -22,7 +20,6 @@ const availabilityColor = {
 export default function ProductDetailModal({ product, onClose, storeView = false }) {
   const { user, openAuth } = useAuth();
   const { apply } = useApplications();
-  const navigate = useNavigate();
   const [applied, setApplied] = useState(false);
   const photos = product?.cover || product?.photos?.length
     ? [product?.cover, ...(product?.photos?.filter(Boolean) || [])].filter(Boolean)
@@ -37,10 +34,6 @@ export default function ProductDetailModal({ product, onClose, storeView = false
   if (!product) return null;
 
   const company = companies.find((c) => c.id === product.companyId);
-  const sellers = getProductSellers(product);
-  const unitLabel = product.unit.toLowerCase();
-  const stock = Math.max(0, product.availableQty ?? 0);
-  const maxOrder = Math.max(1, product.maxOrder ?? stock);
 
   const handleContact = () => {
     if (!user) { openAuth('login'); return; }
@@ -123,56 +116,8 @@ export default function ProductDetailModal({ product, onClose, storeView = false
             </div>
           )}
 
-          {/* Stock + límites */}
-          <div className="grid grid-cols-2 gap-3 mb-5">
-            <div className="rounded-xl bg-green-50 border border-green-100 px-3 py-2.5">
-              <div className="flex items-center gap-1 text-[10px] text-green-600 mb-0.5">
-                <Package className="w-3 h-3" /> Disponible en stock
-              </div>
-              <div className="font-semibold text-green-700 text-sm">{stock.toLocaleString('es-CO')} {unitLabel}</div>
-            </div>
-            <div className="rounded-xl bg-amber-50 border border-amber-100 px-3 py-2.5">
-              <div className="flex items-center gap-1 text-[10px] text-amber-600 mb-0.5">
-                <Gauge className="w-3 h-3" /> Máx. por pedido
-              </div>
-              <div className="font-semibold text-amber-700 text-sm">{maxOrder.toLocaleString('es-CO')} {unitLabel}</div>
-            </div>
-          </div>
-
-          {/* Empresas que lo comercializan */}
-          {!storeView && sellers.length > 0 && (
-            <div className="mb-5">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-xs font-bold text-stone-500 uppercase tracking-wider">Empresas que lo comercializan</h3>
-                <span className="text-[11px] font-bold text-stone-400 bg-stone-100 rounded-full px-2 py-0.5">{sellers.length}</span>
-              </div>
-              <div className="space-y-2">
-                {sellers.map((c) => (
-                  <button key={c.id} onClick={() => { onClose(); navigate(`/empresa/${c.slug}`); }}
-                    className="w-full flex items-center gap-3 p-2.5 rounded-xl bg-stone-50 border border-stone-100 hover:border-green-200 hover:bg-green-50/40 text-left transition-all group">
-                    <span className="w-9 h-9 rounded-lg border bg-white flex items-center justify-center text-lg flex-shrink-0 overflow-hidden" style={{ borderColor: c.logoColor }}>
-                      {isImage(c.logo) ? <img src={c.logo} alt={c.name} className="w-full h-full object-cover" /> : <span className="text-lg">{c.logo}</span>}
-                    </span>
-                    <span className="flex-1 min-w-0">
-                      <span className="flex items-center gap-1.5">
-                        <span className="text-sm font-semibold text-stone-800 truncate">{c.name}</span>
-                        <ShieldCheck className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />
-                      </span>
-                      <span className="flex items-center gap-1 text-[11px] text-stone-400">
-                        <Star className="w-3 h-3 text-amber-400 fill-amber-400" /> {c.stats?.rating.toFixed(1)} · {c.location}
-                      </span>
-                    </span>
-                    <span className="flex items-center gap-1 text-[11px] font-semibold text-green-700 flex-shrink-0 group-hover:gap-1.5 transition-all">
-                      Ver Local <Store className="w-3.5 h-3.5" />
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* Acciones */}
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex flex-col gap-3">
             <button
               onClick={handleContact}
               disabled={applied}
@@ -184,13 +129,8 @@ export default function ProductDetailModal({ product, onClose, storeView = false
               {applied ? (
                 <><Check className="w-4 h-4" /> Solicitud enviada</>
               ) : (
-                <><Package className="w-4 h-4" /> Contactar empresa</>
+                <><Package className="w-4 h-4" /> Enviar solicitud de compra</>
               )}
-            </button>
-            <button
-              onClick={() => { onClose(); navigate(`/empresa/${company?.slug || ''}`); }}
-              className="flex items-center justify-center gap-2 py-3 px-5 rounded-xl border-2 border-green-600 text-green-700 font-bold text-sm hover:bg-green-50 transition-all active:scale-95">
-              <Store className="w-4 h-4" /> Ver empresa
             </button>
           </div>
 

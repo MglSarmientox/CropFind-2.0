@@ -350,12 +350,89 @@ const setupItems = [
   { id: 'contacto', icon: Phone, label: 'Verifica tus datos de contacto', hint: 'Email de comercio y WhatsApp' },
 ];
 
+function DealEvaluationBanner({ application, onClose, onSubmit }) {
+  const [rating, setRating] = useState(application.evaluation?.rating || 0);
+  const [dealReached, setDealReached] = useState(application.evaluation?.dealReached ?? null);
+  const [comment, setComment] = useState(application.evaluation?.comment || '');
+  const [noDealReason, setNoDealReason] = useState(application.evaluation?.noDealReason || '');
+  const [noDealComment, setNoDealComment] = useState(application.evaluation?.noDealComment || '');
+  const reasons = ['Precio alto', 'No había suficiente stock para la compra', 'No me gustó la calidad'];
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    if (!rating || dealReached === null || (dealReached === false && !noDealReason)) return;
+    onSubmit({ rating, dealReached, comment, noDealReason: dealReached ? '' : noDealReason, noDealComment: dealReached ? '' : noDealComment });
+  };
+
+  return (
+    <div className="fixed inset-0 z-[180] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="evaluation-title">
+      <form onSubmit={handleSubmit} className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-7">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <span className="inline-flex rounded-full bg-green-100 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-green-700">Proceso finalizado</span>
+            <h2 id="evaluation-title" className="mt-3 text-2xl font-black text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>¿Cómo fue tu experiencia?</h2>
+            <p className="mt-1 text-sm text-stone-500">Cuéntanos cómo salió el proceso con {application.buyerName}.</p>
+          </div>
+          <button type="button" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-stone-500 hover:bg-stone-200" aria-label="Cerrar"><X className="h-4 w-4" /></button>
+        </div>
+
+        <div className="mt-6 rounded-2xl bg-stone-50 p-4">
+          <p className="text-sm font-bold text-stone-700">Califica la experiencia</p>
+          <div className="mt-3 flex gap-2" role="radiogroup" aria-label="Calificación de 1 a 5 estrellas">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <button key={star} type="button" onClick={() => setRating(star)} className="transition hover:scale-110" aria-label={`${star} estrellas`} aria-pressed={rating === star}>
+                <Star className={`h-9 w-9 ${star <= rating ? 'fill-amber-400 text-amber-400' : 'text-stone-300'}`} />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="mt-5 block text-sm font-bold text-stone-700">
+          Comentario <span className="font-normal text-stone-400">(opcional)</span>
+          <textarea value={comment} onChange={(event) => setComment(event.target.value)} rows="3" placeholder="Cuéntanos cómo fue la negociación..." className="mt-2 w-full resize-none rounded-xl border border-stone-200 p-3 text-sm font-normal text-stone-700 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100" />
+        </label>
+
+        <fieldset className="mt-5">
+          <legend className="text-sm font-bold text-stone-700">¿Se llegó a un trato?</legend>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            {[{ value: true, label: 'Sí, se llegó a un trato' }, { value: false, label: 'No se llegó a un trato' }].map((option) => (
+              <button key={String(option.value)} type="button" onClick={() => setDealReached(option.value)} className={`rounded-xl border-2 p-3 text-sm font-semibold transition ${dealReached === option.value ? option.value ? 'border-green-500 bg-green-50 text-green-700' : 'border-red-400 bg-red-50 text-red-700' : 'border-stone-200 text-stone-600 hover:border-stone-300'}`}>
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        {dealReached === false && (
+          <div className="mt-5 rounded-2xl border border-red-100 bg-red-50/60 p-4">
+            <p className="text-sm font-bold text-red-800">¿Cuál fue el motivo?</p>
+            <div className="mt-3 space-y-2">
+              {reasons.map((reason) => (
+                <label key={reason} className="flex cursor-pointer items-center gap-3 rounded-xl bg-white px-3 py-2.5 text-sm text-stone-700">
+                  <input type="radio" name="no-deal-reason" value={reason} checked={noDealReason === reason} onChange={(event) => setNoDealReason(event.target.value)} className="h-4 w-4 accent-red-600" />
+                  {reason}
+                </label>
+              ))}
+            </div>
+            <label className="mt-4 block text-sm font-semibold text-stone-700">Comentario adicional <span className="font-normal text-stone-400">(opcional)</span>
+              <textarea value={noDealComment} onChange={(event) => setNoDealComment(event.target.value)} rows="2" placeholder="Agrega más detalles si lo deseas..." className="mt-2 w-full resize-none rounded-xl border border-red-100 bg-white p-3 text-sm font-normal outline-none focus:border-red-400" />
+            </label>
+          </div>
+        )}
+
+        <button type="submit" disabled={!rating || dealReached === null || (dealReached === false && !noDealReason)} className="mt-6 w-full rounded-xl bg-green-700 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-green-600 disabled:cursor-not-allowed disabled:bg-stone-300">Guardar evaluación</button>
+      </form>
+    </div>
+  );
+}
+
 function MiLocalDashboard({ user, updateUser }) {
-  const { myApplications, counts, updateStatus } = useApplications();
+  const { myApplications, sentApplications, counts, updateStatus, saveEvaluation } = useApplications();
   const isNewCompany = !!user.newCompany;
   const [activeUtility, setActiveUtility] = useState(null);
   const [readyShown, setReadyShown] = useState(true);
   const [appTab, setAppTab] = useState('solicitud');
+  const [evaluationApp, setEvaluationApp] = useState(null);
 
   // Visitas: una empresa nueva arranca en 0 porque nadie la ha visitado aún.
   const [visits] = useState(() => {
@@ -1239,6 +1316,7 @@ function MiLocalDashboard({ user, updateUser }) {
               { id: 'negociacion', label: 'Negociaciones en proceso', count: counts.negociacion, color: 'blue' },
               { id: 'finalizado', label: 'Proceso finalizado', count: counts.finalizado, color: 'green' },
               { id: 'rechazada', label: 'Solicitudes rechazadas', count: counts.rechazada, color: 'red' },
+              { id: 'enviadas', label: 'Enviadas por mí', count: counts.enviadas, color: 'purple' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -1248,7 +1326,8 @@ function MiLocalDashboard({ user, updateUser }) {
                     ? tab.color === 'amber' ? 'border-amber-400 bg-amber-50 text-amber-700' :
                       tab.color === 'blue' ? 'border-blue-400 bg-blue-50 text-blue-700' :
                       tab.color === 'green' ? 'border-green-400 bg-green-50 text-green-700' :
-                      'border-red-400 bg-red-50 text-red-700'
+                      tab.color === 'red' ? 'border-red-400 bg-red-50 text-red-700' :
+                      'border-purple-400 bg-purple-50 text-purple-700'
                     : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'
                 }`}
               >
@@ -1258,7 +1337,8 @@ function MiLocalDashboard({ user, updateUser }) {
                     ? tab.color === 'amber' ? 'bg-amber-200 text-amber-800' :
                       tab.color === 'blue' ? 'bg-blue-200 text-blue-800' :
                       tab.color === 'green' ? 'bg-green-200 text-green-800' :
-                      'bg-red-200 text-red-800'
+                      tab.color === 'red' ? 'bg-red-200 text-red-800' :
+                      'bg-purple-200 text-purple-800'
                     : 'bg-stone-100 text-stone-500'
                 }`}>
                   {tab.count}
@@ -1269,19 +1349,19 @@ function MiLocalDashboard({ user, updateUser }) {
 
           {/* Lista de aplicaciones */}
           <div className="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
-            {myApplications.filter((a) => a.status === appTab).length === 0 ? (
+            {(appTab === 'enviadas' ? sentApplications : myApplications.filter((a) => a.status === appTab)).length === 0 ? (
               <div className="text-center py-12">
                 <span className="text-4xl mb-3 block">
                   {appTab === 'solicitud' ? '📩' : appTab === 'negociacion' ? '🤝' : appTab === 'finalizado' ? '✅' : '❌'}
                 </span>
                 <h3 className="font-semibold text-stone-700 text-sm mb-1">
-                  {appTab === 'solicitud' ? 'No hay solicitudes pendientes' :
+                  {appTab === 'enviadas' ? 'No has enviado solicitudes' : appTab === 'solicitud' ? 'No hay solicitudes pendientes' :
                    appTab === 'negociacion' ? 'No hay negociaciones en proceso' :
                    appTab === 'finalizado' ? 'No hay procesos finalizados' :
                    'No hay solicitudes rechazadas'}
                 </h3>
                 <p className="text-stone-400 text-xs max-w-sm mx-auto">
-                  {appTab === 'solicitud' ? 'Las solicitudes de compra de compradores aparecerán aquí.' :
+                  {appTab === 'enviadas' ? 'Las solicitudes que envíes aparecerán aquí con el perfil receptor.' : appTab === 'solicitud' ? 'Las solicitudes de compra de compradores aparecerán aquí.' :
                    appTab === 'negociacion' ? 'Las negociaciones activas se mostrarán aquí.' :
                    appTab === 'finalizado' ? 'Los procesos completados aparecerán aquí.' :
                    'Las solicitudes rechazadas se listarán aquí.'}
@@ -1289,14 +1369,16 @@ function MiLocalDashboard({ user, updateUser }) {
               </div>
             ) : (
               <div className="divide-y divide-stone-50">
-                {myApplications
-                  .filter((a) => a.status === appTab)
+                {(appTab === 'enviadas' ? sentApplications : myApplications.filter((a) => a.status === appTab))
                   .map((app) => (
-                    <div key={app.id} className="p-4 sm:p-5 hover:bg-stone-50/50 transition-colors">
+                    <div key={app.id} className={`p-4 sm:p-5 transition-colors ${appTab === 'enviadas' ? 'border-l-4 border-purple-400 bg-purple-50/40 hover:bg-purple-50' : 'hover:bg-stone-50/50'}`}>
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
                             <span className="text-sm font-bold text-stone-800 truncate">{app.productName}</span>
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${appTab === 'enviadas' ? 'bg-purple-100 text-purple-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                              {appTab === 'enviadas' ? 'Enviada' : 'Recibida'}
+                            </span>
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               app.status === 'solicitud' ? 'bg-amber-100 text-amber-700' :
                               app.status === 'negociacion' ? 'bg-blue-100 text-blue-700' :
@@ -1309,13 +1391,13 @@ function MiLocalDashboard({ user, updateUser }) {
                             </span>
                           </div>
                           <div className="flex items-center gap-3 text-xs text-stone-500 mt-1">
-                            <span>De: <span className="font-semibold text-stone-700">{app.buyerName}</span></span>
+                            <span>{appTab === 'enviadas' ? 'Para' : 'De'}: <span className="font-semibold text-stone-700">{appTab === 'enviadas' ? (app.receiverName || app.companyName) : app.buyerName}</span></span>
                             <span className="text-stone-300">·</span>
                             <span>{new Date(app.createdAt).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                           </div>
                         </div>
                         <div className="flex gap-2 flex-shrink-0">
-                          {app.status === 'solicitud' && (
+                          {appTab !== 'enviadas' && app.status === 'solicitud' && (
                             <>
                               <button
                                 onClick={() => updateStatus(app.id, 'negociacion')}
@@ -1331,9 +1413,12 @@ function MiLocalDashboard({ user, updateUser }) {
                               </button>
                             </>
                           )}
-                          {app.status === 'negociacion' && (
+                          {appTab !== 'enviadas' && app.status === 'negociacion' && (
                             <button
-                              onClick={() => updateStatus(app.id, 'finalizado')}
+                              onClick={() => {
+                                updateStatus(app.id, 'finalizado');
+                                setEvaluationApp(app);
+                              }}
                               className="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-white text-xs font-semibold transition-all"
                             >
                               Finalizar
@@ -1818,6 +1903,17 @@ function MiLocalDashboard({ user, updateUser }) {
             media={media}
             onClose={() => setEditProfileOpen(false)}
             onSave={saveProfileChanges}
+          />
+        )}
+
+        {evaluationApp && (
+          <DealEvaluationBanner
+            application={evaluationApp}
+            onClose={() => setEvaluationApp(null)}
+            onSubmit={(evaluation) => {
+              saveEvaluation(evaluationApp.id, evaluation);
+              setEvaluationApp(null);
+            }}
           />
         )}
       </div>

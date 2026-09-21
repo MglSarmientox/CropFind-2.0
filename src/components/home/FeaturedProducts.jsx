@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ArrowRight, ShieldCheck, Store, Eye, Flame, Trophy, ChevronRight, Star, Building2, Package, Pencil } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Eye, Flame, Trophy, ChevronRight, Star, Building2, Package, Pencil } from 'lucide-react';
 import { products, companies } from '../../data/mockData';
 import { useNavigate } from 'react-router-dom';
 import ProductDetailModal from '../ui/ProductDetailModal';
@@ -95,18 +95,12 @@ function ProductCard({ product, onSelect, onEdit, isFeatured = false }) {
               </button>
             ) : (
               <>
-                <button
-                  onClick={(e) => { e.stopPropagation(); navigate(`/empresa/${companies.find(c => c.id === product.companyId)?.slug || ''}`); }}
-                  className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg border border-stone-200 text-stone-700 text-[11px] font-semibold hover:bg-stone-50 transition"
-                >
-                  <Store className="w-3 h-3" /> Ver empresa
-                </button>
                 {onSelect && (
                   <button
                     onClick={(e) => { e.stopPropagation(); onSelect(product); }}
-                    className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-green-700 text-white text-[11px] font-semibold hover:bg-green-600 transition"
+                    className="w-full flex items-center justify-center gap-1 py-2 rounded-lg bg-green-700 text-white text-[11px] font-semibold hover:bg-green-600 transition"
                   >
-                    <Package className="w-3 h-3" /> Contactar
+                    <Package className="w-3 h-3" /> Enviar solicitud de compra
                   </button>
                 )}
               </>
