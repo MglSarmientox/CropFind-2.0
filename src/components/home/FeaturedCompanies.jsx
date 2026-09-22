@@ -114,7 +114,6 @@ export default function FeaturedCompanies() {
                       {spot.company.location}
                     </span>
                     {spot.company.verified && <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-600 text-white text-[10px] font-bold"><ShieldCheck className="w-3 h-3" /> Verificada</span>}
-                    {spot.company.plan === 'Pro' && <span className="px-2 py-0.5 rounded-full bg-stone-950 text-amber-300 text-[10px] font-bold">⭐ PRO</span>}
                   </div>
 
                   <h3 className="text-2xl sm:text-3xl font-bold leading-tight" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>

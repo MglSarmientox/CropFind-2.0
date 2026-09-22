@@ -8,6 +8,7 @@ import StoreView from './pages/StoreView';
 import OpportunitiesPage from './pages/OpportunitiesPage';
 import FollowingPage from './pages/FollowingPage';
 import NewsPage from './pages/NewsPage';
+import StoreManagementPage from './pages/StoreManagementPage';
 import AuthModal from './components/auth/AuthModal';
 import WelcomeSplash from './components/auth/WelcomeSplash';
 
@@ -39,6 +40,7 @@ function App() {
           <Route path="/noticias" element={<NewsPage />} />
           <Route path="/siguiendo" element={<FollowingPage />} />
           <Route path="/mi-local" element={<StorePage />} />
+          <Route path="/mi-local/tienda" element={<StoreManagementPage />} />
           <Route path="/empresa/:slug" element={<StorePage />} />
         </Routes>
       </div>

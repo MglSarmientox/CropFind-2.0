@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, ShieldCheck, Check, Award, Package } from 'lucide-react';
+import { X, ShieldCheck, Check, Award, Package, Send, Plus, Minus } from 'lucide-react';
 import { companies } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
 import { useApplications } from '../../context/ApplicationContext';
@@ -22,6 +22,9 @@ export default function ProductDetailModal({ product, onClose, storeView = false
   const { user, openAuth } = useAuth();
   const { apply } = useApplications();
   const [applied, setApplied] = useState(false);
+  const [requestOpen, setRequestOpen] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [message, setMessage] = useState('');
   const photos = product?.cover || product?.photos?.length
     ? [product?.cover, ...(product?.photos?.filter(Boolean) || [])].filter(Boolean)
     : [];
@@ -39,8 +42,15 @@ export default function ProductDetailModal({ product, onClose, storeView = false
   const handleContact = () => {
     if (!user) { openAuth('login'); return; }
     if (!company) return;
-    apply(product, company);
+    setRequestOpen(true);
+  };
+
+  const handleSubmitRequest = (event) => {
+    event.preventDefault();
+    if (!user || !company || quantity < 1) return;
+    apply(product, company, { quantity, message: message.trim() });
     setApplied(true);
+    setRequestOpen(false);
     setTimeout(() => { setApplied(false); onClose(); }, 1500);
   };
 
@@ -95,6 +105,7 @@ export default function ProductDetailModal({ product, onClose, storeView = false
           <div className="flex items-baseline gap-2 mb-4">
             <span className="text-2xl font-bold text-stone-900" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{formatPrice(product.price)}</span>
             <span className="text-stone-400 text-sm">/ {product.unit}</span>
+            {product.negotiable && <span className="ml-auto rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-700">Precio negociable</span>}
           </div>
 
           {/* Descripción */}
@@ -102,6 +113,22 @@ export default function ProductDetailModal({ product, onClose, storeView = false
             <h3 className="text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Descripción</h3>
             <p className="text-stone-600 text-sm leading-relaxed">{product.description}</p>
           </div>
+
+          {(product.subcategory || product.variety || product.presentation || product.origin || product.minOrder || product.availableQty || product.deliveryMethod || product.dispatchTime) && (
+            <div className="mb-5 rounded-2xl border border-stone-200 bg-stone-50 p-4">
+              <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-stone-500">Ficha comercial y logística</h3>
+              <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+                {product.subcategory && <div><span className="text-stone-400">Subcategoría: </span><strong className="text-stone-700">{product.subcategory}</strong></div>}
+                {product.variety && <div><span className="text-stone-400">Variedad: </span><strong className="text-stone-700">{product.variety}</strong></div>}
+                {product.presentation && <div><span className="text-stone-400">Presentación: </span><strong className="text-stone-700">{product.presentation}</strong></div>}
+                {product.origin && <div><span className="text-stone-400">Origen/despacho: </span><strong className="text-stone-700">{product.origin}</strong></div>}
+                {product.minOrder && <div><span className="text-stone-400">Pedido mínimo: </span><strong className="text-stone-700">{product.minOrder}</strong></div>}
+                {product.availableQty && <div><span className="text-stone-400">Cantidad disponible: </span><strong className="text-stone-700">{product.availableQty} {product.unit}</strong></div>}
+                {product.deliveryMethod && <div><span className="text-stone-400">Entrega: </span><strong className="text-stone-700">{product.deliveryMethod}</strong></div>}
+                {product.dispatchTime && <div><span className="text-stone-400">Despacho: </span><strong className="text-stone-700">{product.dispatchTime}</strong></div>}
+              </div>
+            </div>
+          )}
 
           {/* Reconocimientos del producto */}
           {product.certifications?.length > 0 && (
@@ -130,7 +157,7 @@ export default function ProductDetailModal({ product, onClose, storeView = false
               {applied ? (
                 <><Check className="w-4 h-4" /> Solicitud enviada</>
               ) : (
-                <><Package className="w-4 h-4" /> Enviar solicitud de compra</>
+                <><Send className="w-4 h-4" /> Enviar solicitud de compra</>
               )}
             </button>
           </div>
@@ -140,6 +167,55 @@ export default function ProductDetailModal({ product, onClose, storeView = false
           )}
         </div>
       </div>
+
+      {requestOpen && (
+        <div className="fixed inset-0 z-[190] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={() => setRequestOpen(false)}>
+          <form onSubmit={handleSubmitRequest} onClick={(event) => event.stopPropagation()} className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl sm:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-green-700">Nueva solicitud de compra</span>
+                <h3 className="mt-2 text-xl font-black text-stone-800">Completa tu solicitud</h3>
+              </div>
+              <button type="button" onClick={() => setRequestOpen(false)} className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-stone-500" aria-label="Cerrar solicitud"><X className="h-4 w-4" /></button>
+            </div>
+
+            <div className="mt-5 rounded-2xl border border-green-100 bg-green-50/70 p-4">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-green-700">Producto seleccionado</p>
+              <h4 className="mt-1 text-base font-bold text-stone-800">{product.name}</h4>
+              <p className="mt-1 text-xs leading-relaxed text-stone-500">{product.description}</p>
+            </div>
+
+            <label className="mt-5 block text-sm font-bold text-stone-700">
+              Cantidad que deseas comprar
+              <div className="mt-2 flex items-center justify-between rounded-xl border border-stone-200 bg-stone-50 p-2">
+                <button type="button" onClick={() => setQuantity((value) => Math.max(1, value - 1))} className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-green-700 shadow-sm" aria-label="Reducir cantidad"><Minus className="h-4 w-4" /></button>
+                <div className="flex items-center justify-center gap-1">
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={quantity}
+                    onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))}
+                    className="w-24 bg-transparent text-center text-xl font-black text-stone-800 outline-none"
+                    aria-label={`Cantidad en ${product.unit}`}
+                  />
+                  <span className="text-xs text-stone-500">{product.unit}</span>
+                </div>
+                <button type="button" onClick={() => setQuantity((value) => value + 1)} className="flex h-9 w-9 items-center justify-center rounded-lg bg-green-700 text-white shadow-sm" aria-label="Aumentar cantidad"><Plus className="h-4 w-4" /></button>
+              </div>
+            </label>
+
+            <label className="mt-4 block text-sm font-bold text-stone-700">
+              Mensaje para la empresa <span className="font-normal text-stone-400">(opcional)</span>
+              <textarea value={message} onChange={(event) => setMessage(event.target.value)} rows="4" placeholder="Sé más específico: entrega, presentación, tiempos, condiciones..." className="mt-2 w-full resize-none rounded-xl border border-stone-200 p-3 text-sm font-normal text-stone-700 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100" />
+            </label>
+
+            <button type="submit" className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-green-700 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-green-600">
+              <Send className="h-4 w-4" /> Enviar solicitud
+            </button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

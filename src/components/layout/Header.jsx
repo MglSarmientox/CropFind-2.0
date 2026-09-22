@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
 import {
   Leaf, Menu, X, Bell, Search,
-  LogIn, Store, Home, Package, Heart, TrendingUp, Crown,
+  LogIn, Store, Home, Package, Heart, TrendingUp,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useFollow } from '../../context/FollowContext';
 import { useAuth } from '../../context/AuthContext';
-import PlansModal from '../ui/PlansModal';
 import NotificationsPanel from '../ui/NotificationsPanel';
 import GlobalSearch from '../search/GlobalSearch';
 
@@ -24,7 +23,6 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
-  const [plansOpen, setPlansOpen] = useState(false);
   const { notifications, unreadCount: notifUnread, markAllRead } = useFollow();
   const { user, openAuth, logout } = useAuth();
   const location = useLocation();
@@ -143,14 +141,6 @@ export default function Header() {
               {/* Auth CTA */}
               {user ? (
                 <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setPlansOpen(true)}
-                    className="flex items-center gap-2 px-3 py-2 rounded-xl border border-green-700 text-green-300 text-xs font-semibold hover:bg-green-900/60 hover:text-green-200 transition-all"
-                    title="Planes CropFind"
-                  >
-                    <Crown className="w-4 h-4 text-amber-400" />
-                    Planes
-                  </button>
                   <div className="flex items-center gap-2 pl-1 pr-3 py-1.5 rounded-xl bg-green-900/60 border border-green-800/60">
                     <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center text-white text-xs font-bold">
                       {user.empresa[0]?.toUpperCase()}
@@ -320,13 +310,6 @@ export default function Header() {
                   Salir
                 </button>
               </div>
-              <button
-                onClick={() => { setPlansOpen(true); setDrawerOpen(false); }}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-amber-950 font-bold text-sm transition-all shadow-lg active:scale-95"
-              >
-                <Crown className="w-4 h-4" />
-                Ver planes CropFind
-              </button>
             </>
           ) : (
             <>
@@ -354,7 +337,6 @@ export default function Header() {
         onClose={() => setNotifOpen(false)}
         onMarkAllRead={markAllRead}
       />
-      <PlansModal open={plansOpen} onClose={() => setPlansOpen(false)} />
     </>
   );
 }

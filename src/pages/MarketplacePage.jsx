@@ -103,9 +103,6 @@ const PodiumCard = memo(function PodiumCard({ row }) {
         ) : (
           <span className="text-4xl">{c.logo}</span>
         )}
-        {c.plan === 'Pro' && (
-          <span className="absolute -bottom-2 -right-2 text-[9px] font-bold bg-amber-400 text-amber-950 px-1.5 py-0.5 rounded-full shadow">PRO</span>
-        )}
       </div>
 
       {/* Info */}
@@ -203,9 +200,6 @@ const RecommendedCard = memo(function RecommendedCard({ company }) {
     >
       {/* Cover */}
       <div className={`h-28 bg-gradient-to-br ${company.coverColor} relative`}>
-        {company.plan === 'Pro' && (
-          <span className="absolute top-3 right-3 text-[9px] font-bold bg-amber-400/90 text-amber-900 px-2 py-0.5 rounded-full">PRO</span>
-        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
       </div>
 
@@ -586,9 +580,6 @@ const CompanyDirectoryCard = memo(function CompanyDirectoryCard({ company }) {
     >
       {/* Cover */}
       <div className={`h-24 bg-gradient-to-r ${company.coverColor} relative rounded-t-2xl overflow-hidden`}>
-        {company.plan === 'Pro' && (
-          <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-amber-400/90 text-amber-900 text-[10px] font-bold">PRO</span>
-        )}
         <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-black/30 to-transparent" />
       </div>
 
@@ -688,9 +679,6 @@ const CompanyListRow = memo(function CompanyListRow({ company }) {
             {company.name}
           </h3>
           <VerificationBadge status={company.verified ? 'verified' : 'unverified'} size="xs" />
-          {company.plan === 'Pro' && (
-            <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-[9px] font-bold">PRO</span>
-          )}
         </div>
         <div className="flex items-center gap-2 text-xs text-stone-400 mt-0.5 min-w-0">
           <span className="font-medium px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 flex-shrink-0">{company.sector}</span>
@@ -919,9 +907,6 @@ function RankingModal({ rows, onClose, onSelect }) {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-bold text-stone-800 text-sm truncate">{c.name}</span>
-                    {c.plan === 'Pro' && (
-                      <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-[9px] font-bold flex-shrink-0">PRO</span>
-                    )}
                   </div>
                   <div className="flex items-center gap-2 text-xs text-stone-400 mt-0.5">
                     <span className="font-medium px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">{c.sector}</span>

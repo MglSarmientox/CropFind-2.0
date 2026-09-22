@@ -21,7 +21,7 @@ export function ApplicationProvider({ children }) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(applications)); } catch {}
   }, [applications]);
 
-  const apply = useCallback((product, company) => {
+  const apply = useCallback((product, company, requestDetails = {}) => {
     if (!user || !product || !company) return null;
     const app = {
       id: Date.now(),
@@ -33,6 +33,8 @@ export function ApplicationProvider({ children }) {
       companyName: company.name,
       receiverId: company.id,
       receiverName: company.name,
+      quantity: requestDetails.quantity || '',
+      buyerMessage: requestDetails.message || '',
       status: 'solicitud',
       createdAt: new Date().toISOString(),
     };

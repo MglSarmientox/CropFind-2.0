@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import {
   MapPin, Package, ShieldCheck, Phone, Search, ShoppingBag,
   Mail, Star, Award, Users,
@@ -95,15 +95,6 @@ function AboutTab({ company }) {
           </div>
         </div>
 
-        {/* Plan badge */}
-        <div className="bg-white rounded-2xl border border-amber-200 p-4 shadow-sm">
-          <div className="flex items-center gap-2 mb-2">
-            <Award className="w-5 h-5 text-amber-500" />
-            <span className="font-semibold text-stone-700 text-sm">Plan {company.plan}</span>
-            <span className="ml-auto px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">ACTIVO</span>
-          </div>
-          <p className="text-stone-500 text-xs">Beneficios premium activos en esta empresa</p>
-        </div>
       </div>
     </div>
   );
@@ -428,6 +419,7 @@ function DealEvaluationBanner({ application, onClose, onSubmit }) {
 }
 
 function MiLocalDashboard({ user, updateUser }) {
+  const navigate = useNavigate();
   const { myApplications, sentApplications, counts, updateStatus, saveEvaluation } = useApplications();
   const isNewCompany = !!user.newCompany;
   const [activeUtility, setActiveUtility] = useState(null);
@@ -568,7 +560,7 @@ function MiLocalDashboard({ user, updateUser }) {
     setEditProfileOpen(false);
   };
 
-  // Tienda del local: productos que vende.
+  // Mi Local: productos, ofertas y comunicaciones del negocio.
   const linkedCompany = companies.find((c) => c.slug === user.slug);
   const topIds = useMemo(() => new Set(buildMonthlyRanking(companies).slice(0, 6).map((r) => r.company.id)), []);
   const isFeatured = !!linkedCompany && topIds.has(linkedCompany.id);
@@ -594,6 +586,12 @@ function MiLocalDashboard({ user, updateUser }) {
   });
   const [newSectionName, setNewSectionName] = useState('');
   const [newSectionCategory, setNewSectionCategory] = useState('');
+  const [offerForm, setOfferForm] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(`agrosync_offer_${user.id}`)) || { productId: '', discount: '', endDate: '' }; } catch { return { productId: '', discount: '', endDate: '' }; }
+  });
+  const [newsForm, setNewsForm] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(`agrosync_news_${user.id}`)) || { title: '', body: '' }; } catch { return { title: '', body: '' }; }
+  });
 
   const storeRef = useRef(null);
   const statsRef = useRef(null);
@@ -630,6 +628,20 @@ function MiLocalDashboard({ user, updateUser }) {
       return { ...s, productIds: has ? s.productIds.filter((id) => id !== productId) : [...s.productIds, productId] };
     });
     persistVitrinaSections(next);
+  };
+
+  const saveOffer = (event) => {
+    event.preventDefault();
+    if (!offerForm.productId || !offerForm.discount) return;
+    try { localStorage.setItem(`agrosync_offer_${user.id}`, JSON.stringify(offerForm)); } catch {}
+    setActiveUtility(null);
+  };
+
+  const saveNews = (event) => {
+    event.preventDefault();
+    if (!newsForm.title.trim() || !newsForm.body.trim()) return;
+    try { localStorage.setItem(`agrosync_news_${user.id}`, JSON.stringify({ ...newsForm, publishedAt: new Date().toISOString() })); } catch {}
+    setActiveUtility(null);
   };
 
   const SECCIONES_SUGERIDAS = [
@@ -755,6 +767,9 @@ function MiLocalDashboard({ user, updateUser }) {
   };
 
   const utilities = [
+    { id: 'productos', icon: Package, title: 'Gestionar productos', desc: 'Agrega, edita, organiza o retira productos de lo que vendes en tu local.' },
+    { id: 'ofertas', icon: Tag, title: 'Ofertas y descuentos', desc: 'Elige un producto, define un descuento y publícalo en tu tienda.' },
+    { id: 'anuncios', icon: Sparkles, title: 'Publicar anuncio', desc: 'Comparte una novedad, lanzamiento o comunicación importante de tu negocio.' },
     { id: 'documentacion', icon: FileText, title: 'Documentación legal', desc: 'Envía la documentación legal de tu empresa al equipo CropFind para validación. Recibirás notificación de aprobación o corrección.' },
     { id: 'certificaciones', icon: Award, title: 'Certificados y sellos', desc: 'Sellos gubernamentales como manipulación de alimentos, calidad, etc. Sube los tuyos para generar confianza en compradores.' },
     { id: 'reconocimientos', icon: Trophy, title: 'Reconocimientos', desc: 'Insignias otorgadas por CropFind por logros de ventas, calificación y más. Como logros de Steam, tú decides si mostrarlas.' },
@@ -796,7 +811,6 @@ function MiLocalDashboard({ user, updateUser }) {
                   <h1 className="text-xl sm:text-2xl font-bold text-stone-900" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                     {user.empresa}
                   </h1>
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold border border-amber-200">PLAN {user.plan}</span>
                   {isFeatured && <FeaturedBadge />}
                 </div>
                 <div className="flex flex-wrap items-center gap-4 text-sm text-stone-500 mb-2">
@@ -814,7 +828,7 @@ function MiLocalDashboard({ user, updateUser }) {
                   </span>
                 </div>
                 <p className="text-stone-500 text-sm leading-relaxed max-w-2xl">
-                  {profile.description || 'Este es tu local digital. Desde aquí administras tu vitrina, tus productos y tu red de contactos en CropFind.'}
+                  {profile.description || 'Este es tu local digital. Desde aquí administras lo que vendes, tus ofertas y tus contactos en CropFind.'}
                 </p>
                 <div className="flex items-center gap-2 mt-3">
                   <button
@@ -852,7 +866,7 @@ function MiLocalDashboard({ user, updateUser }) {
                   ¡Bienvenido a la familia CropFind, {user.empresa}!
                 </h2>
                 <p className="text-green-100/85 text-sm mt-2 max-w-2xl">
-                  Agradecemos que tu empresa se una a nuestra vitrina. Sigue los pasos de abajo para dejar tu local listo: cuando completes cada uno, se marcará automáticamente.
+                  Agradecemos que tu empresa se una a CropFind. Sigue los pasos de abajo para dejar tu local listo: cuando completes cada uno, se marcará automáticamente.
                 </p>
                 <button
                   onClick={goToUtilities}
@@ -942,7 +956,7 @@ function MiLocalDashboard({ user, updateUser }) {
                     ¡Tu local está listo!
                   </h3>
                   <p className="text-green-100/85 text-sm max-w-xl">
-                    Completaste todos los pasos. Tu empresa ya está lista para salir a la vitrina.
+                    Completaste todos los pasos. Tu empresa ya está lista para vender en CropFind.
                   </p>
                 </div>
               </div>
@@ -959,26 +973,24 @@ function MiLocalDashboard({ user, updateUser }) {
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold mb-3">
                 <Store className="w-3.5 h-3.5" />
-                Tu vitrina
+                Mi Local
               </div>
               <h2 className="font-bold text-stone-800 text-2xl" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                Productos de {user.empresa}
+                Lo que vende {user.empresa}
               </h2>
               <p className="text-stone-500 text-sm mt-1">
-                Así ven tus compradores el local, organizado por categorías.
+                Gestiona tus productos, ofertas y publicaciones desde un solo lugar.
               </p>
             </div>
             <div className="flex gap-2">
               <button
-                onClick={() => setShowVitrina(!showVitrina)}
+                onClick={() => navigate('/mi-local/tienda')}
                 className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all active:scale-95 ${
-                  showVitrina
-                    ? 'bg-amber-100 text-amber-700 border border-amber-300'
-                    : 'bg-stone-100 text-stone-700 border border-stone-200 hover:bg-stone-200'
+                  'bg-green-100 text-green-700 border border-green-200 hover:bg-green-200'
                 }`}
               >
                 <Store className="w-4 h-4" />
-                Mi vitrina
+                Administrar mi local
               </button>
               <button
                 onClick={openAddProduct}
@@ -1145,7 +1157,7 @@ function MiLocalDashboard({ user, updateUser }) {
           )}
         </section>
 
-        {/* ── VITRINA: secciones personalizables ── */}
+      {/* ── ORGANIZACIÓN DEL LOCAL: secciones personalizables ── */}
         {showVitrina && (
           <section className="mt-6 scroll-mt-24">
             <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
@@ -1153,11 +1165,11 @@ function MiLocalDashboard({ user, updateUser }) {
                 <div className="flex items-center gap-3 mb-1">
                   <Store className="w-5 h-5 text-amber-600" />
                   <h3 className="font-bold text-stone-800 text-lg" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                    Mi vitrina
+                    Organización de Mi Local
                   </h3>
                 </div>
                 <p className="text-xs text-stone-500 leading-relaxed mt-1">
-                  Organiza tus productos en secciones personalizadas. Los compradores verán tu vitrina organizada por tipo de producto.
+                  Organiza tus productos en secciones personalizadas. Los compradores verán tu local organizado por tipo de producto.
                 </p>
               </div>
 
@@ -1396,6 +1408,16 @@ function MiLocalDashboard({ user, updateUser }) {
                             <span className="text-stone-300">·</span>
                             <span>{new Date(app.createdAt).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                           </div>
+                          {app.quantity && (
+                            <div className="mt-2 inline-flex rounded-lg bg-green-50 px-2.5 py-1 text-xs font-bold text-green-700">
+                              Cantidad solicitada: {app.quantity}
+                            </div>
+                          )}
+                          {app.buyerMessage && (
+                            <p className="mt-2 rounded-lg bg-stone-50 px-3 py-2 text-xs leading-relaxed text-stone-600">
+                              “{app.buyerMessage}”
+                            </p>
+                          )}
                         </div>
                         <div className="flex gap-2 flex-shrink-0">
                           {appTab !== 'enviadas' && app.status === 'solicitud' && (
@@ -1586,6 +1608,49 @@ function MiLocalDashboard({ user, updateUser }) {
               </button>
             </div>
             <div className="p-5">
+              {activeUtility === 'productos' && (
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h4 className="font-bold text-stone-800">Gestiona lo que vendes</h4>
+                    <p className="mt-1 text-sm text-stone-500">Tienes {storeProducts.length} productos visibles en tu local.</p>
+                  </div>
+                  <button onClick={openAddProduct} className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-green-600">
+                    <Plus className="h-4 w-4" /> Agregar producto
+                  </button>
+                </div>
+              )}
+
+              {activeUtility === 'ofertas' && (
+                <form onSubmit={saveOffer} className="grid gap-4 sm:grid-cols-3 sm:items-end">
+                  <label className="text-xs font-bold text-stone-600">Producto
+                    <select value={offerForm.productId} onChange={(event) => setOfferForm({ ...offerForm, productId: event.target.value })} className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-normal outline-none focus:border-green-500">
+                      <option value="">Selecciona un producto</option>
+                      {storeProducts.map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}
+                    </select>
+                  </label>
+                  <label className="text-xs font-bold text-stone-600">Descuento (%)
+                    <input type="number" min="1" max="90" value={offerForm.discount} onChange={(event) => setOfferForm({ ...offerForm, discount: event.target.value })} placeholder="Ej. 15" className="mt-1.5 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-green-500" />
+                  </label>
+                  <label className="text-xs font-bold text-stone-600">Válida hasta
+                    <input type="date" value={offerForm.endDate} onChange={(event) => setOfferForm({ ...offerForm, endDate: event.target.value })} className="mt-1.5 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-green-500" />
+                  </label>
+                  <button type="submit" className="sm:col-span-3 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-amber-950 hover:bg-amber-400"><Tag className="h-4 w-4" /> Publicar oferta</button>
+                  {offerForm.productId && <p className="sm:col-span-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">Oferta guardada para este local. Podrás actualizarla cuando quieras.</p>}
+                </form>
+              )}
+
+              {activeUtility === 'anuncios' && (
+                <form onSubmit={saveNews} className="space-y-4">
+                  <label className="block text-xs font-bold text-stone-600">Título del anuncio
+                    <input value={newsForm.title} onChange={(event) => setNewsForm({ ...newsForm, title: event.target.value })} maxLength={100} placeholder="Ej. Nueva cosecha disponible" className="mt-1.5 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-green-500" />
+                  </label>
+                  <label className="block text-xs font-bold text-stone-600">Mensaje
+                    <textarea value={newsForm.body} onChange={(event) => setNewsForm({ ...newsForm, body: event.target.value })} rows="4" maxLength={500} placeholder="Cuenta una novedad a tus compradores..." className="mt-1.5 w-full resize-none rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-green-500" />
+                  </label>
+                  <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-green-600"><Sparkles className="h-4 w-4" /> Publicar anuncio</button>
+                </form>
+              )}
+
               {activeUtility === 'documentacion' && (
                 <div className="space-y-5">
                   <div className="rounded-xl bg-sky-50 border border-sky-200 p-4 flex gap-3">
@@ -2045,9 +2110,6 @@ export default function StorePage() {
                     {company.name}
                   </h1>
                   <VerificationBadge status={company.verified ? 'verified' : 'unverified'} size="md" />
-                  {company.plan === 'Pro' && (
-                    <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold border border-amber-200">⭐ PRO</span>
-                  )}
                   {isFeatured && <FeaturedBadge />}
                   {hasFeaturedProducts && (
                     <span

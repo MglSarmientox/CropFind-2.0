@@ -27,7 +27,7 @@ const certificationsSuggestions = [
   'Rainforest Alliance', 'Alta fermentación', 'Grano especial', 'De exportación',
 ];
 
-const MAX_PHOTOS = 10;
+const MAX_PHOTOS = 5;
 
 const readFileAsDataURL = (file) => new Promise((resolve, reject) => {
   const reader = new FileReader();
@@ -41,12 +41,19 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
   const [form, setForm] = useState(() => (product ? {
     name: product.name || '',
     category: categories.find((c) => c.label === product.category)?.id || categories[1]?.id || 'frutas',
+    subcategory: product.subcategory || '',
     price: product.price != null ? String(product.price) : '',
     unit: product.unit || 'kg',
     availability: product.availability || 'Disponible',
     availableQty: product.availableQty != null ? String(product.availableQty) : '',
     minOrder: product.minOrder || '',
     maxOrder: product.maxOrder != null ? String(product.maxOrder) : '',
+    negotiable: product.negotiable ?? true,
+    variety: product.variety || '',
+    presentation: product.presentation || '',
+    origin: product.origin || '',
+    deliveryMethod: product.deliveryMethod || '',
+    dispatchTime: product.dispatchTime || '',
     cover: product.cover || '',
     photos: Array.isArray(product.photos) ? product.photos : [],
     certifications: Array.isArray(product.certifications) ? product.certifications : [],
@@ -54,12 +61,19 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
   } : {
     name: '',
     category: categories[1]?.id || 'frutas',
+    subcategory: '',
     price: '',
     unit: 'Kg',
     availability: 'Disponible',
     availableQty: '',
     minOrder: '',
     maxOrder: '',
+    negotiable: true,
+    variety: '',
+    presentation: '',
+    origin: '',
+    deliveryMethod: '',
+    dispatchTime: '',
     cover: '',
     photos: [],
     certifications: [],
@@ -123,12 +137,19 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
       id: product?.id || Date.now(),
       name: form.name.trim(),
       category: activeCategory?.label || categories[1]?.label || form.category,
+      subcategory: form.subcategory.trim(),
       price: Number(form.price),
       unit: form.unit,
       availability: form.availability,
       availableQty: stock,
       maxOrder: Math.max(1, Math.floor(Number(form.maxOrder)) || stock),
+      negotiable: form.negotiable,
       minOrder: form.minOrder.trim() || `10 ${form.unit}`,
+      variety: form.variety.trim(),
+      presentation: form.presentation.trim(),
+      origin: form.origin.trim(),
+      deliveryMethod: form.deliveryMethod,
+      dispatchTime: form.dispatchTime.trim(),
       cover: form.cover || null,
       photos: [...form.photos],
       certifications: [...form.certifications],
@@ -256,7 +277,7 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-stone-500 mb-1.5">Categoría</label>
                 <select
@@ -288,28 +309,8 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-stone-500 mb-1.5">Disponibilidad</label>
-              <div className="flex flex-wrap gap-2">
-                {['Disponible', 'Agotado', 'Próximamente', 'Bajo Pedido', 'Temporada'].map((a) => (
-                  <button
-                    key={a}
-                    type="button"
-                    onClick={() => setForm((f) => ({ ...f, availability: a }))}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
-                      form.availability === a
-                        ? availabilityStyle[a]
-                        : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300'
-                    }`}
-                  >
-                    {a}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Precio (COP)</label>
+                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Precio por {form.unit} (COP)</label>
                 <input
                   type="number"
                   min="0"
@@ -320,43 +321,14 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Stock disponible</label>
+                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Subcategoría</label>
                 <input
-                  type="number"
-                  min="1"
-                  value={form.availableQty}
-                  onChange={set('availableQty')}
-                  placeholder="500"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
+                  value={form.subcategory}
+                  onChange={set('subcategory')}
+                  maxLength={60}
+                  placeholder="Ej: Café especial"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
                 />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-stone-500 mb-1.5">Pedido mínimo</label>
-                <input
-                  value={form.minOrder}
-                  onChange={set('minOrder')}
-                  maxLength={20}
-                  placeholder={`10 ${form.unit}`}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
-                />
-              </div>
-              <div>
-                <label className="flex items-center gap-1 text-xs font-semibold text-stone-500 mb-1.5">
-                  Máximo por pedido
-                  <span className="font-normal text-[10px] text-stone-400">({form.unit})</span>
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  value={form.maxOrder}
-                  onChange={set('maxOrder')}
-                  placeholder="Igual al stock"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
-                />
-                <p className="text-[10px] text-stone-400 mt-1">Los compradores no pueden pedir más que este límite.</p>
               </div>
             </div>
 
@@ -422,6 +394,44 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
                 placeholder="Origen, calidad, presentación, condiciones de venta..."
                 className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all resize-none"
               />
+            </div>
+
+            <div className="border-t border-stone-100 pt-5">
+              <h3 className="text-sm font-bold text-stone-800">Ficha técnica y calidad</h3>
+              <p className="mt-1 text-[11px] text-stone-400">Ayuda a los compradores B2B a entender exactamente qué ofreces.</p>
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-stone-500 mb-1.5">Variedad o tipo específico</label>
+                  <input value={form.variety} onChange={set('variety')} maxLength={80} placeholder="Ej. Arábica Castillo" className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-stone-500 mb-1.5">Estado o presentación</label>
+                  <input value={form.presentation} onChange={set('presentation')} maxLength={80} placeholder="Ej. Fresco, seco, envasado" className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500" />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold text-stone-500 mb-1.5">Ubicación de origen / despacho</label>
+                  <input value={form.origin} onChange={set('origin')} maxLength={100} placeholder="Ej. Bucaramanga, Santander" className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500" />
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t border-stone-100 pt-5">
+              <h3 className="text-sm font-bold text-stone-800">Logística y envío</h3>
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-stone-500 mb-1.5">Método de entrega</label>
+                  <select value={form.deliveryMethod} onChange={set('deliveryMethod')} className="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500">
+                    <option value="">Selecciona una opción</option>
+                    <option value="Retiro en sede / bodega del vendedor">Retiro en sede / bodega</option>
+                    <option value="Envío a cargo del vendedor">Envío a cargo del vendedor</option>
+                    <option value="Flete a convenir con el comprador">Flete a convenir</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-stone-500 mb-1.5">Tiempo estimado de despacho</label>
+                  <input value={form.dispatchTime} onChange={set('dispatchTime')} maxLength={60} placeholder="Ej. 1 a 3 días hábiles" className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:border-green-500" />
+                </div>
+              </div>
             </div>
 
             {!hasPhoto && (

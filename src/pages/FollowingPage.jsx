@@ -13,9 +13,6 @@ function FollowedCompanyCard({ company }) {
     >
       {/* Cover */}
       <div className={`h-24 bg-gradient-to-r ${company.coverColor} relative rounded-t-2xl overflow-hidden`}>
-        {company.plan === 'Pro' && (
-          <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-amber-400/90 text-amber-900 text-[10px] font-bold">PRO</span>
-        )}
         <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-black/30 to-transparent" />
       </div>
 

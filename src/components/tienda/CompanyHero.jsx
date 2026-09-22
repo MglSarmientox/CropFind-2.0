@@ -70,11 +70,6 @@ export default function CompanyHero({ company }) {
                       <ShieldCheck className="w-3 h-3" /> Verificada
                     </span>
                   )}
-                  {company.plan === 'Pro' && (
-                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
-                      <Award className="w-3 h-3" /> Plan Pro
-                    </span>
-                  )}
                   <span className="flex items-center gap-1">
                     <Star className="w-3 h-3" /> {rating.toFixed(1)}
                   </span>
