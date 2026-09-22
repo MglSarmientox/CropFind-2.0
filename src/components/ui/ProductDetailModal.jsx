@@ -114,7 +114,7 @@ export default function ProductDetailModal({ product, onClose, storeView = false
             <p className="text-stone-600 text-sm leading-relaxed">{product.description}</p>
           </div>
 
-          {(product.subcategory || product.variety || product.presentation || product.origin || product.minOrder || product.availableQty || product.deliveryMethod || product.dispatchTime) && (
+          {(product.subcategory || product.variety || product.presentation || product.origin || product.deliveryMethod || product.dispatchTime) && (
             <div className="mb-5 rounded-2xl border border-stone-200 bg-stone-50 p-4">
               <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-stone-500">Ficha comercial y logística</h3>
               <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
@@ -122,8 +122,6 @@ export default function ProductDetailModal({ product, onClose, storeView = false
                 {product.variety && <div><span className="text-stone-400">Variedad: </span><strong className="text-stone-700">{product.variety}</strong></div>}
                 {product.presentation && <div><span className="text-stone-400">Presentación: </span><strong className="text-stone-700">{product.presentation}</strong></div>}
                 {product.origin && <div><span className="text-stone-400">Origen/despacho: </span><strong className="text-stone-700">{product.origin}</strong></div>}
-                {product.minOrder && <div><span className="text-stone-400">Pedido mínimo: </span><strong className="text-stone-700">{product.minOrder}</strong></div>}
-                {product.availableQty && <div><span className="text-stone-400">Cantidad disponible: </span><strong className="text-stone-700">{product.availableQty} {product.unit}</strong></div>}
                 {product.deliveryMethod && <div><span className="text-stone-400">Entrega: </span><strong className="text-stone-700">{product.deliveryMethod}</strong></div>}
                 {product.dispatchTime && <div><span className="text-stone-400">Despacho: </span><strong className="text-stone-700">{product.dispatchTime}</strong></div>}
               </div>

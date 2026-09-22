@@ -1,7 +1,7 @@
 // ── Sistema de solicitudes (applications) ──────────────
 // Cada vez que un comprador "Contactar empresa" crea una solicitud.
-// El vendedor la gestiona en su perfil en 4 estados:
-//   solicitud → negociación → finalizado / rechazada
+// Flujo: solicitud → negociación (proceso/acuerdo/enviado/recibido) → finalizada.
+// El vendedor puede aceptar, acordar y enviar; solo el comprador finaliza.
 import { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
 import { useAuth } from './AuthContext';
 
@@ -13,7 +13,12 @@ export function ApplicationProvider({ children }) {
   const [applications, setApplications] = useState(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
+      const saved = raw ? JSON.parse(raw) : [];
+      return Array.isArray(saved) ? saved.map((application) => ({
+        ...application,
+        status: application.status === 'finalizado' ? 'finalizado' : application.status,
+        phase: application.phase || (application.status === 'negociacion' ? 'proceso' : null),
+      })) : [];
     } catch { return []; }
   });
 
@@ -36,16 +41,29 @@ export function ApplicationProvider({ children }) {
       quantity: requestDetails.quantity || '',
       buyerMessage: requestDetails.message || '',
       status: 'solicitud',
+      phase: null,
       createdAt: new Date().toISOString(),
     };
     setApplications((prev) => [app, ...prev]);
     return app;
   }, [user]);
 
-  const updateStatus = useCallback((id, newStatus) => {
+  const updateStatus = useCallback((id, newStatus, phase = null) => {
     setApplications((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, status: newStatus } : a)),
+      prev.map((a) => (a.id === id ? { ...a, status: newStatus, phase: phase || a.phase } : a)),
     );
+  }, []);
+
+  const updatePhase = useCallback((id, phase) => {
+    setApplications((prev) => prev.map((application) => (
+      application.id === id ? { ...application, status: 'negociacion', phase } : application
+    )));
+  }, []);
+
+  const updateDetails = useCallback((id, details) => {
+    setApplications((prev) => prev.map((application) => (
+      application.id === id ? { ...application, ...details } : application
+    )));
   }, []);
 
   const saveEvaluation = useCallback((id, evaluation) => {
@@ -70,9 +88,10 @@ export function ApplicationProvider({ children }) {
   const counts = useMemo(
     () => ({
       solicitud: myApplications.filter((a) => a.status === 'solicitud').length,
-      negociacion: myApplications.filter((a) => a.status === 'negociacion').length,
-      finalizado: myApplications.filter((a) => a.status === 'finalizado').length,
-      rechazada: myApplications.filter((a) => a.status === 'rechazada').length,
+      negociacion: [...myApplications, ...sentApplications].filter((a, index, list) => a.status === 'negociacion' && list.findIndex((item) => item.id === a.id) === index).length,
+      finalizado: [...myApplications, ...sentApplications].filter((a, index, list) => a.status === 'finalizado' && list.findIndex((item) => item.id === a.id) === index).length,
+      incidencia: [...myApplications, ...sentApplications].filter((a, index, list) => a.status === 'incidencia' && list.findIndex((item) => item.id === a.id) === index).length,
+      rechazada: [...myApplications, ...sentApplications].filter((a, index, list) => a.status === 'rechazada' && list.findIndex((item) => item.id === a.id) === index).length,
       enviadas: sentApplications.length,
     }),
     [myApplications, sentApplications],
@@ -80,7 +99,7 @@ export function ApplicationProvider({ children }) {
 
   return (
     <ApplicationContext.Provider
-      value={{ applications, apply, updateStatus, saveEvaluation, myApplications, sentApplications, counts }}
+      value={{ applications, apply, updateStatus, updatePhase, updateDetails, saveEvaluation, myApplications, sentApplications, counts }}
     >
       {children}
     </ApplicationContext.Provider>

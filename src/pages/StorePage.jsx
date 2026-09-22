@@ -363,7 +363,7 @@ function DealEvaluationBanner({ application, onClose, onSubmit }) {
           <div>
             <span className="inline-flex rounded-full bg-green-100 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-green-700">Proceso finalizado</span>
             <h2 id="evaluation-title" className="mt-3 text-2xl font-black text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>¿Cómo fue tu experiencia?</h2>
-            <p className="mt-1 text-sm text-stone-500">Cuéntanos cómo salió el proceso con {application.buyerName}.</p>
+            <p className="mt-1 text-sm text-stone-500">Cuéntanos cómo salió el proceso con {application.companyName}.</p>
           </div>
           <button type="button" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-stone-500 hover:bg-stone-200" aria-label="Cerrar"><X className="h-4 w-4" /></button>
         </div>
@@ -418,14 +418,76 @@ function DealEvaluationBanner({ application, onClose, onSubmit }) {
   );
 }
 
+function OperationForm({ title, application, onClose, onSubmit, type }) {
+  const [reason, setReason] = useState('');
+  const [comment, setComment] = useState('');
+  const [deliveryDate, setDeliveryDate] = useState('');
+  const [shipDate, setShipDate] = useState('');
+  const [tracking, setTracking] = useState('');
+  const [rating, setRating] = useState(0);
+  const [receivedCorrectly, setReceivedCorrectly] = useState(null);
+  const reasons = ['Precio alto', 'No hubo acuerdo sobre las condiciones', 'No me gustó la calidad', 'Otro motivo'];
+
+  const submit = (event) => {
+    event.preventDefault();
+    if (type === 'no-deal' && !reason) return;
+    if (type === 'shipping' && (!deliveryDate || !shipDate)) return;
+    if (type === 'receipt' && (!rating || receivedCorrectly === null)) return;
+    onSubmit({ reason, comment, deliveryDate, shipDate, tracking, rating, receivedCorrectly });
+  };
+
+  return (
+    <div className="fixed inset-0 z-[190] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+      <form onSubmit={submit} className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-7">
+        <div className="flex items-start justify-between gap-4">
+          <div><span className="text-[10px] font-bold uppercase tracking-wider text-green-700">{type === 'shipping' ? 'Logística de despacho' : type === 'receipt' ? 'Confirmar recepción' : 'Cierre de negociación'}</span><h2 className="mt-2 text-2xl font-black text-stone-800">{title}</h2><p className="mt-1 text-sm text-stone-500">{application.productName} · {application.quantity || 'Cantidad por confirmar'}</p></div>
+          <button type="button" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-stone-500" aria-label="Cerrar"><X className="h-4 w-4" /></button>
+        </div>
+
+        {type === 'no-deal' && <>
+          <p className="mt-6 text-sm font-bold text-stone-700">¿Por qué no hubo acuerdo?</p>
+          <div className="mt-3 space-y-2">{reasons.map((item) => <label key={item} className="flex items-center gap-3 rounded-xl border border-stone-200 p-3 text-sm text-stone-700"><input type="radio" name="reason" value={item} checked={reason === item} onChange={(event) => setReason(event.target.value)} className="accent-red-600" />{item}</label>)}</div>
+          <label className="mt-4 block text-sm font-bold text-stone-700">Explicación <span className="font-normal text-stone-400">(opcional)</span><textarea value={comment} onChange={(event) => setComment(event.target.value)} rows="4" placeholder="Explica qué ocurrió..." className="mt-2 w-full resize-none rounded-xl border border-stone-200 p-3 text-sm font-normal outline-none focus:border-green-500" /></label>
+        </>}
+
+        {type === 'shipping' && <>
+          <div className="mt-5 rounded-2xl bg-stone-50 p-4 text-sm text-stone-600"><p><strong>Comprador:</strong> {application.buyerName}</p><p className="mt-1"><strong>Vendedor:</strong> {application.companyName}</p></div>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2"><label className="text-sm font-bold text-stone-700">Fecha estimada de entrega<input required type="date" value={deliveryDate} onChange={(event) => setDeliveryDate(event.target.value)} className="mt-2 w-full rounded-xl border border-stone-200 p-3 text-sm font-normal outline-none focus:border-green-500" /></label><label className="text-sm font-bold text-stone-700">Fecha de salida<input required type="date" value={shipDate} onChange={(event) => setShipDate(event.target.value)} className="mt-2 w-full rounded-xl border border-stone-200 p-3 text-sm font-normal outline-none focus:border-green-500" /></label></div>
+          <label className="mt-4 block text-sm font-bold text-stone-700">Transportadora / guía <span className="font-normal text-stone-400">(opcional)</span><input value={tracking} onChange={(event) => setTracking(event.target.value)} placeholder="Transportadora, número de guía o referencia" className="mt-2 w-full rounded-xl border border-stone-200 p-3 text-sm font-normal outline-none focus:border-green-500" /></label>
+          <label className="mt-4 block text-sm font-bold text-stone-700">Detalles logísticos <span className="font-normal text-stone-400">(opcional)</span><textarea value={comment} onChange={(event) => setComment(event.target.value)} rows="3" placeholder="Bodega, ruta, empaque o instrucciones..." className="mt-2 w-full resize-none rounded-xl border border-stone-200 p-3 text-sm font-normal outline-none focus:border-green-500" /></label>
+        </>}
+
+        {type === 'receipt' && <>
+          <p className="mt-6 text-sm font-bold text-stone-700">¿El producto llegó correctamente?</p>
+          <div className="mt-3 grid grid-cols-2 gap-3"><button type="button" onClick={() => setReceivedCorrectly(true)} className={`rounded-xl border-2 p-3 text-sm font-bold ${receivedCorrectly === true ? 'border-green-500 bg-green-50 text-green-700' : 'border-stone-200 text-stone-600'}`}>Sí, está correcto</button><button type="button" onClick={() => setReceivedCorrectly(false)} className={`rounded-xl border-2 p-3 text-sm font-bold ${receivedCorrectly === false ? 'border-red-500 bg-red-50 text-red-700' : 'border-stone-200 text-stone-600'}`}>Tengo un problema</button></div>
+          <p className="mt-5 text-sm font-bold text-stone-700">Califica el producto y el servicio</p><div className="mt-2 flex gap-2">{[1, 2, 3, 4, 5].map((star) => <button type="button" key={star} onClick={() => setRating(star)} aria-label={`${star} estrellas`}><Star className={`h-8 w-8 ${star <= rating ? 'fill-amber-400 text-amber-400' : 'text-stone-300'}`} /></button>)}</div>
+          <label className="mt-4 block text-sm font-bold text-stone-700">Detalles de recepción <span className="font-normal text-stone-400">(opcional)</span><textarea value={comment} onChange={(event) => setComment(event.target.value)} rows="3" placeholder={receivedCorrectly === false ? 'Describe la queja o solicitud de devolución...' : 'Cuéntanos cómo llegó el producto...'} className="mt-2 w-full resize-none rounded-xl border border-stone-200 p-3 text-sm font-normal outline-none focus:border-green-500" /></label>
+        </>}
+        <button type="submit" className="mt-6 w-full rounded-xl bg-green-700 py-3 text-sm font-bold text-white hover:bg-green-600">{type === 'shipping' ? 'Generar constancia y marcar enviado' : type === 'receipt' ? 'Confirmar recepción' : 'Guardar motivo y cerrar operación'}</button>
+      </form>
+    </div>
+  );
+}
+
 function MiLocalDashboard({ user, updateUser }) {
   const navigate = useNavigate();
-  const { myApplications, sentApplications, counts, updateStatus, saveEvaluation } = useApplications();
+  const { myApplications, sentApplications, counts, updateStatus, updatePhase, updateDetails, saveEvaluation } = useApplications();
   const isNewCompany = !!user.newCompany;
   const [activeUtility, setActiveUtility] = useState(null);
   const [readyShown, setReadyShown] = useState(true);
   const [appTab, setAppTab] = useState('solicitud');
   const [evaluationApp, setEvaluationApp] = useState(null);
+  const [noDealApp, setNoDealApp] = useState(null);
+  const [shippingApp, setShippingApp] = useState(null);
+  const [receiptApp, setReceiptApp] = useState(null);
+  const [detailsAppId, setDetailsAppId] = useState(null);
+
+  const phaseLabels = {
+    proceso: 'Proceso de negociación',
+    acuerdo: 'Acuerdo alcanzado',
+    enviado: 'Enviado',
+    recibido: 'Recibido',
+  };
 
   // Visitas: una empresa nueva arranca en 0 porque nadie la ha visitado aún.
   const [visits] = useState(() => {
@@ -775,6 +837,33 @@ function MiLocalDashboard({ user, updateUser }) {
     { id: 'reconocimientos', icon: Trophy, title: 'Reconocimientos', desc: 'Insignias otorgadas por CropFind por logros de ventas, calificación y más. Como logros de Steam, tú decides si mostrarlas.' },
     { id: 'config', icon: Settings, title: 'Configuración', desc: 'Administra datos de tu empresa, red de contacto y preferencias de tu local.' },
   ];
+
+  const sharedApplications = [...myApplications, ...sentApplications].filter((application, index, list) => list.findIndex((item) => item.id === application.id) === index);
+  const displayedApplications = appTab === 'enviadas'
+    ? sentApplications.filter((application) => application.status === 'solicitud')
+    : appTab === 'negociacion'
+      ? sharedApplications.filter((application) => application.status === 'negociacion')
+      : ['finalizado', 'incidencia', 'rechazada'].includes(appTab)
+      ? sharedApplications.filter((application) => application.status === appTab)
+      : myApplications.filter((application) => application.status === appTab);
+
+  const downloadAgreement = (application) => {
+    const content = [
+      'CROPFIND - CONSTANCIA DE ACUERDO',
+      `Producto: ${application.productName}`,
+      `Cantidad: ${application.quantity || 'Por confirmar'}`,
+      `Comprador: ${application.buyerName}`,
+      `Vendedor: ${application.companyName}`,
+      `Fecha: ${new Date().toLocaleDateString('es-CO')}`,
+      '',
+      'Documento generado como constancia del acuerdo comercial.',
+    ].join('\n');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
+    link.download = `acuerdo-${application.productName.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40)}.txt`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
 
   return (
     <main className="pt-16 min-h-screen bg-stone-50 pb-16">
@@ -1325,11 +1414,12 @@ function MiLocalDashboard({ user, updateUser }) {
           {/* Tabs de estado */}
           <div className="flex flex-wrap gap-2 mb-5">
             {[
-              { id: 'solicitud', label: 'Solicitudes', count: counts.solicitud, color: 'amber' },
-              { id: 'negociacion', label: 'Negociaciones en proceso', count: counts.negociacion, color: 'blue' },
-              { id: 'finalizado', label: 'Proceso finalizado', count: counts.finalizado, color: 'green' },
-              { id: 'rechazada', label: 'Solicitudes rechazadas', count: counts.rechazada, color: 'red' },
-              { id: 'enviadas', label: 'Enviadas por mí', count: counts.enviadas, color: 'purple' },
+              { id: 'solicitud', label: 'Solicitudes recibidas', count: counts.solicitud, color: 'amber' },
+              { id: 'negociacion', label: 'En negociación', count: counts.negociacion, color: 'blue' },
+              { id: 'enviadas', label: 'Solicitudes enviadas', count: counts.enviadas, color: 'purple' },
+              { id: 'finalizado', label: 'Finalizadas', count: counts.finalizado, color: 'green' },
+              { id: 'incidencia', label: 'Incidencias', count: counts.incidencia, color: 'red' },
+              { id: 'rechazada', label: 'Rechazadas', count: counts.rechazada, color: 'red' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -1362,27 +1452,26 @@ function MiLocalDashboard({ user, updateUser }) {
 
           {/* Lista de aplicaciones */}
           <div className="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
-            {(appTab === 'enviadas' ? sentApplications : myApplications.filter((a) => a.status === appTab)).length === 0 ? (
+            {displayedApplications.length === 0 ? (
               <div className="text-center py-12">
                 <span className="text-4xl mb-3 block">
-                  {appTab === 'solicitud' ? '📩' : appTab === 'negociacion' ? '🤝' : appTab === 'finalizado' ? '✅' : '❌'}
+                  {appTab === 'solicitud' ? '📩' : appTab === 'negociacion' ? '🤝' : appTab === 'finalizado' ? '✅' : appTab === 'incidencia' ? '⚠️' : appTab === 'rechazada' ? '❌' : '📤'}
                 </span>
                 <h3 className="font-semibold text-stone-700 text-sm mb-1">
-                  {appTab === 'enviadas' ? 'No has enviado solicitudes' : appTab === 'solicitud' ? 'No hay solicitudes pendientes' :
-                   appTab === 'negociacion' ? 'No hay negociaciones en proceso' :
-                   appTab === 'finalizado' ? 'No hay procesos finalizados' :
-                   'No hay solicitudes rechazadas'}
+                  {appTab === 'enviadas' ? 'No has enviado solicitudes' : appTab === 'solicitud' ? 'No hay solicitudes recibidas' :
+                   appTab === 'negociacion' ? 'No hay operaciones en negociación' :
+                   appTab === 'finalizado' ? 'No hay operaciones finalizadas' : appTab === 'incidencia' ? 'No hay incidencias abiertas' : 'No hay solicitudes rechazadas'}
                 </h3>
                 <p className="text-stone-400 text-xs max-w-sm mx-auto">
-                  {appTab === 'enviadas' ? 'Las solicitudes que envíes aparecerán aquí con el perfil receptor.' : appTab === 'solicitud' ? 'Las solicitudes de compra de compradores aparecerán aquí.' :
-                   appTab === 'negociacion' ? 'Las negociaciones activas se mostrarán aquí.' :
-                   appTab === 'finalizado' ? 'Los procesos completados aparecerán aquí.' :
-                   'Las solicitudes rechazadas se listarán aquí.'}
+                  {appTab === 'enviadas' ? 'Las solicitudes pendientes y sus avances aparecerán aquí.' : appTab === 'solicitud' ? 'Las solicitudes de compra que recibas aparecerán aquí.' :
+                   appTab === 'negociacion' ? 'Aquí verás la fase actual: proceso, acuerdo, enviado o recibido.' :
+                   appTab === 'finalizado' ? 'Solo el comprador puede confirmar el cierre de una operación.' :
+                   appTab === 'incidencia' ? 'Los productos con problemas se gestionan por separado.' : 'Las solicitudes rechazadas se conservan en una sección independiente.'}
                 </p>
               </div>
             ) : (
               <div className="divide-y divide-stone-50">
-                {(appTab === 'enviadas' ? sentApplications : myApplications.filter((a) => a.status === appTab))
+                {displayedApplications
                   .map((app) => (
                     <div key={app.id} className={`p-4 sm:p-5 transition-colors ${appTab === 'enviadas' ? 'border-l-4 border-purple-400 bg-purple-50/40 hover:bg-purple-50' : 'hover:bg-stone-50/50'}`}>
                       <div className="flex items-start justify-between gap-3">
@@ -1396,11 +1485,12 @@ function MiLocalDashboard({ user, updateUser }) {
                               app.status === 'solicitud' ? 'bg-amber-100 text-amber-700' :
                               app.status === 'negociacion' ? 'bg-blue-100 text-blue-700' :
                               app.status === 'finalizado' ? 'bg-green-100 text-green-700' :
+                              app.status === 'rechazada' ? 'bg-stone-200 text-stone-700' :
                               'bg-red-100 text-red-700'
                             }`}>
                               {app.status === 'solicitud' ? 'Pendiente' :
-                               app.status === 'negociacion' ? 'En proceso' :
-                               app.status === 'finalizado' ? 'Finalizado' : 'Rechazada'}
+                               app.status === 'negociacion' ? (phaseLabels[app.phase] || 'Proceso de negociación') :
+                               app.status === 'finalizado' ? 'Finalizada' : app.status === 'rechazada' ? 'Rechazada' : 'Incidencia'}
                             </span>
                           </div>
                           <div className="flex items-center gap-3 text-xs text-stone-500 mt-1">
@@ -1418,12 +1508,24 @@ function MiLocalDashboard({ user, updateUser }) {
                               “{app.buyerMessage}”
                             </p>
                           )}
+                          {app.shippingDetails && (
+                            <button onClick={() => setDetailsAppId((id) => id === app.id ? null : app.id)} className="mt-2 text-xs font-bold text-indigo-700 hover:underline">
+                              {detailsAppId === app.id ? 'Ocultar detalles' : (appTab === 'enviadas' ? 'Ver detalles de compra' : 'Ver detalles de venta')}
+                            </button>
+                          )}
+                          {detailsAppId === app.id && app.shippingDetails && (
+                            <div className="mt-2 grid gap-1 rounded-xl bg-indigo-50 p-3 text-xs text-indigo-900 sm:grid-cols-2">
+                              <span>Entrega: {app.shippingDetails.deliveryDate}</span><span>Salida: {app.shippingDetails.shipDate}</span>
+                              {app.shippingDetails.tracking && <span className="sm:col-span-2">Guía: {app.shippingDetails.tracking}</span>}
+                              {app.shippingDetails.comment && <span className="sm:col-span-2">Detalles: {app.shippingDetails.comment}</span>}
+                            </div>
+                          )}
                         </div>
                         <div className="flex gap-2 flex-shrink-0">
-                          {appTab !== 'enviadas' && app.status === 'solicitud' && (
+                          {app.companyId === user.id && app.status === 'solicitud' && (
                             <>
                               <button
-                                onClick={() => updateStatus(app.id, 'negociacion')}
+                                onClick={() => updateStatus(app.id, 'negociacion', 'proceso')}
                                 className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-all"
                               >
                                 Aceptar
@@ -1436,16 +1538,25 @@ function MiLocalDashboard({ user, updateUser }) {
                               </button>
                             </>
                           )}
-                          {appTab !== 'enviadas' && app.status === 'negociacion' && (
-                            <button
-                              onClick={() => {
-                                updateStatus(app.id, 'finalizado');
-                                setEvaluationApp(app);
-                              }}
-                              className="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-white text-xs font-semibold transition-all"
-                            >
-                              Finalizar
-                            </button>
+                          {app.companyId === user.id && app.status === 'negociacion' && app.phase === 'proceso' && (
+                            <>
+                              <button onClick={() => updatePhase(app.id, 'acuerdo')} className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-all">Acuerdo alcanzado</button>
+                              <button onClick={() => setNoDealApp(app)} className="px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold transition-all">No hubo acuerdo</button>
+                            </>
+                          )}
+                          {app.companyId === user.id && app.status === 'negociacion' && app.phase === 'acuerdo' && (
+                            <>
+                              <button onClick={() => downloadAgreement(app)} className="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition-all">
+                                Descargar acuerdo
+                              </button>
+                              <button onClick={() => setShippingApp(app)} className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all">Preparar envío</button>
+                            </>
+                          )}
+                          {app.buyerId === user.id && app.status === 'negociacion' && app.phase === 'enviado' && (
+                            <>
+                              <button onClick={() => setReceiptApp(app)} className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-all">Recibí el producto</button>
+                              <button onClick={() => updateStatus(app.id, 'incidencia', 'incidencia')} className="px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold transition-all">Queja / devolución</button>
+                            </>
                           )}
                         </div>
                       </div>
@@ -1979,6 +2090,53 @@ function MiLocalDashboard({ user, updateUser }) {
             onSubmit={(evaluation) => {
               saveEvaluation(evaluationApp.id, evaluation);
               setEvaluationApp(null);
+            }}
+          />
+        )}
+
+        {noDealApp && (
+          <OperationForm
+            type="no-deal"
+            title="No hubo acuerdo"
+            application={noDealApp}
+            onClose={() => setNoDealApp(null)}
+            onSubmit={(details) => {
+              updateDetails(noDealApp.id, { resolution: 'no_acuerdo', resolutionReason: details.reason, resolutionComment: details.comment });
+              updateStatus(noDealApp.id, 'finalizado', 'no_acuerdo');
+              setNoDealApp(null);
+            }}
+          />
+        )}
+
+        {shippingApp && (
+          <OperationForm
+            type="shipping"
+            title="Datos del despacho"
+            application={shippingApp}
+            onClose={() => setShippingApp(null)}
+            onSubmit={(details) => {
+              updateDetails(shippingApp.id, { shippingDetails: details, agreementDocument: true });
+              updatePhase(shippingApp.id, 'enviado');
+              setShippingApp(null);
+            }}
+          />
+        )}
+
+        {receiptApp && (
+          <OperationForm
+            type="receipt"
+            title="Confirma tu recepción"
+            application={receiptApp}
+            onClose={() => setReceiptApp(null)}
+            onSubmit={(details) => {
+              updateDetails(receiptApp.id, { receiptDetails: details, resolution: details.receivedCorrectly ? 'recibido_correctamente' : 'incidencia' });
+              if (details.receivedCorrectly) {
+                updateStatus(receiptApp.id, 'finalizado', 'finalizado');
+                saveEvaluation(receiptApp.id, { rating: details.rating, dealReached: true, comment: details.comment });
+              } else {
+                updateStatus(receiptApp.id, 'incidencia', 'incidencia');
+              }
+              setReceiptApp(null);
             }}
           />
         )}
