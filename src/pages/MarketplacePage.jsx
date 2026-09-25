@@ -1,17 +1,18 @@
-import { useMemo, useState, useEffect, useRef, memo } from 'react';
+import { useMemo, useState, useEffect, memo } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Search, X, MapPin, ShieldCheck, Trophy, Star,
   ChevronRight, Store, Building2, ListOrdered,
-  Crown, Medal, Award, Sparkles, TrendingUp,
-  ChevronLeft, SlidersHorizontal, Grid3X3, List,
+  Crown, Medal, Award, Sparkles,
+  Grid3X3, List,
+  Package,
 } from 'lucide-react';
-import { products, categories, companies } from '../data/mockData';
+import { companies } from '../data/mockData';
 import VerificationBadge from '../components/ui/VerificationBadge';
 import Reveal from '../components/ui/Reveal';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { buildMonthlyRanking } from '../utils/monthlyRanking';
-import SafeImage from '../components/ui/SafeImage';
+import ProductMarketSection from '../components/market/ProductMarketSection';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -27,19 +28,6 @@ const COLOMBIAN_CITIES = [
 /** Devuelve las empresas cuya location contiene la ciudad buscada */
 const companiesByCity = (city) =>
   companies.filter((c) => normalize(c.location).includes(normalize(city)));
-
-/** Imágenes de productos representativos de un sector (hasta 4) */
-const sectorProducts = (sectorLabel) => {
-  const norm = normalize(sectorLabel);
-  return products
-    .filter((p) => normalize(p.category) === norm)
-    .slice(0, 4);
-};
-
-/** ¿Es una URL de imagen real? */
-const isRealImage = (v) =>
-  typeof v === 'string' &&
-  (v.startsWith('data:image') || v.startsWith('http://') || v.startsWith('https://'));
 
 // ─── Podio ───────────────────────────────────────────────────────────────────
 
@@ -189,126 +177,6 @@ const PodiumSection = memo(function PodiumSection({ rows, onOpenRanking }) {
   );
 });
 
-// ─── CropFind Recomienda ──────────────────────────────────────────────────────
-
-const RecommendedCard = memo(function RecommendedCard({ company }) {
-  const navigate = useNavigate();
-  return (
-    <div
-      onClick={() => navigate(`/empresa/${company.slug}`)}
-      className="flex-shrink-0 w-72 bg-white rounded-2xl border border-stone-100 shadow-sm hover:shadow-xl hover:border-green-200 transition-all duration-300 cursor-pointer group overflow-hidden card-hover"
-    >
-      {/* Cover */}
-      <div className={`h-28 bg-gradient-to-br ${company.coverColor} relative`}>
-        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-      </div>
-
-      <div className="px-4 pb-4">
-        {/* Logo con overlap */}
-        <div
-          className="w-14 h-14 -mt-7 rounded-xl border-[3px] border-white shadow-lg overflow-hidden flex items-center justify-center bg-white relative z-10"
-          style={{ borderColor: company.logoColor }}
-        >
-          {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
-            <img src={company.logo} alt={company.name} className="w-full h-full object-cover" loading="lazy" decoding="async" />
-          ) : (
-            <span className="text-2xl">{company.logo}</span>
-          )}
-        </div>
-
-        <div className="mt-2">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="font-bold text-stone-800 text-sm leading-tight group-hover:text-green-700 transition-colors truncate">
-              {company.name}
-            </h3>
-            <span className="flex items-center gap-0.5 text-xs text-amber-600 font-bold flex-shrink-0">
-              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-              {company.stats.rating}
-            </span>
-          </div>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 font-medium mt-1 inline-block">
-            {company.sector}
-          </span>
-          <div className="flex items-center gap-1 text-stone-400 text-xs mt-2">
-            <MapPin className="w-3 h-3 flex-shrink-0" />
-            <span className="truncate">{company.location}</span>
-          </div>
-          <p className="text-stone-400 text-xs line-clamp-2 mt-2 leading-relaxed">
-            {company.description}
-          </p>
-        </div>
-
-        <button
-          onClick={(e) => { e.stopPropagation(); navigate(`/empresa/${company.slug}`); }}
-          className="mt-3 w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-green-200 text-green-700 text-xs font-semibold hover:bg-green-50 hover:border-green-400 transition-all"
-        >
-          <Store className="w-3.5 h-3.5" />
-          Ver tienda
-        </button>
-      </div>
-    </div>
-  );
-});
-
-const RecommendedSection = memo(function RecommendedSection({ companies: list }) {
-  const scrollRef = useRef(null);
-
-  const scroll = (dir) => {
-    const el = scrollRef.current;
-    if (!el) return;
-    el.scrollBy({ left: dir * 296, behavior: 'smooth' });
-  };
-
-  return (
-    <section className="py-12 bg-stone-50 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-7">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold mb-2">
-              <Sparkles className="w-3.5 h-3.5" />
-              CropFind Recomienda
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-              Empresas recomendadas esta semana
-            </h2>
-          </div>
-          {/* Botones de scroll */}
-          <div className="hidden sm:flex items-center gap-2">
-            <button
-              onClick={() => scroll(-1)}
-              className="w-9 h-9 rounded-full border border-stone-200 bg-white flex items-center justify-center text-stone-500 hover:border-green-300 hover:text-green-700 hover:bg-green-50 transition-all"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => scroll(1)}
-              className="w-9 h-9 rounded-full border border-stone-200 bg-white flex items-center justify-center text-stone-500 hover:border-green-300 hover:text-green-700 hover:bg-green-50 transition-all"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Carrusel scroll horizontal */}
-        <div
-          ref={scrollRef}
-          className="flex gap-4 overflow-x-auto scrollbar-hide pb-2 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
-          style={{ scrollSnapType: 'x mandatory' }}
-        >
-          {list.map((company, idx) => (
-            <div key={company.id} style={{ scrollSnapAlign: 'start' }}>
-              <Reveal delay={idx * 60}>
-                <RecommendedCard company={company} />
-              </Reveal>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-});
-
 // ─── Tiendas de tu ciudad ────────────────────────────────────────────────────
 
 const LocalStoreCard = memo(function LocalStoreCard({ company }) {
@@ -368,7 +236,6 @@ const LocalStoreCard = memo(function LocalStoreCard({ company }) {
 
 const LocalStoresSection = memo(function LocalStoresSection({ selectedCity, onCityChange }) {
   const local = useMemo(() => companiesByCity(selectedCity), [selectedCity]);
-  const navigate = useNavigate();
 
   return (
     <section className="py-12 bg-white border-t border-stone-100">
@@ -436,134 +303,6 @@ const LocalStoresSection = memo(function LocalStoresSection({ selectedCity, onCi
             )}
           </>
         )}
-      </div>
-    </section>
-  );
-});
-
-// ─── Categorías de la Semana — Mosaico 2×2 ───────────────────────────────────
-
-const CategoryMosaicCard = memo(function CategoryMosaicCard({ category, onSelect, isActive }) {
-  const prods = useMemo(() => sectorProducts(category.label), [category.label]);
-
-  // Padding para rellenar hasta 4 elementos
-  const mosaic = [...prods, ...Array(4).fill(null)].slice(0, 4);
-
-  return (
-    <button
-      onClick={() => onSelect(category)}
-      className={`group relative text-left bg-white rounded-2xl border transition-all duration-300 overflow-hidden cursor-pointer hover:shadow-xl hover:-translate-y-1 ${
-        isActive
-          ? 'border-green-400 shadow-lg shadow-green-100/80 ring-2 ring-green-300'
-          : 'border-stone-100 shadow-sm hover:border-green-200'
-      }`}
-    >
-      {/* Mosaico 2×2 en la parte superior */}
-      <div className="grid grid-cols-2 gap-0.5 h-36 bg-stone-100">
-        {mosaic.map((product, i) => (
-          <div
-            key={i}
-            className="overflow-hidden flex items-center justify-center"
-            style={{ backgroundColor: product?.imageBg || '#f5f5f4' }}
-          >
-            {product ? (
-              isRealImage(product.cover || product.photos?.[0] || product.image) ? (
-                <SafeImage
-                  src={product.cover || product.photos?.[0] || product.image}
-                  alt={product.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  loading="lazy"
-                  decoding="async"
-                  fallback={category.label}
-                />
-              ) : (
-                <span className="text-3xl group-hover:scale-110 transition-transform duration-300">
-                  {product.image}
-                </span>
-              )
-            ) : (
-              <span className="text-2xl opacity-20">{category.icon}</span>
-            )}
-          </div>
-        ))}
-      </div>
-
-      {/* Overlay gradiente + info */}
-      <div className="p-4 bg-white">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-xl">{category.icon}</span>
-            <div>
-              <h3 className={`font-bold text-sm leading-tight transition-colors ${isActive ? 'text-green-700' : 'text-stone-800 group-hover:text-green-700'}`}>
-                {category.label}
-              </h3>
-              <p className="text-[10px] text-stone-400 mt-0.5">
-                {companies.filter(c => normalize(c.sector) === normalize(category.label)).length} empresas ·{' '}
-                {category.count} productos
-              </p>
-            </div>
-          </div>
-          <div className={`w-7 h-7 rounded-full flex items-center justify-center transition-all ${
-            isActive ? 'bg-green-100 text-green-700' : 'bg-stone-100 text-stone-400 group-hover:bg-green-100 group-hover:text-green-600'
-          }`}>
-            <ChevronRight className="w-4 h-4" />
-          </div>
-        </div>
-      </div>
-
-      {/* Badge activo */}
-      {isActive && (
-        <div className="absolute top-3 right-3">
-          <span className="text-[9px] font-bold bg-green-600 text-white px-2 py-0.5 rounded-full">
-            Filtrando
-          </span>
-        </div>
-      )}
-    </button>
-  );
-});
-
-const CategoriesSection = memo(function CategoriesSection({ activeSector, onSectorSelect }) {
-  const displayCats = categories.filter((c) => c.id !== 'all');
-
-  return (
-    <section className="py-12 bg-stone-50 border-t border-stone-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-50 text-violet-600 text-xs font-bold mb-2">
-              <TrendingUp className="w-3.5 h-3.5" />
-              Esta semana
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-              Categorías de la Semana
-            </h2>
-            <p className="text-stone-400 text-sm mt-0.5">
-              Haz clic en una categoría para filtrar las empresas del sector
-            </p>
-          </div>
-          {activeSector !== 'Todos' && (
-            <button
-              onClick={() => onSectorSelect('Todos')}
-              className="flex items-center gap-1.5 text-xs text-stone-500 hover:text-stone-700 border border-stone-200 px-3 py-1.5 rounded-full hover:bg-white transition-all flex-shrink-0"
-            >
-              <X className="w-3 h-3" />
-              Limpiar filtro
-            </button>
-          )}
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {displayCats.map((cat, idx) => (
-            <Reveal key={cat.id} delay={idx * 50}>
-              <CategoryMosaicCard
-                category={cat}
-                onSelect={(c) => onSectorSelect(c.id === activeSector ? 'Todos' : c.label)}
-                isActive={normalize(activeSector) === normalize(cat.label)}
-              />
-            </Reveal>
-          ))}
-        </div>
       </div>
     </section>
   );
@@ -713,7 +452,7 @@ const CompanyListRow = memo(function CompanyListRow({ company }) {
 
 const sectors = ['Todos', 'Café', 'Cacao', 'Frutas', 'Hortalizas', 'Lácteos', 'Insumos', 'Maquinaria'];
 
-function CompanyDirectorySection({ searchQuery, activeSector }) {
+function CompanyDirectorySection({ searchQuery, activeSector, onSectorChange }) {
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [viewMode, setViewMode] = useState('grid');
 
@@ -742,7 +481,7 @@ function CompanyDirectorySection({ searchQuery, activeSector }) {
           <div>
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border-[2px] border-dashed border-amber-300 bg-gradient-to-r from-amber-50 via-white to-green-50 text-amber-800 text-xs font-black uppercase tracking-[0.12em] mb-3 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.8)]">
               <Building2 className="w-3.5 h-3.5" />
-              CropFind Market
+              Mercado
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
               Red de proveedores y empresas del agro
@@ -796,11 +535,12 @@ function CompanyDirectorySection({ searchQuery, activeSector }) {
             {sectors.map((s) => (
               <button
                 key={s}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${
+                onClick={() => onSectorChange?.(s)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 cursor-pointer ${
                   activeSector === s
                     ? 'bg-green-700 text-white'
                     : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
-                } cursor-default`}
+                }`}
               >
                 {s}
               </button>
@@ -952,20 +692,13 @@ export default function MarketplacePage() {
   const [activeSector, setActiveSector] = useState(() => searchParams.get('sector') ?? 'Todos');
   const [selectedCity, setSelectedCity] = useState('Bogotá');
   const [rankingOpen, setRankingOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState(() => (searchParams.get('sector') || searchParams.get('search') ? 'empresas' : 'productos'));
+  const [productCategory, setProductCategory] = useState('Todos');
+  const [sortBy, setSortBy] = useState('recomendados');
 
   // Top 20 del ranking mensual (solo verificadas)
   const destacadas = useMemo(
     () => buildMonthlyRanking(companies.filter((c) => c.verified)).slice(0, 20),
-    []
-  );
-
-  // Las 8 más recomendadas esta semana (mix de verificadas, ordenadas por rating)
-  const recomendadas = useMemo(
-    () =>
-      [...companies]
-        .filter((c) => c.verified)
-        .sort((a, b) => b.stats.rating - a.stats.rating)
-        .slice(0, 10),
     []
   );
 
@@ -1008,13 +741,13 @@ export default function MarketplacePage() {
           <div className="animate-fade-in-up">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-green-200 text-xs font-semibold mb-5 backdrop-blur-sm">
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              Directorio Comercial Agroindustrial B2B
+              Mercado Agroindustrial B2B
             </div>
             <h1 className="text-4xl sm:text-5xl font-bold text-white mb-3" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-              CropFind <span className="text-green-400">Market</span>
+              CropFind <span className="text-green-400">Mercado</span>
             </h1>
             <p className="text-green-300/70 text-sm sm:text-base max-w-xl mx-auto mb-8 leading-relaxed">
-              Descubre empresas agroindustriales verificadas, visita sus tiendas y establece conexiones comerciales reales.
+              Explora productos agroindustriales, compara precios y encuentra proveedores del sector.
             </p>
           </div>
 
@@ -1025,7 +758,7 @@ export default function MarketplacePage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar empresas, proveedores o categorías..."
+              placeholder={activeTab === 'productos' ? 'Buscar productos...' : 'Buscar empresas, proveedores o categorías...'}
               className="w-full pl-14 pr-12 py-4 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-green-300/50 text-sm backdrop-blur-md focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-400/30 transition-all hover:bg-white/15 shadow-xl"
             />
             {searchQuery && (
@@ -1038,46 +771,67 @@ export default function MarketplacePage() {
             )}
           </div>
 
-          {/* Stats rápidas */}
-          <div className="flex items-center justify-center gap-6 mt-8 animate-fade-in-up" style={{ animationDelay: '240ms' }}>
-            {[
-              { value: companies.length, label: 'Empresas' },
-              { value: companies.filter(c => c.verified).length, label: 'Verificadas' },
-              { value: `${new Set(companies.map(c => c.location.split(',')[0].trim())).size}+`, label: 'Ciudades' },
-            ].map((stat) => (
-              <div key={stat.label} className="text-center">
-                <div className="text-xl font-bold text-white" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                  {stat.value}
-                </div>
-                <div className="text-green-400/70 text-xs">{stat.label}</div>
-              </div>
-            ))}
+          {/* Pestañas: Productos / Empresas */}
+          <div className="flex items-center justify-center gap-3 mt-8 animate-fade-in-up" style={{ animationDelay: '240ms' }}>
+            <button
+              onClick={() => setActiveTab('productos')}
+              className={`flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold transition-all shadow-lg ${
+                activeTab === 'productos'
+                  ? 'bg-green-500 text-white shadow-green-500/30 scale-105'
+                  : 'bg-white/10 border border-white/20 text-green-200 hover:bg-white/20'
+              }`}
+            >
+              <Package className="w-4 h-4" />
+              Productos
+            </button>
+            <button
+              onClick={() => setActiveTab('empresas')}
+              className={`flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold transition-all shadow-lg ${
+                activeTab === 'empresas'
+                  ? 'bg-green-500 text-white shadow-green-500/30 scale-105'
+                  : 'bg-white/10 border border-white/20 text-green-200 hover:bg-white/20'
+              }`}
+            >
+              <Building2 className="w-4 h-4" />
+              Empresas
+            </button>
           </div>
         </div>
       </div>
 
-      {/* ══ PODIO TOP 3 ═════════════════════════════════════════════════════ */}
-      <PodiumSection rows={destacadas} onOpenRanking={() => setRankingOpen(true)} />
-
-      {/* ══ CROPFIND RECOMIENDA ══════════════════════════════════════════════ */}
-      <RecommendedSection companies={recomendadas} />
-
-      {/* ══ TIENDAS DE TU CIUDAD ════════════════════════════════════════════ */}
-      <LocalStoresSection selectedCity={selectedCity} onCityChange={setSelectedCity} />
-
-      {/* ══ CATEGORÍAS DE LA SEMANA ═════════════════════════════════════════ */}
-      <CategoriesSection activeSector={activeSector} onSectorSelect={handleSectorSelect} />
-
-      {/* ══ DIRECTORIO COMPLETO ══════════════════════════════════════════════ */}
-      <CompanyDirectorySection searchQuery={searchQuery} activeSector={activeSector} />
-
-      {/* ══ RANKING MODAL ════════════════════════════════════════════════════ */}
-      {rankingOpen && (
-        <RankingModal
-          rows={destacadas}
-          onClose={() => setRankingOpen(false)}
-          onSelect={(slug) => { setRankingOpen(false); navigate(`/empresa/${slug}`); }}
+      {/* ══ MERCADO: PRODUCTOS ═══════════════════════════════════════════════ */}
+      {activeTab === 'productos' ? (
+        <ProductMarketSection
+          searchQuery={searchQuery}
+          category={productCategory}
+          onCategoryChange={setProductCategory}
+          sort={sortBy}
+          onSortChange={setSortBy}
         />
+      ) : (
+        <>
+          {/* ══ RED DE PROVEEDORES Y EMPRESAS DEL AGRO (INICIO) ═════════════== */}
+          <CompanyDirectorySection
+            searchQuery={searchQuery}
+            activeSector={activeSector}
+            onSectorChange={handleSectorSelect}
+          />
+
+          {/* ══ EMPRESAS DESTACADAS DEL MES (PENÚLTIMO) ══════════════════════ */}
+          <PodiumSection rows={destacadas} onOpenRanking={() => setRankingOpen(true)} />
+
+          {/* ══ TIENDAS DE TU CIUDAD (ÚLTIMO) ════════════════════════════════ */}
+          <LocalStoresSection selectedCity={selectedCity} onCityChange={setSelectedCity} />
+
+          {/* ══ RANKING MODAL ════════════════════════════════════════════════ */}
+          {rankingOpen && (
+            <RankingModal
+              rows={destacadas}
+              onClose={() => setRankingOpen(false)}
+              onSelect={(slug) => { setRankingOpen(false); navigate(`/empresa/${slug}`); }}
+            />
+          )}
+        </>
       )}
     </main>
   );

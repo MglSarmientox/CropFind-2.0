@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import { Toaster } from 'sonner';
 import Header from './components/layout/Header';
 import HomePage from './pages/HomePage';
 import MarketplacePage from './pages/MarketplacePage';
@@ -48,6 +49,7 @@ function App() {
       {welcome && (
         <WelcomeSplash user={welcome.user} isNew={welcome.isNew} onContinue={handleWelcomeContinue} />
       )}
+      <Toaster position="bottom-right" richColors closeButton />
     </div>
   );
 }

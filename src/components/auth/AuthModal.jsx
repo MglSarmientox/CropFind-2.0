@@ -365,9 +365,11 @@ export default function AuthModal({ onAuthenticated }) {
         {/* Header */}
         <div className="sticky top-0 bg-white/95 backdrop-blur border-b border-stone-100 px-6 py-5 flex items-center justify-between z-10">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center shadow-md">
-              <Leaf className="w-4.5 h-4.5 text-white" strokeWidth={2.5} />
-            </div>
+            <img
+              src="/CropFind%20Logo.png"
+              alt="CropFind"
+              className="w-9 h-9 rounded-xl object-cover shadow-md"
+            />
             <div>
               <div className="text-sm font-bold text-stone-900 leading-none" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                 Crop<span className="text-green-600">Find</span>

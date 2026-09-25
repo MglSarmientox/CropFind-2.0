@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { X, ShieldCheck, Check, Award, Package, Send, Plus, Minus } from 'lucide-react';
+import { Cart } from 'reicon-react';
 import { companies } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
 import { useApplications } from '../../context/ApplicationContext';
+import { useCart } from '../../context/CartContext';
 import SafeImage from './SafeImage';
 
 const formatPrice = (value) =>
@@ -21,6 +23,7 @@ const availabilityColor = {
 export default function ProductDetailModal({ product, onClose, storeView = false }) {
   const { user, openAuth } = useAuth();
   const { apply } = useApplications();
+  const { addToCart } = useCart();
   const [applied, setApplied] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
@@ -143,7 +146,14 @@ export default function ProductDetailModal({ product, onClose, storeView = false
           )}
 
           {/* Acciones */}
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2.5">
+            <button
+              onClick={() => addToCart(product, 1)}
+              className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-green-700 text-green-700 font-bold text-sm transition-all duration-200 active:scale-95 hover:bg-green-50"
+            >
+              <Cart size={16} weight="Filled" />
+              Añadir al carrito
+            </button>
             <button
               onClick={handleContact}
               disabled={applied}

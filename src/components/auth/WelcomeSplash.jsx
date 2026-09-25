@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Leaf, Sparkles, Lightbulb, ArrowRight, X, Info } from 'lucide-react';
+import { Sparkles, Lightbulb, ArrowRight, X, Info } from 'lucide-react';
 import { randomAgroTip, timeGreeting } from '../../data/agroTips';
 
 export default function WelcomeSplash({ user, isNew = false, onContinue }) {
@@ -20,9 +20,11 @@ export default function WelcomeSplash({ user, isNew = false, onContinue }) {
       <div className="absolute -bottom-24 -right-16 w-96 h-96 rounded-full bg-amber-400/10 blur-3xl animate-blob" style={{ animationDelay: '-6s' }} />
 
       <div className="relative z-10 w-full min-h-full flex flex-col items-center justify-center text-center px-6 py-10">
-        <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center shadow-2xl shadow-black/30 mb-5 animate-float">
-          <Leaf className="w-8 h-8 text-white" strokeWidth={2.5} />
-        </div>
+        <img
+          src="/CropFind%20Logo.png"
+          alt="CropFind"
+          className="w-16 h-16 rounded-3xl object-cover shadow-2xl shadow-black/30 mb-5 animate-float"
+        />
 
         <div className="flex items-center gap-2 text-amber-300 text-xs font-semibold uppercase tracking-[0.2em] mb-3">
           <Sparkles className="w-4 h-4" />

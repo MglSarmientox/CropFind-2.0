@@ -8,6 +8,7 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { FollowProvider } from './context/FollowContext.jsx';
 import { ApplicationProvider } from './context/ApplicationContext.jsx';
 import { OpportunityProvider } from './context/OpportunityContext.jsx';
+import { CartProvider } from './context/CartContext.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -16,7 +17,9 @@ createRoot(document.getElementById('root')).render(
         <ApplicationProvider>
           <FollowProvider>
             <OpportunityProvider>
-              <App />
+              <CartProvider>
+                <App />
+              </CartProvider>
             </OpportunityProvider>
           </FollowProvider>
         </ApplicationProvider>

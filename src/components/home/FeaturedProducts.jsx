@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react';
 import { ArrowRight, ShieldCheck, Eye, Flame, Trophy, ChevronRight, Star, Building2, Package, Pencil } from 'lucide-react';
+import { Cart } from 'reicon-react';
 import { products, companies } from '../../data/mockData';
 import { useNavigate } from 'react-router-dom';
 import ProductDetailModal from '../ui/ProductDetailModal';
 import { buildProductMonthlyRanking } from '../../utils/monthlyRanking';
 import { getProductSellers, familyName } from '../../utils/productSellers';
 import SafeImage from '../ui/SafeImage';
+import { useCart } from '../../context/CartContext';
 
 function ProductCard({ product, onSelect, onEdit, isFeatured = false }) {
-  const navigate = useNavigate();
+  const { addToCart } = useCart();
 
   const availabilityColor = {
     'Disponible': 'text-green-600 bg-green-50',
@@ -97,12 +99,22 @@ function ProductCard({ product, onSelect, onEdit, isFeatured = false }) {
             ) : (
               <>
                 {onSelect && (
-                  <button
-                    onClick={(e) => { e.stopPropagation(); onSelect(product); }}
-                    className="w-full flex items-center justify-center gap-1 py-2 rounded-lg bg-green-700 text-white text-[11px] font-semibold hover:bg-green-600 transition"
-                  >
-                    <Package className="w-3 h-3" /> Enviar solicitud de compra
-                  </button>
+                  <>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); onSelect(product); }}
+                      className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-green-700 text-white text-[11px] font-semibold hover:bg-green-600 transition"
+                    >
+                      <Package className="w-3 h-3" /> Solicitar compra
+                    </button>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); addToCart(product); }}
+                      className="w-9 flex items-center justify-center rounded-lg bg-green-50 text-green-700 border border-green-200 hover:bg-green-700 hover:text-white hover:border-green-700 transition"
+                      title="Añadir al carrito"
+                      aria-label={`Añadir ${product.name} al carrito`}
+                    >
+                      <Cart size={15} />
+                    </button>
+                  </>
                 )}
               </>
             )}

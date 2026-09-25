@@ -1,4 +1,4 @@
-import { Leaf, Mail, Phone, MapPin, MessageCircle, Globe, Share2, Link2 } from 'lucide-react';
+import { Mail, Phone, MapPin, MessageCircle, Globe, Share2, Link2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const quickLinks = [
@@ -23,9 +23,11 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row items-center justify-between gap-3 py-3">
           {/* Brand */}
           <Link to="/" className="flex items-center gap-2 flex-shrink-0 group">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
-              <Leaf className="w-4 h-4 text-white" strokeWidth={2.5} />
-            </div>
+            <img
+              src="/CropFind%20Logo.png"
+              alt="CropFind"
+              className="w-8 h-8 rounded-lg object-cover shadow-md group-hover:scale-105 transition-transform"
+            />
             <div className="flex flex-col leading-none">
               <span className="text-white font-bold text-sm" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                 Crop<span className="text-green-400">Find</span>

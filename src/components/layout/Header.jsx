@@ -1,17 +1,20 @@
 import { useState, useEffect } from 'react';
 import {
-  Leaf, Menu, X, Bell, Search,
+  Menu, X, Bell, Search,
   LogIn, Store, Home, Package, Heart, TrendingUp,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useFollow } from '../../context/FollowContext';
 import { useAuth } from '../../context/AuthContext';
+import { useCart } from '../../context/CartContext';
+import { Cart } from 'reicon-react';
 import NotificationsPanel from '../ui/NotificationsPanel';
+import CartDrawer from '../cart/CartDrawer';
 import GlobalSearch from '../search/GlobalSearch';
 
 const navLinks = [
   { to: '/', label: 'Inicio', icon: Home },
-  { to: '/empresas', label: 'CropFind Market', icon: Package },
+  { to: '/empresas', label: 'Mercado', icon: Package },
   { to: '/oportunidades', label: 'Oportunidades', icon: TrendingUp },
   { to: '/siguiendo', label: 'Siguiendo', icon: Heart },
   { to: '/mi-local', label: 'Mi Local', icon: Store },
@@ -23,8 +26,10 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const { notifications, unreadCount: notifUnread, markAllRead } = useFollow();
   const { user, openAuth, logout } = useAuth();
+  const { count: cartCount } = useCart();
   const location = useLocation();
 
   useEffect(() => {
@@ -37,6 +42,7 @@ export default function Header() {
     setDrawerOpen(false);
     setSearchOpen(false);
     setNotifOpen(false);
+    setCartOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -64,7 +70,13 @@ export default function Header() {
   const isActive = (to) =>
     to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
 
-  const visibleLinks = navLinks.filter((l) => l.to !== '/siguiendo' || !!user);
+  const isEmpresa = user?.tipo === 'empresa';
+
+  const visibleLinks = navLinks.filter((l) => {
+    if (l.to === '/siguiendo' || l.to === '/mi-local') return !!user;
+    if (l.to === '/oportunidades') return isEmpresa;
+    return true;
+  });
 
   return (
     <>
@@ -81,9 +93,11 @@ export default function Header() {
 
             {/* LOGO */}
             <Link to="/" onClick={() => window.scrollTo(0, 0)} className="flex items-center gap-2.5 group flex-shrink-0">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
-                <Leaf className="w-5 h-5 text-white" strokeWidth={2.5} />
-              </div>
+              <img
+                src="/CropFind%20Logo.png"
+                alt="CropFind"
+                className="w-9 h-9 rounded-xl object-cover shadow-lg group-hover:scale-105 transition-transform"
+              />
               <div className="flex flex-col leading-none pt-0.5">
                 <span className="text-white font-bold text-xl tracking-tight" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                   Crop<span className="text-green-400">Find</span>
@@ -119,6 +133,20 @@ export default function Header() {
                 className="p-2 rounded-lg text-green-300/70 hover:text-green-300 hover:bg-green-900/50 transition-all"
               >
                 <Search className="w-5 h-5" />
+              </button>
+
+              {/* Carrito */}
+              <button
+                onClick={() => setCartOpen(true)}
+                className="relative p-2 rounded-lg text-green-300/70 hover:text-green-300 hover:bg-green-900/50 transition-all"
+                aria-label="Abrir carrito"
+              >
+                <Cart size={20} />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-green-950 text-[10px] font-bold flex items-center justify-center shadow">
+                    {cartCount}
+                  </span>
+                )}
               </button>
 
               {/* Notifications (solo usuarios registrados) */}
@@ -168,6 +196,18 @@ export default function Header() {
 
             {/* MOBILE ACTIONS */}
             <div className="flex lg:hidden items-center gap-2">
+              <button
+                onClick={() => setCartOpen(true)}
+                className="relative p-2 rounded-lg text-green-300/70 hover:text-green-300 transition-all"
+                aria-label="Abrir carrito"
+              >
+                <Cart size={22} />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-green-950 text-[10px] font-bold flex items-center justify-center shadow">
+                    {cartCount}
+                  </span>
+                )}
+              </button>
               {user && (
                 <div className="relative">
                   <button
@@ -237,9 +277,11 @@ export default function Header() {
         {/* Drawer Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-green-800/50">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
-              <Leaf className="w-4 h-4 text-white" strokeWidth={2.5} />
-            </div>
+            <img
+              src="/CropFind%20Logo.png"
+              alt="CropFind"
+              className="w-8 h-8 rounded-xl object-cover"
+            />
             <span className="text-white font-bold text-lg" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
               Crop<span className="text-green-400">Find</span>
             </span>
@@ -337,6 +379,8 @@ export default function Header() {
         onClose={() => setNotifOpen(false)}
         onMarkAllRead={markAllRead}
       />
+
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
     </>
   );
 }
