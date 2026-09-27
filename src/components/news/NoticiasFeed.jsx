@@ -1,0 +1,215 @@
+import { useMemo, useState } from 'react';
+import { ArrowRight, Clock3, Newspaper, RefreshCw, WifiOff, X } from 'lucide-react';
+import SafeImage from '../ui/SafeImage';
+import { DEFAULT_CATEGORY } from '../../types/noticias';
+
+const SKELETON_KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+function NoticiasSkeleton() {
+  return (
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+      {SKELETON_KEYS.map((key) => (
+        <div key={key} className="overflow-hidden rounded-3xl border border-stone-200 bg-white">
+          <div className="h-56 animate-pulse bg-stone-200" />
+          <div className="space-y-3 p-5">
+            <div className="h-3 w-20 animate-pulse rounded-full bg-stone-200" />
+            <div className="h-4 w-full animate-pulse rounded bg-stone-200" />
+            <div className="h-4 w-4/5 animate-pulse rounded bg-stone-200" />
+            <div className="h-3 w-full animate-pulse rounded bg-stone-100" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function NoticiasErrorState({ message, onRetry }) {
+  return (
+    <div role="alert" className="rounded-3xl border border-amber-200 bg-amber-50/70 px-6 py-10 text-center sm:px-10">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+        <WifiOff className="h-6 w-6" />
+      </div>
+      <h2 className="mt-4 text-lg font-bold text-stone-800">No pudimos actualizar las noticias</h2>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-stone-600">
+        {message || 'Ocurrió un problema al consultar la fuente.'} El resto de CropFind sigue funcionando con normalidad.
+      </p>
+      {onRetry && (
+        <button
+          onClick={onRetry}
+          className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-green-700 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-green-600"
+        >
+          <RefreshCw className="h-3.5 w-3.5" /> Reintentar
+        </button>
+      )}
+    </div>
+  );
+}
+
+function NoticiasEmptyState({ message }) {
+  return (
+    <div className="rounded-3xl border border-dashed border-stone-300 bg-white px-6 py-12 text-center text-sm text-stone-500">
+      {message}
+    </div>
+  );
+}
+
+function NoticiaCard({ noticia, onSelect }) {
+  return (
+    <article className="group flex flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+      <div className="h-56 overflow-hidden bg-stone-200">
+        <SafeImage src={noticia.image} alt={noticia.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-center justify-between gap-3">
+          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">{noticia.category}</span>
+          <span className="flex items-center gap-1 text-[10px] text-stone-400">
+            <Clock3 className="h-3 w-3" />
+            {noticia.date}
+          </span>
+        </div>
+        <h2 className="mt-4 text-xl font-bold leading-snug text-stone-800">{noticia.title}</h2>
+        <p className="mt-2 flex-1 text-sm leading-relaxed text-stone-500">{noticia.summary}</p>
+        <button onClick={() => onSelect(noticia)} className="mt-6 inline-flex items-center gap-1 self-start text-xs font-bold text-green-700">
+          Leer noticia <ArrowRight className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    </article>
+  );
+}
+
+function NoticiaDestacada({ noticia, onClose }) {
+  return (
+    <article className="mb-8 overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-lg">
+      <div className="grid md:grid-cols-2">
+        <div className="h-64 bg-stone-200 md:h-full">
+          <SafeImage src={noticia.image} alt={noticia.title} className="h-full w-full object-cover" />
+        </div>
+        <div className="relative p-6 sm:p-8">
+          <button
+            onClick={onClose}
+            aria-label="Cerrar noticia destacada"
+            className="absolute right-4 top-4 rounded-full bg-stone-100 p-1.5 text-stone-500 transition hover:bg-stone-200 hover:text-stone-700"
+          >
+            <X className="h-4 w-4" />
+          </button>
+          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">{noticia.category}</span>
+          <h2 className="mt-4 pr-8 text-2xl font-black leading-tight text-stone-800">{noticia.title}</h2>
+          <p className="mt-3 text-sm leading-relaxed text-stone-600">{noticia.summary}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-stone-400">
+            <span className="flex items-center gap-1">
+              <Clock3 className="h-3.5 w-3.5" /> {noticia.date}
+            </span>
+            {noticia.source && <span className="rounded-full bg-stone-100 px-2 py-0.5 font-semibold text-stone-500">{noticia.source}</span>}
+          </div>
+          {noticia.url && (
+            <a href={noticia.url} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-1 text-xs font-bold text-green-700">
+              Ver artículo original <ArrowRight className="h-3.5 w-3.5" />
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export default function NoticiasFeed({
+  noticias = [],
+  loading = false,
+  error = null,
+  isDemo = false,
+  query = '',
+  selectedId = null,
+  onSelect,
+  onClearSelection,
+  onRetry,
+}) {
+  const [activeCategory, setActiveCategory] = useState(DEFAULT_CATEGORY);
+
+  const categories = useMemo(
+    () => [DEFAULT_CATEGORY, ...Array.from(new Set(noticias.map((noticia) => noticia.category).filter(Boolean)))],
+    [noticias],
+  );
+
+  // Si la categoría activa desaparece tras una recarga, se vuelve al filtro general.
+  const currentCategory = categories.includes(activeCategory) ? activeCategory : DEFAULT_CATEGORY;
+
+  const visibleNews = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return noticias.filter((noticia) => {
+      const matchesCategory = currentCategory === DEFAULT_CATEGORY || noticia.category === currentCategory;
+      const matchesQuery = !term || `${noticia.title} ${noticia.summary} ${noticia.category}`.toLowerCase().includes(term);
+      return matchesCategory && matchesQuery;
+    });
+  }, [currentCategory, noticias, query]);
+
+  const selectedNews = useMemo(
+    () => noticias.find((noticia) => noticia.id === selectedId) ?? null,
+    [noticias, selectedId],
+  );
+
+  const hasNews = noticias.length > 0;
+
+  return (
+    <section aria-label="Noticias agroindustriales" aria-busy={loading}>
+      {isDemo && !loading && (
+        <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs leading-relaxed text-amber-900">
+          <Newspaper className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <p>
+            <span className="font-bold">Modo demostración.</span> Añade <code className="rounded bg-amber-100 px-1">VITE_SUPABASE_URL</code> y{' '}
+            <code className="rounded bg-amber-100 px-1">VITE_SUPABASE_ANON_KEY</code> a tu archivo <code className="rounded bg-amber-100 px-1">.env</code> para leer las
+            noticias desde Supabase.
+          </p>
+        </div>
+      )}
+
+      {error && hasNews && (
+        <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900">
+          <span>Mostrando la última lista disponible: {error}</span>
+          {onRetry && (
+            <button onClick={onRetry} className="inline-flex items-center gap-1 font-bold text-amber-800 hover:text-amber-900">
+              <RefreshCw className="h-3.5 w-3.5" /> Reintentar
+            </button>
+          )}
+        </div>
+      )}
+
+      {loading && !hasNews ? (
+        <NoticiasSkeleton />
+      ) : error && !hasNews ? (
+        <NoticiasErrorState message={error} onRetry={onRetry} />
+      ) : (
+        <>
+          {selectedNews && <NoticiaDestacada noticia={selectedNews} onClose={onClearSelection} />}
+
+          <div className="mb-8 flex gap-2 overflow-x-auto pb-1">
+            {categories.map((category) => (
+              <button
+                key={category}
+                onClick={() => setActiveCategory(category)}
+                className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${
+                  currentCategory === category
+                    ? 'bg-green-700 text-white shadow-md'
+                    : 'border border-stone-200 bg-white text-stone-600 hover:border-green-300 hover:text-green-700'
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+
+          {visibleNews.length === 0 ? (
+            <NoticiasEmptyState
+              message={hasNews ? 'No encontramos noticias con ese criterio.' : 'Todavía no hay noticias publicadas en esta sección.'}
+            />
+          ) : (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {visibleNews.map((noticia) => (
+                <NoticiaCard key={noticia.id} noticia={noticia} onSelect={onSelect} />
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

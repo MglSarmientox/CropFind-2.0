@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   Menu, X, Bell, Search,
-  LogIn, Store, Home, Package, Heart, TrendingUp,
+  LogIn, Store, Home, Package, Heart, TrendingUp, Newspaper,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useFollow } from '../../context/FollowContext';
@@ -15,6 +15,7 @@ import GlobalSearch from '../search/GlobalSearch';
 const navLinks = [
   { to: '/', label: 'Inicio', icon: Home },
   { to: '/empresas', label: 'Mercado', icon: Package },
+  { to: '/noticias', label: 'Noticias', icon: Newspaper },
   { to: '/oportunidades', label: 'Oportunidades', icon: TrendingUp },
   { to: '/siguiendo', label: 'Siguiendo', icon: Heart },
   { to: '/mi-local', label: 'Mi Local', icon: Store },
