@@ -4,6 +4,7 @@ import {
   LogIn, Store, Home, Package, Heart, TrendingUp, Newspaper,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { useFollow } from '../../context/FollowContext';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -83,9 +84,9 @@ export default function Header() {
     <>
       {/* ── HEADER ── */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           scrolled
-            ? 'bg-green-950/95 backdrop-blur-xl shadow-2xl shadow-black/20 border-b border-green-800/30'
+            ? 'bg-green-950/85 backdrop-blur-xl border-b border-white/10'
             : 'bg-green-950'
         }`}
       >
@@ -100,10 +101,10 @@ export default function Header() {
                 className="w-9 h-9 rounded-xl object-cover shadow-lg group-hover:scale-105 transition-transform"
               />
               <div className="flex flex-col leading-none pt-0.5">
-                <span className="text-white font-bold text-xl tracking-tight" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                  Crop<span className="text-green-400">Find</span>
+                <span className="text-stone-50 font-bold text-xl tracking-tight" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                  Crop<span className="text-green-300">Find</span>
                 </span>
-                <span className="text-green-500 text-[9px] font-medium tracking-[0.18em] uppercase mt-1">
+                <span className="text-stone-400 text-[9px] font-medium tracking-[0.18em] uppercase mt-1">
                   Ecosistema B2B del agro
                 </span>
               </div>
@@ -115,23 +116,30 @@ export default function Header() {
                 <Link
                   key={to}
                   to={to}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-200 ${
+                  className={`relative px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors duration-200 ${
                     isActive(to)
-                      ? 'text-green-300 bg-green-900/60'
-                      : 'text-green-100/70 hover:text-green-200 hover:bg-green-900/40'
+                      ? 'text-stone-50'
+                      : 'text-stone-400 hover:text-stone-200'
                   }`}
                 >
                   {label}
+                  {isActive(to) && (
+                    <motion.span
+                      layoutId="header-active"
+                      className="absolute inset-0 rounded-lg bg-white/[0.07] -z-10"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    />
+                  )}
                 </Link>
               ))}
             </nav>
 
             {/* RIGHT ACTIONS — Desktop */}
-            <div className="hidden lg:flex items-center gap-3">
-              {/* Search icon */}
+            <div className="hidden lg:flex items-center gap-2">
               <button
                 onClick={() => setSearchOpen(!searchOpen)}
-                className="p-2 rounded-lg text-green-300/70 hover:text-green-300 hover:bg-green-900/50 transition-all"
+                className="p-2 rounded-lg text-stone-400 hover:text-stone-100 hover:bg-white/[0.06] transition-all"
+                aria-label="Buscar"
               >
                 <Search className="w-5 h-5" />
               </button>
@@ -139,59 +147,60 @@ export default function Header() {
               {/* Carrito */}
               <button
                 onClick={() => setCartOpen(true)}
-                className="relative p-2 rounded-lg text-green-300/70 hover:text-green-300 hover:bg-green-900/50 transition-all"
+                className="relative p-2 rounded-lg text-stone-400 hover:text-stone-100 hover:bg-white/[0.06] transition-all"
                 aria-label="Abrir carrito"
               >
                 <Cart size={20} />
                 {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-green-950 text-[10px] font-bold flex items-center justify-center shadow">
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-300 text-green-950 text-[10px] font-bold flex items-center justify-center">
                     {cartCount}
                   </span>
                 )}
               </button>
 
-              {/* Notifications (solo usuarios registrados) */}
+              {/* Notificaciones */}
               {user && (
-                <div className="relative">
-                  <button
-                    onClick={handleNotifClick}
-                    className="relative p-2 rounded-lg text-green-300/70 hover:text-green-300 hover:bg-green-900/50 transition-all"
-                  >
-                    <Bell className="w-5 h-5" />
-                    {notifUnread > 0 && (
-                      <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-amber-400 rounded-full pulse-green" />
-                    )}
-                  </button>
-                </div>
+                <button
+                  onClick={handleNotifClick}
+                  className="relative p-2 rounded-lg text-stone-400 hover:text-stone-100 hover:bg-white/[0.06] transition-all"
+                  aria-label="Notificaciones"
+                >
+                  <Bell className="w-5 h-5" />
+                  {notifUnread > 0 && (
+                    <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-amber-300 rounded-full pulse-green" />
+                  )}
+                </button>
               )}
 
-              {user && <div className="w-px h-6 bg-green-800" />}
+              {user && <div className="w-px h-6 bg-white/10 mx-1" />}
 
               {/* Auth CTA */}
               {user ? (
                 <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-2 pl-1 pr-3 py-1.5 rounded-xl bg-green-900/60 border border-green-800/60">
-                    <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center text-white text-xs font-bold">
+                  <div className="flex items-center gap-2 pl-1 pr-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/10">
+                    <div className="w-7 h-7 rounded-lg bg-green-600 flex items-center justify-center text-stone-50 text-xs font-bold">
                       {user.empresa[0]?.toUpperCase()}
                     </div>
-                    <span className="text-green-100 text-xs font-semibold max-w-[120px] truncate">{user.empresa}</span>
+                    <span className="text-stone-200 text-xs font-semibold max-w-[120px] truncate">{user.empresa}</span>
                   </div>
                   <button
                     onClick={logout}
-                    className="px-3 py-2 rounded-xl border border-green-800 text-green-300/80 text-xs font-semibold hover:bg-green-900/60 hover:text-green-200 transition-all"
+                    className="px-3 py-2 rounded-xl border border-white/10 text-stone-400 text-xs font-semibold hover:bg-white/[0.06] hover:text-stone-200 transition-all"
                     title="Cerrar sesión"
                   >
                     Salir
                   </button>
                 </div>
               ) : (
-                <button
+                <motion.button
                   onClick={() => openAuth('login')}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-green-600 hover:bg-green-500 text-white text-sm font-semibold transition-all duration-200 shadow-lg shadow-green-900/40 hover:shadow-green-600/30 hover:scale-105 active:scale-95"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-green-600 hover:bg-green-500 text-stone-50 text-sm font-semibold transition-colors duration-200"
                 >
                   <LogIn className="w-4 h-4" />
                   Iniciar Sesión
-                </button>
+                </motion.button>
               )}
             </div>
 
@@ -199,33 +208,31 @@ export default function Header() {
             <div className="flex lg:hidden items-center gap-2">
               <button
                 onClick={() => setCartOpen(true)}
-                className="relative p-2 rounded-lg text-green-300/70 hover:text-green-300 transition-all"
+                className="relative p-2 rounded-lg text-stone-400 hover:text-stone-100 transition-all"
                 aria-label="Abrir carrito"
               >
                 <Cart size={22} />
                 {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-green-950 text-[10px] font-bold flex items-center justify-center shadow">
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-300 text-green-950 text-[10px] font-bold flex items-center justify-center">
                     {cartCount}
                   </span>
                 )}
               </button>
               {user && (
-                <div className="relative">
-                  <button
-                    onClick={handleNotifClick}
-                    className="relative p-2 rounded-lg text-green-300/70 hover:text-green-300 transition-all"
-                    aria-label="Notificaciones"
-                  >
-                    <Bell className="w-5 h-5" />
-                    {notifUnread > 0 && (
-                      <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-amber-400 rounded-full pulse-green" />
-                    )}
-                  </button>
-                </div>
+                <button
+                  onClick={handleNotifClick}
+                  className="relative p-2 rounded-lg text-stone-400 hover:text-stone-100 transition-all"
+                  aria-label="Notificaciones"
+                >
+                  <Bell className="w-5 h-5" />
+                  {notifUnread > 0 && (
+                    <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-amber-300 rounded-full pulse-green" />
+                  )}
+                </button>
               )}
               <button
                 onClick={() => setDrawerOpen(true)}
-                className="p-2 rounded-lg text-green-200 hover:bg-green-900/50 transition-all"
+                className="p-2 rounded-lg text-stone-300 hover:bg-white/[0.06] transition-all"
                 aria-label="Abrir menú"
               >
                 <Menu className="w-6 h-6" />
@@ -235,15 +242,20 @@ export default function Header() {
 
           {/* SEARCH BAR — Desktop */}
           {searchOpen && (
-            <div className="relative pb-3 animate-fade-in">
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className="relative pb-3"
+            >
               <div className="relative">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-green-500" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-stone-500" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Buscar productos, empresas, oportunidades..."
-                  className="w-full pl-12 pr-4 py-3 rounded-xl bg-green-900/60 border border-green-700/50 text-green-100 placeholder-green-500 text-sm focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500/30 transition-all"
+                  className="w-full pl-12 pr-4 py-3 rounded-xl bg-white/[0.05] border border-white/10 text-stone-100 placeholder-stone-500 text-sm focus:outline-none focus:border-green-400/60 focus:ring-1 focus:ring-green-400/20 transition-all"
                   autoFocus
                 />
               </div>
@@ -256,55 +268,56 @@ export default function Header() {
                   />
                 </div>
               )}
-            </div>
+            </motion.div>
           )}
         </div>
       </header>
 
       {/* ── MOBILE DRAWER BACKDROP ── */}
-      <div
-        className={`fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
-          drawerOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
+      <motion.div
         onClick={() => setDrawerOpen(false)}
+        className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
+        initial={false}
+        animate={{ opacity: drawerOpen ? 1 : 0 }}
+        transition={{ duration: 0.3 }}
+        style={{ pointerEvents: drawerOpen ? 'auto' : 'none' }}
       />
 
       {/* ── MOBILE DRAWER ── */}
-      <div
-        className={`fixed top-0 right-0 h-full w-72 z-50 bg-green-950 shadow-2xl transition-transform duration-300 ease-in-out lg:hidden flex flex-col ${
-          drawerOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}
+      <motion.div
+        className="fixed top-0 right-0 h-full w-72 z-50 bg-green-950 border-l border-white/10 lg:hidden flex flex-col"
+        initial={false}
+        animate={{ x: drawerOpen ? 0 : '100%' }}
+        transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+        style={{ pointerEvents: drawerOpen ? 'auto' : 'none' }}
       >
         {/* Drawer Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-green-800/50">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
           <div className="flex items-center gap-2.5">
-            <img
-              src="/CropFind%20Logo.png"
-              alt="CropFind"
-              className="w-8 h-8 rounded-xl object-cover"
-            />
-            <span className="text-white font-bold text-lg" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-              Crop<span className="text-green-400">Find</span>
+            <img src="/CropFind%20Logo.png" alt="CropFind" className="w-8 h-8 rounded-xl object-cover" />
+            <span className="text-stone-50 font-bold text-lg" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+              Crop<span className="text-green-300">Find</span>
             </span>
           </div>
           <button
             onClick={() => setDrawerOpen(false)}
-            className="p-2 rounded-lg text-green-400 hover:bg-green-900/50 transition-all"
+            className="p-2 rounded-lg text-stone-400 hover:bg-white/[0.06] transition-all"
+            aria-label="Cerrar menú"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Search */}
-        <div className="px-4 py-4 border-b border-green-800/30">
+        <div className="px-4 py-4 border-b border-white/10">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-green-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-500" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar en CropFind..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-green-900/60 border border-green-700/50 text-green-100 placeholder-green-500 text-sm focus:outline-none focus:border-green-500 transition-all"
+              className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white/[0.05] border border-white/10 text-stone-100 placeholder-stone-500 text-sm focus:outline-none focus:border-green-400/60 transition-all"
             />
           </div>
           {searchQuery.trim() && (
@@ -325,10 +338,10 @@ export default function Header() {
             <Link
               key={to}
               to={to}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                 isActive(to)
-                  ? 'text-green-300 bg-green-900/60 border border-green-700/40'
-                  : 'text-green-100/70 hover:text-green-200 hover:bg-green-900/30'
+                  ? 'text-stone-50 bg-white/[0.07]'
+                  : 'text-stone-400 hover:text-stone-200 hover:bg-white/[0.04]'
               }`}
             >
               <Icon className="w-5 h-5" />
@@ -338,41 +351,40 @@ export default function Header() {
         </nav>
 
         {/* Bottom CTA */}
-        <div className="px-4 py-5 border-t border-green-800/40 space-y-3">
+        <div className="px-4 py-5 border-t border-white/10 space-y-3">
           {user ? (
-            <>
-              <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-green-900/60 border border-green-800/60">
-                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center text-white text-sm font-bold">
-                  {user.empresa[0]?.toUpperCase()}
-                </div>
-                <span className="text-green-100 text-sm font-semibold truncate flex-1">{user.empresa}</span>
-                <button
-                  onClick={logout}
-                  className="text-green-400 hover:text-green-200 text-xs font-semibold transition-colors"
-                >
-                  Salir
-                </button>
+            <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-white/[0.05] border border-white/10">
+              <div className="w-9 h-9 rounded-lg bg-green-600 flex items-center justify-center text-stone-50 text-sm font-bold">
+                {user.empresa[0]?.toUpperCase()}
               </div>
-            </>
+              <span className="text-stone-200 text-sm font-semibold truncate flex-1">{user.empresa}</span>
+              <button
+                onClick={logout}
+                className="text-stone-400 hover:text-stone-200 text-xs font-semibold transition-colors"
+              >
+                Salir
+              </button>
+            </div>
           ) : (
             <>
-              <button
+              <motion.button
                 onClick={() => openAuth('login')}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-green-600 hover:bg-green-500 text-white font-semibold text-sm transition-all shadow-lg"
+                whileTap={{ scale: 0.98 }}
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-green-600 hover:bg-green-500 text-stone-50 font-semibold text-sm transition-colors"
               >
                 <LogIn className="w-4 h-4" />
                 Iniciar Sesión
-              </button>
+              </motion.button>
               <button
                 onClick={() => openAuth('register')}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-green-700 text-green-300 hover:bg-green-900/50 font-medium text-sm transition-all"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-white/10 text-stone-300 hover:bg-white/[0.06] font-medium text-sm transition-all"
               >
                 Crear cuenta empresarial
               </button>
             </>
           )}
         </div>
-      </div>
+      </motion.div>
 
       <NotificationsPanel
         open={notifOpen}

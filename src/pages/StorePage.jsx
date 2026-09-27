@@ -117,8 +117,8 @@ function CatalogTab({ companyProducts, featuredProducts = [] }) {
   const getImage = (product) => product.cover || product.photos?.[0] || product.image;
 
   return (
-    <div className="overflow-hidden rounded-[28px] border border-green-100 bg-[#f4f8f3] shadow-[0_18px_55px_rgba(22,101,52,0.10)]">
-      <div className="bg-gradient-to-br from-[#157347] via-[#16834d] to-[#2ba866] p-5 text-white sm:p-7">
+    <div className="overflow-hidden rounded-[28px] border border-green-100 bg-[#f4f8f3] shadow-[0_18px_55px_rgba(58,66,60,0.10)]">
+      <div className="bg-gradient-to-br from-[#587a5f] via-[#587a5f] to-[#6f9075] p-5 text-white sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em]">
@@ -162,7 +162,7 @@ function CatalogTab({ companyProducts, featuredProducts = [] }) {
       </div>
 
       <div className="space-y-6 p-4 sm:p-6">
-        <section className="rounded-[24px] border border-green-100 bg-[#e4f0e5] p-4 sm:p-5">
+        <section className="rounded-[24px] border border-green-100 bg-[#eceeeb] p-4 sm:p-5">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-green-700">Descubre la tienda</p>
@@ -176,7 +176,7 @@ function CatalogTab({ companyProducts, featuredProducts = [] }) {
               return (
                 <button key={product.id} onClick={() => setSelected(product)} className="group overflow-hidden rounded-2xl border border-white bg-white text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
                   <div className="h-28 overflow-hidden bg-stone-100">
-                    {isRealImage(image) ? <img src={image} alt={product.name} className="h-full w-full object-cover transition group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-4xl" style={{ backgroundColor: product.imageBg || '#fef3c7' }}>{image || '📦'}</div>}
+                    {isRealImage(image) ? <img src={image} alt={product.name} className="h-full w-full object-cover transition group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-4xl" style={{ backgroundColor: product.imageBg || '#f5ecdd' }}>{image || '📦'}</div>}
                   </div>
                   <div className="p-2.5">
                     <p className="line-clamp-2 text-xs font-bold text-stone-800">{product.name}</p>
@@ -208,7 +208,7 @@ function CatalogTab({ companyProducts, featuredProducts = [] }) {
                 return (
                   <article key={product.id} onClick={() => setSelected(product)} className="group cursor-pointer overflow-hidden rounded-[22px] border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
                     <div className="relative h-44 overflow-hidden bg-stone-100">
-                      {isRealImage(image) ? <img src={image} alt={product.name} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-5xl" style={{ backgroundColor: product.imageBg || '#f5f5f4' }}>{image || '📦'}</div>}
+                      {isRealImage(image) ? <img src={image} alt={product.name} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-5xl" style={{ backgroundColor: product.imageBg || '#f4f1ea' }}>{image || '📦'}</div>}
                       {product.discount > 0 && <span className="absolute left-3 top-3 rounded-full bg-red-600 px-2.5 py-1 text-[10px] font-bold text-white">-{product.discount}%</span>}
                       <button onClick={(event) => event.stopPropagation()} aria-label={`Guardar ${product.name}`} className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-green-700 shadow"><Heart className="h-4 w-4" /></button>
                     </div>
@@ -632,8 +632,8 @@ function MiLocalDashboard({ user, updateUser }) {
   const storeProducts = [...userProducts, ...mockStoreProducts].map((p) => ({
     ...p,
     tags: p.tags && p.tags.length ? p.tags : [p.availability],
-    imageBg: p.imageBg || '#f5f5f4',
-    imageColor: p.imageColor || '#78716c',
+    imageBg: p.imageBg || '#f4f1ea',
+    imageColor: p.imageColor || '#7c7466',
   }));
   const storeCategories = ['all', ...Array.from(new Set(storeProducts.map((p) => p.category)))];
   const [storeCategory, setStoreCategory] = useState('all');
@@ -734,7 +734,7 @@ function MiLocalDashboard({ user, updateUser }) {
       id: p.id,
       name: p.name,
       image: p.image,
-      imageBg: p.imageBg || '#f5f5f4',
+      imageBg: p.imageBg || '#f4f1ea',
       unit: p.unit,
       price: p.price,
       value,

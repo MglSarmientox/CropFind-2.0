@@ -9,7 +9,7 @@ export const companies = [
     name: 'AgroVerde SAS',
     slug: 'agroverde-sas',
     logo: 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=400&q=80',
-    logoColor: '#16a34a',
+    logoColor: '#56635a',
     sector: 'Cacao',
     location: 'Valle del Cauca, Colombia',
     description:
@@ -33,7 +33,7 @@ export const companies = [
     name: 'FrutiAndes Ltda.',
     slug: 'frutiandes',
     logo: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=80',
-    logoColor: '#d97706',
+    logoColor: '#936742',
     sector: 'Frutas',
     location: 'Antioquia, Colombia',
     description:
@@ -57,7 +57,7 @@ export const companies = [
     name: 'CafeSur Colombia',
     slug: 'cafesur-colombia',
     logo: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=400&q=80',
-    logoColor: '#92400e',
+    logoColor: '#60422f',
     sector: 'Café',
     location: 'Huila, Colombia',
     description:
@@ -81,7 +81,7 @@ export const companies = [
     name: 'AgroPack Solutions',
     slug: 'agropack-solutions',
     logo: 'https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=400&q=80',
-    logoColor: '#0891b2',
+    logoColor: '#4d6d66',
     sector: 'Insumos',
     location: 'Bogotá D.C., Colombia',
     description:
@@ -105,7 +105,7 @@ export const companies = [
     name: 'MaquiCampo SAS',
     slug: 'maquicampo-sas',
     logo: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=400&q=80',
-    logoColor: '#dc2626',
+    logoColor: '#a6554c',
     sector: 'Maquinaria',
     location: 'Cundinamarca, Colombia',
     description:
@@ -129,7 +129,7 @@ export const companies = [
     name: 'BioHerbal del Campo',
     slug: 'bioherbal-del-campo',
     logo: 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=400&q=80',
-    logoColor: '#7c3aed',
+    logoColor: '#6c647f',
     sector: 'Insumos',
     location: 'Nariño, Colombia',
     description:
@@ -153,7 +153,7 @@ export const companies = [
     name: 'DelCampo Hortalizas',
     slug: 'delcampo-hortalizas',
     logo: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=80',
-    logoColor: '#dc2626',
+    logoColor: '#a6554c',
     sector: 'Hortalizas',
     location: 'Valle del Cauca, Colombia',
     description:
@@ -177,7 +177,7 @@ export const companies = [
     name: 'Lácteos Andinos',
     slug: 'lacteos-andinos',
     logo: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=400&q=80',
-    logoColor: '#d97706',
+    logoColor: '#936742',
     sector: 'Lácteos',
     location: 'Boyacá, Colombia',
     description:
@@ -201,7 +201,7 @@ export const companies = [
     name: 'GreenTrade Europa GmbH',
     slug: 'greentrade-europa',
     logo: 'https://images.unsplash.com/photo-1523741543316-beb7fc7023d8?auto=format&fit=crop&w=400&q=80',
-    logoColor: '#1d4ed8',
+    logoColor: '#445866',
     sector: 'Café',
     location: 'Hamburgo, Alemania',
     description:
@@ -226,7 +226,7 @@ export const companies = [
     name: 'Pacific Agro Trading',
     slug: 'pacific-agro-trading',
     logo: 'https://images.unsplash.com/photo-1471193945509-9ad0617afabf?auto=format&fit=crop&w=400&q=80',
-    logoColor: '#1e40af',
+    logoColor: '#3a4a56',
     sector: 'Cacao',
     location: 'Seattle, EE. UU.',
     description:
@@ -260,7 +260,7 @@ export const products = [
     availableQty: 2000,
     image: 'https://images.unsplash.com/photo-1575377427642-087cf684f29d?auto=format&fit=crop&w=800&q=80',
     imageColor: '#78350f',
-    imageBg: '#fef3c7',
+    imageBg: '#f5ecdd',
     companyId: 1,
     companyName: 'AgroVerde SAS',
     companyVerified: true,
@@ -299,7 +299,7 @@ export const products = [
     availableQty: 5000,
     image: 'https://images.unsplash.com/photo-1583120047887-7b4b7f1f2f8a?auto=format&fit=crop&w=800&q=80',
     imageColor: '#854d0e',
-    imageBg: '#fefce8',
+    imageBg: '#fbf8ee',
     companyId: 2,
     companyName: 'FrutiAndes Ltda.',
     companyVerified: true,
@@ -357,8 +357,8 @@ export const products = [
     availability: 'Disponible',
     availableQty: 800,
     image: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=800&q=80',
-    imageColor: '#166534',
-    imageBg: '#f0fdf4',
+    imageColor: '#3a423c',
+    imageBg: '#f6f7f5',
     companyId: 3,
     companyName: 'CafeSur Colombia',
     companyVerified: true,
@@ -376,8 +376,8 @@ export const products = [
     availability: 'Disponible',
     availableQty: 50000,
     image: 'https://images.unsplash.com/photo-1606913079621-e64bd9c3f2ce?auto=format&fit=crop&w=800&q=80',
-    imageColor: '#92400e',
-    imageBg: '#fef3c7',
+    imageColor: '#60422f',
+    imageBg: '#f5ecdd',
     companyId: 4,
     companyName: 'AgroPack Solutions',
     companyVerified: true,
@@ -414,8 +414,8 @@ export const products = [
     availability: 'Disponible',
     availableQty: 10000,
     image: 'https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=800&q=80',
-    imageColor: '#166534',
-    imageBg: '#f0fdf4',
+    imageColor: '#3a423c',
+    imageBg: '#f6f7f5',
     companyId: 6,
     companyName: 'BioHerbal del Campo',
     companyVerified: true,
@@ -434,7 +434,7 @@ export const products = [
     availableQty: 400,
     image: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=800&q=80',
     imageColor: '#a16207',
-    imageBg: '#fefce8',
+    imageBg: '#fbf8ee',
     companyId: 2,
     companyName: 'FrutiAndes Ltda.',
     companyVerified: true,
@@ -471,7 +471,7 @@ export const products = [
     availability: 'Disponible',
     availableQty: 3000,
     image: 'https://images.unsplash.com/photo-1584270354949-c26b0d5b4a0c?auto=format&fit=crop&w=800&q=80',
-    imageColor: '#065f46',
+    imageColor: '#374438',
     imageBg: '#ecfdf5',
     companyId: 6,
     companyName: 'BioHerbal del Campo',
@@ -510,7 +510,7 @@ export const products = [
     availability: 'Disponible',
     availableQty: 5000,
     image: 'https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=800&q=80',
-    imageColor: '#92400e',
+    imageColor: '#60422f',
     imageBg: '#fffbeb',
     companyId: 7,
     companyName: 'DelCampo Hortalizas',
@@ -568,7 +568,7 @@ export const products = [
     availableQty: 200,
     image: 'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=800&q=80',
     imageColor: '#78350f',
-    imageBg: '#fef3c7',
+    imageBg: '#f5ecdd',
     companyId: 1,
     companyName: 'AgroVerde SAS',
     companyVerified: true,
@@ -643,7 +643,7 @@ export const products = [
     availability: 'Disponible',
     availableQty: 5000,
     image: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=800&q=80',
-    imageColor: '#1d4ed8',
+    imageColor: '#445866',
     imageBg: '#eff6ff',
     companyId: 8,
     companyName: 'Lácteos Andinos',
@@ -662,8 +662,8 @@ export const products = [
     availability: 'Bajo Pedido',
     availableQty: 300,
     image: 'https://images.unsplash.com/photo-1471943311424-646960669fbc?auto=format&fit=crop&w=800&q=80',
-    imageColor: '#92400e',
-    imageBg: '#fef3c7',
+    imageColor: '#60422f',
+    imageBg: '#f5ecdd',
     companyId: 8,
     companyName: 'Lácteos Andinos',
     companyVerified: true,
@@ -821,3 +821,187 @@ export const stats = {
   transactions: 5620,
   regions: 28,
 };
+
+/**
+ * Tablero de precios del agro — DATOS DEMO ESTÁTICOS.
+ *
+ * Es un arreglo fijo: hoy no lo calcula nadie, solo sirve para revisar el
+ * diseño del tablero. Cuando entre el agente de IA este export es el único
+ * punto que hay que cambiar; `PriceTicker` consume estos campos y no sabe de
+ * dónde salen.
+ *
+ * `direction` es el estado que ve la persona: 'up' subió, 'down' bajó y
+ * 'flat' se mantuvo igual (flecha hacia el lado). `percent` siempre sale de
+ * `price` contra `previousPrice`, nunca al revés, y viene redondeado a un
+ * decimal. `icon` es el nombre del icono de lucide que representa el producto.
+ */
+export const priceTickers = [
+  {
+    id: 1,
+    productId: 1,
+    name: 'Cacao en Grano',
+    category: 'Cacao',
+    icon: 'Bean',
+    direction: 'down',
+    percent: -11.5,
+    price: 18500,
+    previousPrice: 20900,
+    unit: 'kg',
+  },
+  {
+    id: 2,
+    productId: 5,
+    name: 'Café Especial Huila',
+    category: 'Café',
+    icon: 'Coffee',
+    direction: 'up',
+    percent: 8.4,
+    price: 85000,
+    previousPrice: 78400,
+    unit: 'kg',
+  },
+  {
+    id: 3,
+    productId: 16,
+    name: 'Aguacate Hass',
+    category: 'Frutas',
+    icon: 'Leaf',
+    direction: 'up',
+    percent: 8.6,
+    price: 9500,
+    previousPrice: 8750,
+    unit: 'kg',
+  },
+  {
+    id: 4,
+    productId: 12,
+    name: 'Fertilizante Foliar',
+    category: 'Insumos',
+    icon: 'Leaf',
+    direction: 'up',
+    percent: 6.2,
+    price: 5800,
+    previousPrice: 5460,
+    unit: 'litro',
+  },
+  {
+    id: 5,
+    productId: 10,
+    name: 'Pitahaya Amarilla',
+    category: 'Frutas',
+    icon: 'Apple',
+    direction: 'up',
+    percent: 6.5,
+    price: 15000,
+    previousPrice: 14080,
+    unit: 'kg',
+  },
+  {
+    id: 6,
+    productId: 21,
+    name: 'Leche Pasteurizada',
+    category: 'Lácteos',
+    icon: 'Milk',
+    direction: 'up',
+    percent: 5.0,
+    price: 3800,
+    previousPrice: 3620,
+    unit: 'litro',
+  },
+  {
+    id: 7,
+    productId: 13,
+    name: 'Tomate Chonto',
+    category: 'Hortalizas',
+    icon: 'Sprout',
+    direction: 'down',
+    percent: -5.2,
+    price: 2200,
+    previousPrice: 2320,
+    unit: 'kg',
+  },
+  {
+    id: 8,
+    productId: 3,
+    name: 'Maracuyá',
+    category: 'Frutas',
+    icon: 'Citrus',
+    direction: 'down',
+    percent: -4.1,
+    price: 4200,
+    previousPrice: 4380,
+    unit: 'kg',
+  },
+  {
+    id: 9,
+    productId: 4,
+    name: 'Uchuva Deshidratada',
+    category: 'Frutas',
+    icon: 'Grape',
+    direction: 'down',
+    percent: -1.8,
+    price: 28000,
+    previousPrice: 28500,
+    unit: 'kg',
+  },
+  {
+    id: 10,
+    productId: 14,
+    name: 'Cebolla Cabezona',
+    category: 'Hortalizas',
+    icon: 'Sprout',
+    direction: 'flat',
+    percent: 0,
+    price: 2800,
+    previousPrice: 2800,
+    unit: 'kg',
+  },
+  {
+    id: 11,
+    productId: 20,
+    name: 'Queso Campesino',
+    category: 'Lácteos',
+    icon: 'Milk',
+    direction: 'flat',
+    percent: 0,
+    price: 24000,
+    previousPrice: 24000,
+    unit: 'kg',
+  },
+  {
+    id: 12,
+    productId: 22,
+    name: 'Arequipe Tradicional',
+    category: 'Lácteos',
+    icon: 'Candy',
+    direction: 'flat',
+    percent: 0,
+    price: 15000,
+    previousPrice: 15000,
+    unit: 'kg',
+  },
+];
+
+/**
+ * Descuentos de la semana — DATOS DEMO ESTÁTICOS.
+ *
+ * A diferencia del tablero, aquí no se repite el producto: cada entrada solo
+ * guarda `productId` y el descuento, y `WeeklyDiscounts` lo cruza con
+ * `products` para sacar nombre, precio, imagen y empresa. Así el precio del
+ * catálogo es la única fuente de verdad y no hay forma de que se desincronicen.
+ *
+ * `daysLeft` son los días que le quedan al descuento, contados desde hoy, y
+ * define también la fecha límite de la semana: el mayor `daysLeft` del arreglo.
+ * `WeeklyDiscounts` deriva las fechas reales de ahí, así que la sección nunca
+ * queda vieja por mucho tiempo que pase el archivo.
+ */
+export const weeklyDiscounts = [
+  { productId: 5, discountPercent: 19, daysLeft: 2 },
+  { productId: 16, discountPercent: 20, daysLeft: 4 },
+  { productId: 21, discountPercent: 20, daysLeft: 1 },
+  { productId: 4, discountPercent: 20, daysLeft: 6 },
+  { productId: 7, discountPercent: 20, daysLeft: 3 },
+  { productId: 15, discountPercent: 20, daysLeft: 5 },
+  { productId: 22, discountPercent: 15, daysLeft: 2 },
+  { productId: 1, discountPercent: 10, daysLeft: 6 },
+];

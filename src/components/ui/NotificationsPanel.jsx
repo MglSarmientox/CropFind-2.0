@@ -19,7 +19,7 @@ export default function NotificationsPanel({ open, notifications, onClose, onMar
       >
         {/* Encabezado */}
         <div className="relative px-5 py-4 bg-gradient-to-r from-green-950 via-green-800 to-green-700 text-white flex items-center gap-3 flex-shrink-0">
-          <div className="absolute inset-0 opacity-30 bg-[radial-gradient(ellipse_at_top_right,rgba(74,222,128,0.4)_0%,transparent_60%)]" />
+          <div className="absolute inset-0 opacity-30 bg-[radial-gradient(ellipse_at_top_right,rgba(155,163,152,0.4)_0%,transparent_60%)]" />
           <div className="relative w-10 h-10 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center flex-shrink-0">
             <Bell className="w-5 h-5" />
             {unread > 0 && (

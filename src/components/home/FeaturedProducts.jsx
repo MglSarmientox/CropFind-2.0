@@ -36,7 +36,7 @@ function ProductCard({ product, onSelect, onEdit, isFeatured = false }) {
       {/* Image area */}
       <div
         className="h-36 relative overflow-hidden"
-        style={isImage(mainImage) ? { backgroundColor: '#f5f5f4' } : { backgroundColor: product.imageBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        style={isImage(mainImage) ? { backgroundColor: '#f4f1ea' } : { backgroundColor: product.imageBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
       >
         {isImage(mainImage) ? (
           <SafeImage src={mainImage} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" fallback="Producto" />

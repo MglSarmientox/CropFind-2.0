@@ -17,7 +17,7 @@ const socialLinks = [
 
 export default function Footer() {
   return (
-    <footer className="bg-green-950 text-green-200 border-t border-green-800/40">
+    <footer className="bg-green-950 text-stone-300 border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main bar */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-3 py-3">
@@ -29,10 +29,10 @@ export default function Footer() {
               className="w-8 h-8 rounded-lg object-cover shadow-md group-hover:scale-105 transition-transform"
             />
             <div className="flex flex-col leading-none">
-              <span className="text-white font-bold text-sm" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                Crop<span className="text-green-400">Find</span>
+              <span className="text-stone-50 font-bold text-sm" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                Crop<span className="text-green-300">Find</span>
               </span>
-              <span className="text-green-600 text-[8px] font-medium tracking-widest uppercase">Centro Comercial Digital</span>
+              <span className="text-stone-500 text-[8px] font-medium tracking-widest uppercase">Centro Comercial Digital</span>
             </div>
           </Link>
 
@@ -42,7 +42,7 @@ export default function Footer() {
               <Link
                 key={to}
                 to={to}
-                className="text-green-400/70 text-xs font-medium hover:text-green-300 transition-colors"
+                className="text-stone-400 text-xs font-medium hover:text-stone-100 transition-colors"
               >
                 {label}
               </Link>
@@ -53,19 +53,19 @@ export default function Footer() {
           <div className="flex items-center gap-4 flex-wrap justify-center">
             <a
               href="mailto:hola@cropfind.co"
-              className="flex items-center gap-1.5 text-green-400/70 text-xs hover:text-green-300 transition-colors"
+              className="flex items-center gap-1.5 text-stone-400 text-xs hover:text-stone-100 transition-colors"
             >
               <Mail className="w-3.5 h-3.5" />
               hola@cropfind.co
             </a>
             <a
               href="tel:+573001234567"
-              className="flex items-center gap-1.5 text-green-400/70 text-xs hover:text-green-300 transition-colors"
+              className="flex items-center gap-1.5 text-stone-400 text-xs hover:text-stone-100 transition-colors"
             >
               <Phone className="w-3.5 h-3.5" />
               +57 300 123 4567
             </a>
-            <span className="hidden lg:flex items-center gap-1.5 text-green-500/50 text-xs">
+            <span className="hidden lg:flex items-center gap-1.5 text-stone-500 text-xs">
               <MapPin className="w-3.5 h-3.5" />
               Bogotá D.C., Colombia
             </span>
@@ -80,7 +80,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="p-2 rounded-lg text-green-400/70 hover:text-white hover:bg-green-900/60 hover:scale-105 active:scale-95 transition-all"
+                className="p-2 rounded-lg text-stone-500 hover:text-stone-50 hover:bg-white/[0.06] hover:scale-105 active:scale-95 transition-all"
               >
                 <Icon className="w-4 h-4" />
               </a>
@@ -89,11 +89,11 @@ export default function Footer() {
         </div>
 
         {/* Bottom line */}
-        <div className="border-t border-green-800/30 py-2 px-1 flex items-center justify-between gap-2">
-          <p className="text-green-500/50 text-[11px]">
+        <div className="border-t border-white/10 py-2 px-1 flex items-center justify-between gap-2">
+          <p className="text-stone-500 text-[11px]">
             © 2026 CropFind. Todos los derechos reservados.
           </p>
-          <p className="text-green-600/40 text-[11px] hidden sm:block">
+          <p className="text-stone-600 text-[11px] hidden sm:block">
             Hecho con 🌱 para el agro colombiano
           </p>
         </div>

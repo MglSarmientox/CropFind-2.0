@@ -83,7 +83,7 @@ export default function CartDrawer({ open, onClose }) {
                 <div key={product.id} className="flex gap-3 p-3 rounded-2xl border border-stone-100 bg-stone-50/50">
                   <div
                     className="w-14 h-14 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0"
-                    style={isImage(product.cover || product.photos?.[0] || product.image) ? { backgroundColor: '#f5f5f4' } : { backgroundColor: product.imageBg }}
+                    style={isImage(product.cover || product.photos?.[0] || product.image) ? { backgroundColor: '#f4f1ea' } : { backgroundColor: product.imageBg }}
                   >
                     {isImage(product.cover || product.photos?.[0] || product.image) ? (
                       <SafeImage

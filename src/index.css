@@ -6,37 +6,271 @@
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
 
-  --color-agro-950: #021a0a;
-  --color-agro-900: #052e16;
-  --color-agro-800: #0a4f26;
-  --color-agro-700: #166534;
-  --color-agro-600: #15803d;
-  --color-agro-500: #16a34a;
-  --color-agro-400: #22c55e;
-  --color-agro-300: #4ade80;
-  --color-agro-200: #bbf7d0;
-  --color-agro-100: #dcfce7;
-  --color-agro-50:  #f0fdf4;
+  /* ─────────────────────────────────────────────────────────────
+     PALETA AGRO REFINADA — salvia casi-gris sobre base crema
+     El verde ya no grita: se desaturó hasta quedar en un salvia
+     grisáceo. La base es crema/arena y la arcilla da calidez.
+     Se sobreescriben los nombres por defecto de Tailwind para que
+     todo el front cambie de color sin tocar ningún componente.
+     ───────────────────────────────────────────────────────────── */
 
-  --color-earth-600: #92400e;
-  --color-earth-500: #b45309;
-  --color-earth-400: #d97706;
-  --color-earth-300: #f59e0b;
-  --color-earth-200: #fcd34d;
-  --color-earth-100: #fef3c7;
-  --color-earth-50:  #fffbeb;
+  /* Escala agro (salvia grisada) — fuente canónica */
+  --color-agro-50:  #f6f7f5;
+  --color-agro-100: #eceeeb;
+  --color-agro-200: #dde0db;
+  --color-agro-300: #c3c8c1;
+  --color-agro-400: #9ba398;
+  --color-agro-500: #6b786d;
+  --color-agro-600: #56635a;
+  --color-agro-700: #46514a;
+  --color-agro-800: #3a423c;
+  --color-agro-900: #2f3630;
+  --color-agro-950: #1c201d;
 
-  --color-stone-950: #0c0a09;
-  --color-stone-900: #1c1917;
-  --color-stone-800: #292524;
-  --color-stone-700: #44403c;
-  --color-stone-600: #57534e;
-  --color-stone-500: #78716c;
-  --color-stone-400: #a8a29e;
-  --color-stone-300: #d6d3d1;
-  --color-stone-200: #e7e5e4;
-  --color-stone-100: #f5f5f4;
-  --color-stone-50:  #fafaf9;
+  /* Escala earth (arcilla / terracota refinada) */
+  --color-earth-50:  #fbf7f1;
+  --color-earth-100: #f5ecdd;
+  --color-earth-200: #ead8bd;
+  --color-earth-300: #dabd93;
+  --color-earth-400: #c69d6c;
+  --color-earth-500: #b08250;
+  --color-earth-600: #936742;
+  --color-earth-700: #775137;
+  --color-earth-800: #60422f;
+  --color-earth-900: #503729;
+  --color-earth-950: #2f1f18;
+
+  /* Escala stone (crema / arena) — base del sitio */
+  --color-stone-50:  #faf8f4;
+  --color-stone-100: #f4f1ea;
+  --color-stone-200: #e9e4d9;
+  --color-stone-300: #dad3c4;
+  --color-stone-400: #b0a794;
+  --color-stone-500: #7c7466;
+  --color-stone-600: #625b4f;
+  --color-stone-700: #4c473d;
+  --color-stone-800: #38342c;
+  --color-stone-900: #26231d;
+  --color-stone-950: #171512;
+
+  /* green → salvia grisada */
+  --color-green-50:  #f6f7f5;
+  --color-green-100: #eceeeb;
+  --color-green-200: #dde0db;
+  --color-green-300: #c3c8c1;
+  --color-green-400: #9ba398;
+  --color-green-500: #6b786d;
+  --color-green-600: #56635a;
+  --color-green-700: #46514a;
+  --color-green-800: #3a423c;
+  --color-green-900: #2f3630;
+  --color-green-950: #1c201d;
+
+  /* emerald → salvia (estados de éxito) */
+  --color-emerald-50:  #f3f6f3;
+  --color-emerald-100: #e5ece6;
+  --color-emerald-200: #cddace;
+  --color-emerald-300: #adc0ae;
+  --color-emerald-400: #879c88;
+  --color-emerald-500: #6a8069;
+  --color-emerald-600: #526853;
+  --color-emerald-700: #435344;
+  --color-emerald-800: #374438;
+  --color-emerald-900: #2d3730;
+  --color-emerald-950: #191f1a;
+
+  /* lime → oliva grisáceo */
+  --color-lime-50:  #f6f7f1;
+  --color-lime-100: #eaeee0;
+  --color-lime-200: #d5ddc4;
+  --color-lime-300: #b6c3a1;
+  --color-lime-400: #97a785;
+  --color-lime-500: #7b8b6c;
+  --color-lime-600: #616e57;
+  --color-lime-700: #4e5846;
+  --color-lime-800: #3f4738;
+  --color-lime-900: #343b2f;
+  --color-lime-950: #1c2018;
+
+  /* amber → arcilla */
+  --color-amber-50:  #fbf7f1;
+  --color-amber-100: #f5ecdd;
+  --color-amber-200: #ead8bd;
+  --color-amber-300: #dabd93;
+  --color-amber-400: #c69d6c;
+  --color-amber-500: #b08250;
+  --color-amber-600: #936742;
+  --color-amber-700: #775137;
+  --color-amber-800: #60422f;
+  --color-amber-900: #503729;
+  --color-amber-950: #2f1f18;
+
+  /* yellow → miel apagado */
+  --color-yellow-50:  #fbf8ee;
+  --color-yellow-100: #f5efd6;
+  --color-yellow-200: #eadfae;
+  --color-yellow-300: #dcca82;
+  --color-yellow-400: #c9b264;
+  --color-yellow-500: #b1984e;
+  --color-yellow-600: #917b41;
+  --color-yellow-700: #726036;
+  --color-yellow-800: #5c4e2e;
+  --color-yellow-900: #4b4027;
+  --color-yellow-950: #2a2414;
+
+  /* orange → terracota apagada */
+  --color-orange-50:  #fdf5ef;
+  --color-orange-100: #f8e8db;
+  --color-orange-200: #f0ceb6;
+  --color-orange-300: #e5b091;
+  --color-orange-400: #d6946f;
+  --color-orange-500: #c67a58;
+  --color-orange-600: #a96247;
+  --color-orange-700: #884d3a;
+  --color-orange-800: #6e4032;
+  --color-orange-900: #5b352b;
+  --color-orange-950: #301c17;
+
+  /* red → ladrillo */
+  --color-red-50:  #fdf3f2;
+  --color-red-100: #fae6e4;
+  --color-red-200: #f4d0cc;
+  --color-red-300: #e9b3ac;
+  --color-red-400: #d98f86;
+  --color-red-500: #c47065;
+  --color-red-600: #a6554c;
+  --color-red-700: #87443e;
+  --color-red-800: #6d3a36;
+  --color-red-900: #5a332f;
+  --color-red-950: #321917;
+
+  /* rose → ladrillo rosado */
+  --color-rose-50:  #fdf4f3;
+  --color-rose-100: #fae7e5;
+  --color-rose-200: #f5d4d1;
+  --color-rose-300: #ecbab6;
+  --color-rose-400: #dd968f;
+  --color-rose-500: #c8756d;
+  --color-rose-600: #a85a53;
+  --color-rose-700: #874842;
+  --color-rose-800: #6d3d39;
+  --color-rose-900: #5b3531;
+  --color-rose-950: #331a18;
+
+  /* blue → pizarra (información) */
+  --color-blue-50:  #f3f5f7;
+  --color-blue-100: #e5ebf0;
+  --color-blue-200: #ced9e2;
+  --color-blue-300: #abbfce;
+  --color-blue-400: #849eb0;
+  --color-blue-500: #678396;
+  --color-blue-600: #526a7b;
+  --color-blue-700: #445866;
+  --color-blue-800: #3a4a56;
+  --color-blue-900: #323f48;
+  --color-blue-950: #1b242a;
+
+  /* sky → cielo apagado */
+  --color-sky-50:  #f2f6f8;
+  --color-sky-100: #e3edf2;
+  --color-sky-200: #cadce6;
+  --color-sky-300: #a7c5d5;
+  --color-sky-400: #80a7bd;
+  --color-sky-500: #638ba4;
+  --color-sky-600: #4e7087;
+  --color-sky-700: #40596e;
+  --color-sky-800: #364a5a;
+  --color-sky-900: #2e3f4b;
+  --color-sky-950: #18222a;
+
+  /* teal → verde azulado suave */
+  --color-teal-50:  #f1f6f5;
+  --color-teal-100: #e1ebe8;
+  --color-teal-200: #c8dad6;
+  --color-teal-300: #a5c2bb;
+  --color-teal-400: #7fa69c;
+  --color-teal-500: #628a80;
+  --color-teal-600: #4d6d66;
+  --color-teal-700: #3f5751;
+  --color-teal-800: #344741;
+  --color-teal-900: #2c3a36;
+  --color-teal-950: #16201e;
+
+  /* purple → ciruela apagada */
+  --color-purple-50:  #f6f5f7;
+  --color-purple-100: #eceaf0;
+  --color-purple-200: #dbd7e3;
+  --color-purple-300: #c1bad0;
+  --color-purple-400: #a49ab6;
+  --color-purple-500: #877e9b;
+  --color-purple-600: #6c647f;
+  --color-purple-700: #575066;
+  --color-purple-800: #474252;
+  --color-purple-900: #3b3744;
+  --color-purple-950: #221f28;
+
+  /* indigo */
+  --color-indigo-50:  #f3f4f7;
+  --color-indigo-100: #e8eaf1;
+  --color-indigo-200: #d3d6e4;
+  --color-indigo-300: #b3b9d0;
+  --color-indigo-400: #919ab9;
+  --color-indigo-500: #7580a2;
+  --color-indigo-600: #5e6786;
+  --color-indigo-700: #4d546d;
+  --color-indigo-800: #414659;
+  --color-indigo-900: #383b49;
+  --color-indigo-950: #1f212a;
+
+  /* violet */
+  --color-violet-50:  #f6f5f7;
+  --color-violet-100: #eceaf0;
+  --color-violet-200: #dbd7e3;
+  --color-violet-300: #c1bad0;
+  --color-violet-400: #a49ab6;
+  --color-violet-500: #877e9b;
+  --color-violet-600: #6c647f;
+  --color-violet-700: #575066;
+  --color-violet-800: #474252;
+  --color-violet-900: #3b3744;
+  --color-violet-950: #221f28;
+
+  /* slate / zinc / neutral → crema arena */
+  --color-slate-50:  #faf8f4;
+  --color-slate-100: #f4f1ea;
+  --color-slate-200: #e9e4d9;
+  --color-slate-300: #dad3c4;
+  --color-slate-400: #b0a794;
+  --color-slate-500: #7c7466;
+  --color-slate-600: #625b4f;
+  --color-slate-700: #4c473d;
+  --color-slate-800: #38342c;
+  --color-slate-900: #26231d;
+  --color-slate-950: #171512;
+
+  --color-zinc-50:  #faf8f4;
+  --color-zinc-100: #f4f1ea;
+  --color-zinc-200: #e9e4d9;
+  --color-zinc-300: #dad3c4;
+  --color-zinc-400: #b0a794;
+  --color-zinc-500: #7c7466;
+  --color-zinc-600: #625b4f;
+  --color-zinc-700: #4c473d;
+  --color-zinc-800: #38342c;
+  --color-zinc-900: #26231d;
+  --color-zinc-950: #171512;
+
+  --color-neutral-50:  #faf8f4;
+  --color-neutral-100: #f4f1ea;
+  --color-neutral-200: #e9e4d9;
+  --color-neutral-300: #dad3c4;
+  --color-neutral-400: #b0a794;
+  --color-neutral-500: #7c7466;
+  --color-neutral-600: #625b4f;
+  --color-neutral-700: #4c473d;
+  --color-neutral-800: #38342c;
+  --color-neutral-900: #26231d;
+  --color-neutral-950: #171512;
 }
 
 * {
@@ -53,26 +287,28 @@ body {
   color: var(--color-stone-900);
   margin: 0;
   padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* Glassmorphism utility */
 .glass {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .glass-light {
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.72);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(38, 35, 29, 0.06);
 }
 
 /* Gradient text */
 .gradient-text {
-  background: linear-gradient(135deg, #4ade80 0%, #22c55e 40%, #f59e0b 100%);
+  background: linear-gradient(135deg, #c3c8c1 0%, #6b786d 45%, #c69d6c 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -84,7 +320,7 @@ body {
 }
 .card-hover:hover {
   transform: translateY(-4px);
-  box-shadow: 0 20px 40px rgba(5, 46, 22, 0.12);
+  box-shadow: 0 20px 40px rgba(38, 35, 29, 0.09);
 }
 
 /* Custom scrollbar */
@@ -92,14 +328,14 @@ body {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f0fdf4;
+  background: #f4f1ea;
 }
 ::-webkit-scrollbar-thumb {
-  background: #16a34a;
+  background: #c3c8c1;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #15803d;
+  background: #9ba398;
 }
 
 /* Shimmer animation */
@@ -186,9 +422,9 @@ body {
   animation: blob-float 16s ease-in-out infinite;
 }
 
-@keyframes pulse-green {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
-  50% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+@keyframes pulse-accent {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(155, 163, 152, 0.5); }
+  50% { box-shadow: 0 0 0 8px rgba(155, 163, 152, 0); }
 }
 
 .animate-float {
@@ -196,7 +432,7 @@ body {
 }
 
 .pulse-green {
-  animation: pulse-green 2s ease-in-out infinite;
+  animation: pulse-accent 2s ease-in-out infinite;
 }
 
 /* Infinite carousel marquee */
@@ -207,4 +443,47 @@ body {
 
 .animate-marquee {
   animation: marquee 48s linear infinite;
+}
+
+/* Tablero de precios del agro: cinta continua que se detiene al hover o al
+   enfocar cualquier control, y que además respeta prefers-reduced-motion.
+   El estado pausado manual llega por data-paused para no pelear con la
+   pseudoclase :hover en el estilo inline del componente. */
+.ticker-track {
+  animation: marquee var(--ticker-duration, 40s) linear infinite;
+  will-change: transform;
+}
+.ticker-root:hover .ticker-track,
+.ticker-root:focus-within .ticker-track,
+.ticker-track[data-paused='true'] {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+     000h by Cojeev (subconjunto) — importado al final a proposito:
+     el orden importa porque los utilitarios de Tailwind viven en
+     capas que cualquier selector sin capa pisa sin importar donde
+     se declare la regla.
+     ───────────────────────────────────────────────────────────── */
+
+@import './components/cojeev/cojeev.css';
+
+/* ─────────────────────────────────────────────────────────────
+     MOTION — utilidades compartidas para animaciones finas
+     ───────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

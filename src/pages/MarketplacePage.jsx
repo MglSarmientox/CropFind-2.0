@@ -13,6 +13,9 @@ import Reveal from '../components/ui/Reveal';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { buildMonthlyRanking } from '../utils/monthlyRanking';
 import ProductMarketSection from '../components/market/ProductMarketSection';
+import WeeklyDiscounts from '../components/market/WeeklyDiscounts';
+import PriceTicker from '../components/home/PriceTicker';
+import ProductDetailModal from '../components/ui/ProductDetailModal';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -500,7 +503,7 @@ function CompanyDirectorySection({ searchQuery, activeSector, onSectorChange }) 
               className={`group relative flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold uppercase tracking-[0.08em] border-[3px] border-dashed transition-all shadow-sm ${
                 verifiedOnly
                   ? 'border-green-500 bg-gradient-to-r from-green-50 to-emerald-50 text-green-700 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.9)]'
-                  : 'border-amber-300 bg-gradient-to-r from-amber-50 via-white to-green-50 text-stone-700 hover:border-green-400 hover:shadow-[inset_0_0_0_2px_rgba(22,163,74,0.15)]'
+                  : 'border-amber-300 bg-gradient-to-r from-amber-50 via-white to-green-50 text-stone-700 hover:border-green-400 hover:shadow-[inset_0_0_0_2px_rgba(120,133,122,0.15)]'
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -695,6 +698,7 @@ export default function MarketplacePage() {
   const [activeTab, setActiveTab] = useState(() => (searchParams.get('sector') || searchParams.get('search') ? 'empresas' : 'productos'));
   const [productCategory, setProductCategory] = useState('Todos');
   const [sortBy, setSortBy] = useState('recomendados');
+  const [discountProduct, setDiscountProduct] = useState(null);
 
   // Top 20 del ranking mensual (solo verificadas)
   const destacadas = useMemo(
@@ -728,7 +732,7 @@ export default function MarketplacePage() {
         {/* Fondo animado */}
         <div
           className="absolute inset-0 opacity-60 animate-gradient"
-          style={{ background: 'linear-gradient(120deg, #052e16 0%, #065f46 30%, #166534 55%, #0a4f26 80%, #052e16 100%)' }}
+          style={{ background: 'linear-gradient(120deg, #2f3630 0%, #374438 30%, #3a423c 55%, #3a423c 80%, #2f3630 100%)' }}
         />
         <div className="absolute -top-16 -left-16 w-72 h-72 rounded-full bg-green-500/20 blur-3xl animate-blob" />
         <div className="absolute top-6 right-0 w-80 h-80 rounded-full bg-amber-500/10 blur-3xl animate-blob" style={{ animationDelay: '-6s' }} />
@@ -799,15 +803,23 @@ export default function MarketplacePage() {
         </div>
       </div>
 
+      {/* ══ TABLERO DE PRECIOS (inicio y abajo, como en la home) ══════════════ */}
+      <PriceTicker />
+
       {/* ══ MERCADO: PRODUCTOS ═══════════════════════════════════════════════ */}
       {activeTab === 'productos' ? (
-        <ProductMarketSection
-          searchQuery={searchQuery}
-          category={productCategory}
-          onCategoryChange={setProductCategory}
-          sort={sortBy}
-          onSortChange={setSortBy}
-        />
+        <>
+          <ProductMarketSection
+            searchQuery={searchQuery}
+            category={productCategory}
+            onCategoryChange={setProductCategory}
+            sort={sortBy}
+            onSortChange={setSortBy}
+          />
+
+          {/* ══ DESCUENTOS DE LA SEMANA (abajo de los productos) ═════════════ */}
+          <WeeklyDiscounts onSelect={setDiscountProduct} />
+        </>
       ) : (
         <>
           {/* ══ RED DE PROVEEDORES Y EMPRESAS DEL AGRO (INICIO) ═════════════== */}
@@ -833,6 +845,12 @@ export default function MarketplacePage() {
           )}
         </>
       )}
+
+      {/* ══ DETALLE DEL PRODUCTO EN DESCUENTO ════════════════════════════════ */}
+      <ProductDetailModal
+        product={discountProduct}
+        onClose={() => setDiscountProduct(null)}
+      />
     </main>
   );
 }

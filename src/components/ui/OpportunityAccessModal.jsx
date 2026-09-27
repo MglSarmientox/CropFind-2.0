@@ -21,7 +21,7 @@ export default function OpportunityAccessModal({ reason, onClose, onLogin, onReg
         {reason === 'login' ? (
           <>
             <div className="relative bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 px-6 py-8 text-center">
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,rgba(34,197,94,0.2)_0%,transparent_70%)]" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,rgba(120,133,122,0.2)_0%,transparent_70%)]" />
               <div className="relative">
                 <div className="w-14 h-14 mx-auto rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center mb-4">
                   <Lock className="w-7 h-7 text-green-300" />
