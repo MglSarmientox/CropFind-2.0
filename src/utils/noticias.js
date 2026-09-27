@@ -1,11 +1,13 @@
 // ── Helpers puros para Noticias Agroindustriales ──────────────
 // Funciones sin estado ni dependencias de red: convierten filas de
 // `noticias_agricolas` al contrato NoticiaAgricola y formatean fechas.
+import { DEFAULT_NEWS_IMAGE } from '../types/noticias';
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const CATEGORY_FALLBACK = 'General';
+const HTTP_URL = /^https?:\/\//i;
 
 /** Devuelve el primer texto no vacío de los candidatos recibidos. */
 function firstText(...values) {
@@ -30,6 +32,17 @@ function toTimestamp(value) {
   if (!value) return null;
   const time = Date.parse(value);
   return Number.isNaN(time) ? null : time;
+}
+
+/**
+ * Garantiza una URL de imagen utilizable: si el valor no es un string con
+ * protocolo http/https (null, vacío, ruta local o base64 sin prefijo) devuelve
+ * la imagen de respaldo del agro.
+ * @param {string | null | undefined} value
+ * @returns {string} URL http/https.
+ */
+function normalizeImageUrl(value) {
+  return typeof value === 'string' && HTTP_URL.test(value.trim()) ? value.trim() : DEFAULT_NEWS_IMAGE;
 }
 
 /**
@@ -92,7 +105,7 @@ export function mapNoticiaRow(row, index = 0) {
     category: firstText(row.categoria, row.category, row.seccion) || CATEGORY_FALLBACK,
     title,
     summary: firstText(row.resumen, row.summary, row.bajada, row.extracto),
-    image: firstText(row.imagen_url, row.image_url, row.imagen, row.image, row.foto),
+    image: normalizeImageUrl(firstText(row.imagen_url, row.image_url, row.imagen, row.image, row.foto)),
     publishedAt: toTimestamp(publishedAtRaw) === null ? '' : publishedAtRaw,
     date: formatRelativeDate(publishedAtRaw) || publishedAtRaw,
     source: firstText(row.fuente, row.source, row.medio),
