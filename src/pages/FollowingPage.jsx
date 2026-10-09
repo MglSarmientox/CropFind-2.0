@@ -1,7 +1,7 @@
 import { useFollow } from '../context/FollowContext';
 import { companies } from '../data/mockData';
 import { useNavigate } from 'react-router-dom';
-import { Heart, Search, Filter } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import VerificationBadge from '../components/ui/VerificationBadge';
 
 function FollowedCompanyCard({ company }) {
@@ -20,7 +20,7 @@ function FollowedCompanyCard({ company }) {
         {/* Avatar */}
         <div className="w-16 h-16 -mt-8 rounded-xl border-4 shadow-lg overflow-hidden flex items-center justify-center bg-white relative z-10" style={{ borderColor: company.logoColor }}>
           {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
-            <img src={company.logo} alt={company.name} className="w-full h-full object-cover" />
+            <img src={company.logo} alt={company.name} width={64} height={64} loading="lazy" decoding="async" className="w-full h-full object-cover" />
           ) : (
             <span className="text-3xl">{company.logo}</span>
           )}

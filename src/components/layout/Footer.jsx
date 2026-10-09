@@ -26,6 +26,10 @@ export default function Footer() {
             <img
               src="/CropFind%20Logo.png"
               alt="CropFind"
+              width={421}
+              height={530}
+              loading="lazy"
+              decoding="async"
               className="w-8 h-8 rounded-lg object-cover shadow-md group-hover:scale-105 transition-transform"
             />
             <div className="flex flex-col leading-none">

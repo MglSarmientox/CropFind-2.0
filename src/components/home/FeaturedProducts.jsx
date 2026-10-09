@@ -39,7 +39,7 @@ function ProductCard({ product, onSelect, onEdit, isFeatured = false }) {
         style={isImage(mainImage) ? { backgroundColor: '#f4f1ea' } : { backgroundColor: product.imageBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
       >
         {isImage(mainImage) ? (
-          <SafeImage src={mainImage} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" fallback="Producto" />
+          <SafeImage src={mainImage} alt={product.name} width={800} height={600} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" fallback="Producto" />
         ) : (
           <span className="text-5xl group-hover:scale-110 transition-transform duration-300 drop-shadow-sm">{mainImage}</span>
         )}
@@ -208,7 +208,7 @@ export default function FeaturedProducts() {
               {/* Emoji producto (marca de agua) */}
               <div className="absolute -right-4 -bottom-10 text-[11rem] leading-none opacity-15 select-none pointer-events-none">
                 {typeof spot.product.image === 'string' && (spot.product.image.startsWith('http://') || spot.product.image.startsWith('https://')) ? (
-                  <img src={spot.product.image} alt={spot.product.name} className="w-40 h-40 object-cover rounded-2xl opacity-70 shadow-lg" />
+                  <img src={spot.product.image} alt={spot.product.name} width={160} height={160} loading="lazy" decoding="async" className="w-40 h-40 object-cover rounded-2xl opacity-70 shadow-lg" />
                 ) : (
                   spot.product.image
                 )}
@@ -316,7 +316,7 @@ export default function FeaturedProducts() {
                         className="w-11 h-11 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 overflow-hidden"
                         style={{ backgroundColor: p.imageBg }}
                       >
-                        {isImage ? <img src={p.image} alt={p.name} className="w-full h-full object-cover" /> : p.image}
+                        {isImage ? <img src={p.image} alt={p.name} width={44} height={44} loading="lazy" decoding="async" className="w-full h-full object-cover" /> : p.image}
                       </span>
                       <span className="flex-1 min-w-0">
                         <span className="block text-xs font-semibold text-stone-800 truncate group-hover/row:text-green-700 transition-colors">

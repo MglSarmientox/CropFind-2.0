@@ -57,7 +57,7 @@ function NoticiaCard({ noticia, onSelect }) {
   return (
     <article className="group flex flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
       <div className="h-56 overflow-hidden bg-stone-200">
-        <SafeImage src={noticia.image} alt={noticia.title} loading="lazy" decoding="async" fallbackSrc={DEFAULT_NEWS_IMAGE} fallback="Noticia" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        <SafeImage src={noticia.image} alt={noticia.title} width={1200} height={800} loading="lazy" decoding="async" fallbackSrc={DEFAULT_NEWS_IMAGE} fallback="Noticia" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
       </div>
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-3">
@@ -82,7 +82,7 @@ function NoticiaDestacada({ noticia, onClose }) {
     <article className="mb-8 overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-lg">
       <div className="grid md:grid-cols-2">
         <div className="h-64 bg-stone-200 md:h-full">
-          <SafeImage src={noticia.image} alt={noticia.title} fallbackSrc={DEFAULT_NEWS_IMAGE} fallback="Noticia" className="h-full w-full object-cover" />
+          <SafeImage src={noticia.image} alt={noticia.title} width={1200} height={800} loading="lazy" decoding="async" fallbackSrc={DEFAULT_NEWS_IMAGE} fallback="Noticia" className="h-full w-full object-cover" />
         </div>
         <div className="relative p-6 sm:p-8">
           <button

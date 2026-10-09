@@ -125,7 +125,7 @@ export default function EditProfileModal({ user, profile, media, onClose, onSave
               <div className="flex-shrink-0">
                 <div className="w-20 h-20 rounded-2xl border-2 border-stone-200 bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center overflow-hidden relative">
                   {previewLogo ? (
-                    <img src={previewLogo} alt="Logo" className="w-full h-full object-cover" />
+                    <img src={previewLogo} alt="Logo" width={80} height={80} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   ) : (
                     <span className="text-4xl">🏷️</span>
                   )}

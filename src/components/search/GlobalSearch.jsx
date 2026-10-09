@@ -76,7 +76,7 @@ export default function GlobalSearch({ query, onNavigate, maxItems = 4, compact 
               <button key={p.id} onClick={() => go(`/marketplace?search=${encodeURIComponent(q)}&product=${p.id}`)} className={rowClass}>
                 <span className="w-9 h-9 rounded-xl flex items-center justify-center text-lg flex-shrink-0 overflow-hidden" style={{ backgroundColor: p.imageBg }}>
                   {isRealImage(p.cover) || isRealImage(p.photos?.[0]) || isRealImage(p.image) ? (
-                    <SafeImage src={p.cover || p.photos?.[0] || p.image} alt={p.name} className="w-full h-full object-cover" fallback="Producto" />
+                    <SafeImage src={p.cover || p.photos?.[0] || p.image} alt={p.name} width={36} height={36} loading="lazy" decoding="async" className="w-full h-full object-cover" fallback="Producto" />
                   ) : (
                     <span className="text-sm font-bold text-stone-500">{p.category?.slice(0, 2)}</span>
                   )}
@@ -103,7 +103,7 @@ export default function GlobalSearch({ query, onNavigate, maxItems = 4, compact 
               <button key={c.id} onClick={() => go(`/empresa/${c.slug}`)} className={rowClass}>
                 <span className="w-9 h-9 rounded-xl flex items-center justify-center text-lg bg-stone-50 flex-shrink-0 overflow-hidden">
                   {isRealImage(c.logo) ? (
-                    <img src={c.logo} alt={c.name} className="w-full h-full object-cover" />
+                    <img src={c.logo} alt={c.name} width={36} height={36} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   ) : (
                     <span className="text-lg">{c.logo}</span>
                   )}

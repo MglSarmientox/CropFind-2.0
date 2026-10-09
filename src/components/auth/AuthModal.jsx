@@ -368,6 +368,9 @@ export default function AuthModal({ onAuthenticated }) {
             <img
               src="/CropFind%20Logo.png"
               alt="CropFind"
+              width={421}
+              height={530}
+              decoding="async"
               className="w-9 h-9 rounded-xl object-cover shadow-md"
             />
             <div>

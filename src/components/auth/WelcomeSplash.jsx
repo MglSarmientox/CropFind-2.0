@@ -23,6 +23,9 @@ export default function WelcomeSplash({ user, isNew = false, onContinue }) {
         <img
           src="/CropFind%20Logo.png"
           alt="CropFind"
+          width={421}
+          height={530}
+          decoding="async"
           className="w-16 h-16 rounded-3xl object-cover shadow-2xl shadow-black/30 mb-5 animate-float"
         />
 

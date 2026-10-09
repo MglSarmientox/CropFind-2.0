@@ -89,6 +89,10 @@ export default function CartDrawer({ open, onClose }) {
                       <SafeImage
                         src={product.cover || product.photos?.[0] || product.image}
                         alt={product.name}
+                        width={56}
+                        height={56}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                         fallback="Producto"
                       />
