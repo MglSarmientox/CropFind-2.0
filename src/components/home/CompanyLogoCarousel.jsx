@@ -30,8 +30,8 @@ const cardVariants = {
 export default function CompanyLogoCarousel() {
   const [perView, setPerView] = useState(3);
   const navigate = useNavigate();
-  const { index, snap, logical, width, next, prev, goTo, trackProps, sectionProps } =
-    useInfiniteCarousel({ total: TOTAL, perView, autoplayMs: 4500 });
+  const { index, snap, width, next, prev, goTo, trackProps } =
+    useInfiniteCarousel({ total: TOTAL, perView, autoplay: true, autoplayMs: 3200, autoplayDirection: 1 });
 
   useEffect(() => {
     const measure = () => setPerView(perViewFor(window.innerWidth));
@@ -45,7 +45,6 @@ export default function CompanyLogoCarousel() {
       id="empresas-carousel"
       aria-labelledby="companies-carousel-title"
       className="relative overflow-hidden bg-white py-20 sm:py-24"
-      {...sectionProps}
     >
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_25%,rgba(155,163,152,0.10)_0%,transparent_58%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_80%,rgba(198,157,108,0.10)_0%,transparent_55%)]" />
@@ -77,13 +76,6 @@ export default function CompanyLogoCarousel() {
               Ver todas las empresas
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </button>
-            <span className="hidden text-sm font-semibold tabular-nums text-agro-400 sm:inline">
-              <span className="text-agro-800">
-                {String(logical + 1).padStart(2, '0')}
-              </span>
-              {' / '}
-              {String(TOTAL).padStart(2, '0')}
-            </span>
             <div className="flex items-center gap-2">
               <button
                 onClick={prev}
@@ -124,71 +116,65 @@ export default function CompanyLogoCarousel() {
                   variants={cardVariants}
                   initial="hidden"
                   whileInView="show"
+                  whileTap={{ scale: 0.995 }}
+                  transition={{ y: { duration: 0.25, ease: "easeOut" }, scale: { duration: 0.15 } }}
                   viewport={{ once: true, amount: 0.2 }}
-                  onClick={() => goTo(i)}
-                  className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-agro-200 bg-white transition-all duration-500 hover:-translate-y-1 hover:border-agro-300 hover:shadow-xl hover:shadow-agro-900/10"
+                  onClick={() => navigate(`/empresa/${company.slug}`)}
+                  className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-white/10 bg-white shadow-lg will-change-transform"
                 >
-                  {/* Logo */}
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-agro-50">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden">
                     <SafeImage
                       src={company.logo}
                       alt={company.name}
-                      className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]"
+                      width={400}
+                      height={300}
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-[cubic-bezier(0.25,0.1,0.25,1)] group-hover:scale-110"
                       fallback="Logo"
                     />
-                    <span className="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-agro-700 backdrop-blur-md">
+                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/20 to-transparent" />
+                    <span className="absolute left-3 top-3 rounded-full border border-white/30 bg-white/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm backdrop-blur-md">
                       {company.sector}
                     </span>
                   </div>
-
-                  {/* Datos */}
-                  <div className="flex flex-1 flex-col p-5">
-                    <h3 className="font-display text-lg font-bold leading-snug text-agro-900">
-                      {company.name}
-                    </h3>
-                    <p className="mt-1.5 flex items-center gap-1.5 text-xs text-agro-500">
-                      <MapPin className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-                      <span className="truncate">{company.location}</span>
-                    </p>
-
-                    <div className="mt-4 flex items-center gap-3 border-t border-agro-100 pt-4">
-                      {company.verified && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-agro-100 px-2 py-1 text-[10px] font-semibold text-agro-700">
-                          Verificada
-                        </span>
-                      )}
-                      <span className="text-[11px] text-agro-500">
-                        {company.stats?.products ?? 0} productos
-                      </span>
+                  <div className="absolute inset-x-0 bottom-0 translate-y-[calc(100%-5rem)] transform-gpu p-4 transition-transform duration-500 ease-out group-hover:translate-y-0 sm:p-5">
+                    <div className="relative overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-4 shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop-blur-xl before:absolute before:inset-0 before:bg-gradient-to-br before:from-white/20 before:via-white/5 before:to-transparent before:opacity-0 before:transition-opacity before:duration-500 group-hover:before:opacity-100 after:absolute after:-inset-px after:rounded-2xl after:bg-gradient-to-r after:from-emerald-400/30 after:via-transparent after:to-lime-400/30 after:opacity-0 after:blur-sm after:transition-opacity after:duration-500 group-hover:after:opacity-100 sm:p-5">
+                      <div className="relative z-10">
+                        <h3 className="line-clamp-1 font-display text-base font-bold text-white drop-shadow-sm sm:text-lg">
+                          {company.name}
+                        </h3>
+                        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-white/80">
+                          <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
+                          <span className="truncate">{company.location}</span>
+                        </p>
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          {company.verified && (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/50 bg-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+                              Verificada
+                            </span>
+                          )}
+                          <span className="inline-flex items-center rounded-full border border-white/30 bg-white/20 px-2 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-md">
+                            {company.stats?.products ?? 0} productos
+                          </span>
+                        </div>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); navigate(`/empresa/${company.slug}`); }}
+                          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500/90 to-lime-500/90 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-emerald-500/30 backdrop-blur-sm transition-all duration-300 hover:from-emerald-400 hover:to-lime-400 hover:shadow-emerald-400/40 active:scale-[0.995]"
+                        >
+                          Ver tienda
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
-
-                    <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-xs font-semibold text-agro-700 transition-colors group-hover:text-agro-900">
-                      Ver tienda
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
-                    </span>
                   </div>
                 </motion.article>
+
               </div>
             ))}
           </motion.div>
         </div>
 
-        <div className="mt-8 flex items-center gap-2">
-          {companies.map((company, i) => (
-            <button
-              key={company.id}
-              onClick={() => goTo(i)}
-              aria-label={`Ir a ${company.name}`}
-              className="group flex-1 py-2"
-            >
-              <span
-                className={`block h-[3px] rounded-full transition-all duration-500 ${
-                  i === logical ? 'bg-agro-800' : 'bg-agro-200 group-hover:bg-agro-300'
-                }`}
-              />
-            </button>
-          ))}
-        </div>
       </div>
     </section>
   );
