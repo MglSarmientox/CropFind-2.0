@@ -73,7 +73,7 @@ export default function GlobalSearch({ query, onNavigate, maxItems = 4, compact 
           <>
             <SectionHeader icon={ShoppingBag} label="Productos" count={productHits.length} color="text-green-600" />
             {productHits.map((p) => (
-              <button key={p.id} onClick={() => go(`/marketplace?search=${encodeURIComponent(q)}&product=${p.id}`)} className={rowClass}>
+              <button type="button" key={p.id} onClick={() => go(`/empresas?search=${encodeURIComponent(q)}&product=${p.id}`)} className={rowClass}>
                 <span className="w-9 h-9 rounded-xl flex items-center justify-center text-lg flex-shrink-0 overflow-hidden" style={{ backgroundColor: p.imageBg }}>
                   {isRealImage(p.cover) || isRealImage(p.photos?.[0]) || isRealImage(p.image) ? (
                     <SafeImage src={p.cover || p.photos?.[0] || p.image} alt={p.name} width={36} height={36} loading="lazy" decoding="async" className="w-full h-full object-cover" fallback="Producto" />
@@ -100,7 +100,7 @@ export default function GlobalSearch({ query, onNavigate, maxItems = 4, compact 
           <>
             <SectionHeader icon={Building2} label="Empresas" count={companyHits.length} color="text-amber-500" />
             {companyHits.map((c) => (
-              <button key={c.id} onClick={() => go(`/empresa/${c.slug}`)} className={rowClass}>
+              <button type="button" key={c.id} onClick={() => go(`/empresa/${c.slug}`)} className={rowClass}>
                 <span className="w-9 h-9 rounded-xl flex items-center justify-center text-lg bg-stone-50 flex-shrink-0 overflow-hidden">
                   {isRealImage(c.logo) ? (
                     <img src={c.logo} alt={c.name} width={36} height={36} loading="lazy" decoding="async" className="w-full h-full object-cover" />
@@ -130,7 +130,7 @@ export default function GlobalSearch({ query, onNavigate, maxItems = 4, compact 
           <>
             <SectionHeader icon={TrendingUp} label="Oportunidades" count={opportunityHits.length} color="text-blue-500" />
             {opportunityHits.map((o) => (
-              <button key={o.id} onClick={goToOpportunities} className={rowClass}>
+              <button type="button" key={o.id} onClick={goToOpportunities} className={rowClass}>
                 <span className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-lg flex-shrink-0">🤝</span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold text-stone-800 truncate">{o.title}</span>
@@ -153,7 +153,8 @@ export default function GlobalSearch({ query, onNavigate, maxItems = 4, compact 
             <p className="text-sm font-semibold text-stone-700">No encontramos "{query}"</p>
             <p className="text-xs text-stone-400 mt-1">Prueba con otro término o revisa el Marketplace completo.</p>
             <button
-              onClick={() => go(`/marketplace?search=${encodeURIComponent(q)}`)}
+              type="button"
+              onClick={() => go(`/empresas?search=${encodeURIComponent(q)}`)}
               className="mt-4 text-green-700 font-semibold text-xs hover:underline"
             >
               Ver todos los resultados →
@@ -172,7 +173,8 @@ export default function GlobalSearch({ query, onNavigate, maxItems = 4, compact 
           <div className="flex items-center gap-2 flex-shrink-0">
             {productHits.length > 0 && (
               <button
-                onClick={() => go(`/marketplace?search=${encodeURIComponent(q)}`)}
+                type="button"
+                onClick={() => go(`/empresas?search=${encodeURIComponent(q)}`)}
                 className="text-[11px] font-semibold text-green-700 hover:text-green-600 transition-colors"
               >
                 Ver productos
@@ -180,7 +182,8 @@ export default function GlobalSearch({ query, onNavigate, maxItems = 4, compact 
             )}
             {companyHits.length > 0 && (
               <button
-                onClick={() => go(`/marketplace?tab=empresas&search=${encodeURIComponent(q)}`)}
+                type="button"
+                onClick={() => go(`/empresas?search=${encodeURIComponent(q)}`)}
                 className="text-[11px] font-semibold text-green-700 hover:text-green-600 transition-colors"
               >
                 Ver empresas

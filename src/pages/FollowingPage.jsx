@@ -95,7 +95,7 @@ export default function FollowingPage() {
               Explora el marketplace para descubrir nuevos socios comerciales.
             </p>
             <button 
-              onClick={() => navigate('/marketplace?tab=empresas')}
+              onClick={() => navigate('/empresas')}
               className="px-6 py-2.5 rounded-xl bg-green-700 text-white font-semibold text-sm hover:bg-green-600 transition-colors"
             >
               Explorar Empresas

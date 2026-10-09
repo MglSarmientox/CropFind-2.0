@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 const quickLinks = [
   { label: 'Inicio', to: '/' },
-  { label: 'Marketplace', to: '/marketplace' },
+  { label: 'Marketplace', to: '/empresas' },
   { label: 'Siguiendo', to: '/siguiendo' },
   { label: 'Mi Local', to: '/mi-local' },
 ];
