@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from 'motion/react';
 
 /** Copias consecutivas de la lista. El índice físico avanza libre durante muchos
  * pasos, sin saltos ni reinicios; solo al llegar al final de la pista reapunta al
@@ -18,16 +17,16 @@ export function useInfiniteCarousel({
   total,
   perView,
   lockMs = 520,
-  autoplayMs = 4000,
+  autoplayMs = 3200,
   autoplay = true,
+  autoplayDirection = 1,
 }) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => 0);
   const [snap, setSnap] = useState(false);
   const [locked, setLocked] = useState(false);
-  const [paused, setPaused] = useState(false);
   const pointerStart = useRef(null);
+  const wheelDistance = useRef(0);
   const unlockTimer = useRef(null);
-  const reduceMotion = useReducedMotion();
 
   const loopLength = total * COPIES;
   // Último índice que aún cabe completo en la pista.
@@ -57,21 +56,18 @@ export function useInfiniteCarousel({
       const raw = index + delta;
 
       if (raw < 0) {
-        // El equivalente visual del índice -1 es total - 1 (mismos elementos, misma
-        // posición en pantalla), así que se salta sin transición.
+        // Al ir hacia la izquierda/atrás (elementos moviéndose hacia la derecha visualmente),
+        // colocamos el índice en una copia segura hacia el centro sin snap visible
         setSnap(true);
-        setIndex(total - 1);
+        const wrapped = raw + total;
+        setIndex(wrapped);
         releaseSnap();
         return;
       }
 
       if (raw > maxIndex) {
-        // El equivalente visual de `maxIndex + 1` es `maxIndex + 1 - total`: una
-        // fila menos de lo que aparenta, porque la ventana buscada ya es la
-        // siguiente. Ojo: apuntar a `maxIndex - total` mostraría la MISMA ventana
-        // que ya estaba en pantalla, y la pista se congelaría un paso.
         setSnap(true);
-        setIndex(maxIndex + 1 - total);
+        setIndex(raw - total);
         releaseSnap();
         return;
       }
@@ -84,6 +80,11 @@ export function useInfiniteCarousel({
 
   const next = useCallback(() => step(1), [step]);
   const prev = useCallback(() => step(-1), [step]);
+  const stepRef = useRef(step);
+
+  useEffect(() => {
+    stepRef.current = step;
+  }, [step]);
 
   // Posición lógica dentro del ciclo (0..total-1), la que ven el contador, la
   // barra de progreso y los dots.
@@ -112,10 +113,10 @@ export function useInfiniteCarousel({
   );
 
   useEffect(() => {
-    if (!autoplay || paused || reduceMotion || total < 2) return;
-    const id = setInterval(next, autoplayMs);
+    if (!autoplay || total < 2) return;
+    const id = setInterval(() => stepRef.current(autoplayDirection), autoplayMs);
     return () => clearInterval(id);
-  }, [autoplay, autoplayMs, next, paused, reduceMotion, total]);
+  }, [autoplay, autoplayDirection, autoplayMs, total]);
 
   const handlePointerDown = useCallback((e) => {
     pointerStart.current = e.clientX;
@@ -133,8 +134,20 @@ export function useInfiniteCarousel({
     [next, prev],
   );
 
-  const pause = useCallback(() => setPaused(true), []);
-  const resume = useCallback(() => setPaused(false), []);
+  const handleWheel = useCallback(
+    (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+
+      wheelDistance.current += e.deltaX;
+      if (Math.abs(wheelDistance.current) < 45) return;
+
+      const direction = wheelDistance.current > 0 ? -1 : 1;
+      wheelDistance.current = 0;
+      if (direction > 0) next();
+      else prev();
+    },
+    [next, prev],
+  );
 
   return {
     index,
@@ -149,12 +162,8 @@ export function useInfiniteCarousel({
     trackProps: {
       onPointerDown: handlePointerDown,
       onPointerUp: handlePointerUp,
-    },
-    sectionProps: {
-      onMouseEnter: pause,
-      onMouseLeave: resume,
-      onFocusCapture: pause,
-      onBlurCapture: resume,
+      onPointerCancel: () => { pointerStart.current = null; },
+      onWheel: handleWheel,
     },
   };
 }
