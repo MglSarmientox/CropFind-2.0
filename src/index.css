@@ -483,3 +483,56 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ─────────────────────────────────────────────────────────────
+     TEMA OSCURO DEL MERCADO (scope: solo la página /empresas).
+     El toggle vive en el header compacto de la página y aplica
+     la clase .mercado-dark al <main>.
+     ───────────────────────────────────────────────────────────── */
+.mercado-dark {
+  background-color: #0f1a12;
+  color: #dbe7dd;
+}
+
+.mercado-dark [class~='bg-white'],
+.mercado-dark [class~='bg-stone-50'],
+.mercado-dark [class~='bg-stone-100'],
+.mercado-dark [class='bg-stone-50/70'],
+.mercado-dark [class='bg-stone-50/80'] {
+  background-color: #15221a !important;
+}
+
+.mercado-dark [class*='border-stone'] {
+  border-color: #24372a !important;
+}
+
+.mercado-dark [class*='border-green-200'] {
+  border-color: #2f4d39 !important;
+}
+
+.mercado-dark [class*='text-stone-800'],
+.mercado-dark [class*='text-stone-900'],
+.mercado-dark [class*='text-green-950'],
+.mercado-dark [class*='text-stone-700'] {
+  color: #edf4ee !important;
+}
+
+.mercado-dark [class*='text-stone-600'],
+.mercado-dark [class*='text-stone-500'] {
+  color: #a9c0af !important;
+}
+
+.mercado-dark [class*='text-stone-400'],
+.mercado-dark [class*='text-stone-300'] {
+  color: #7e9586 !important;
+}
+
+.mercado-dark [class*='text-green-700'],
+.mercado-dark [class*='text-green-800'] {
+  color: #7fd19a !important;
+}
+
+.mercado-dark .ticker-root {
+  background-color: #15221a !important;
+  border-color: #24372a !important;
+}

@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
-import { TrendingUp, AlertTriangle, Globe2, ArrowLeft, Ship, PackagePlus, Plus } from 'lucide-react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { TrendingUp, AlertTriangle, Globe2, Ship, PackagePlus, Plus } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useOpportunities } from '../context/OpportunityContext';
 import OpportunityCard from '../components/home/OpportunityCard';
 import OpportunityDetailModal from '../components/ui/OpportunityDetailModal';
 import PublishOpportunityModal from '../components/ui/PublishOpportunityModal';
 import OpportunityAccessModal from '../components/ui/OpportunityAccessModal';
+import SectionHeader from '../components/layout/SectionHeader';
 
 const TABS = [
   {
@@ -34,7 +35,6 @@ const INTL_FILTERS = [
 ];
 
 export default function OpportunitiesPage() {
-  const navigate = useNavigate();
   const { user, openAuth } = useAuth();
   const { allOpportunities, publishOpportunity } = useOpportunities();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -42,6 +42,7 @@ export default function OpportunitiesPage() {
   const [selected, setSelected] = useState(null);
   const [publishing, setPublishing] = useState(false);
   const [accessReason, setAccessReason] = useState(null);
+  const [query, setQuery] = useState('');
 
   // El tab se controla desde la URL (?tab=nacional|internacional).
   const tab = searchParams.get('tab') === 'internacional' ? 'internacional' : 'nacional';
@@ -96,10 +97,18 @@ export default function OpportunitiesPage() {
     setSearchParams(next, { replace: true });
   };
 
-  const list = allOpportunities.filter((o) => {
-    if (tab === 'nacional') return o.scope === 'nacional';
-    return o.scope === intlFilter;
-  });
+  const normalize = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  const list = allOpportunities
+    .filter((o) => {
+      if (tab === 'nacional') return o.scope === 'nacional';
+      return o.scope === intlFilter;
+    })
+    .filter((o) =>
+      query.trim()
+        ? [o.title, o.description, o.companyName].some((f) => normalize(f).includes(normalize(query)))
+        : true
+    );
 
   const counts = {
     nacional: allOpportunities.filter((o) => o.scope === 'nacional').length,
@@ -122,40 +131,28 @@ export default function OpportunitiesPage() {
   const activeIntlFilter = INTL_FILTERS.find((f) => f.id === intlFilter);
 
   return (
-    <main className="min-h-screen bg-stone-50 pt-24 pb-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Encabezado */}
-        <div className="mb-8">
+    <main className="min-h-screen bg-stone-50 pb-20">
+      <SectionHeader
+        title="Oportunidades"
+        accent="de Negocio"
+        message="Conecta tu empresa con oportunidades nacionales e internacionales: exporta tus productos al mundo o importa desde el exterior. Solo empresas verificadas por CropFind pueden acceder y contactar."
+        search={{
+          value: query,
+          onChange: setQuery,
+          onClear: () => setQuery(''),
+          placeholder: 'Buscar oportunidades...',
+        }}
+        actions={
           <button
-            onClick={() => navigate('/')}
-            className="inline-flex items-center gap-1.5 text-stone-400 hover:text-stone-600 text-xs font-semibold mb-4 transition-colors"
+            onClick={openPublish}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-green-500 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-green-900/30 transition-all hover:bg-green-400 active:scale-95"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Volver al inicio
+            <Plus className="w-4 h-4" />
+            Publicar oportunidad
           </button>
-          <div className="flex items-center gap-2 text-amber-600 text-xs font-semibold mb-2">
-            <TrendingUp className="w-4 h-4" />
-            TABLÓN DE OPORTUNIDADES
-          </div>
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <h1 className="text-3xl sm:text-4xl font-bold text-stone-900 mb-2" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                Oportunidades de Negocio
-              </h1>
-              <p className="text-stone-500 text-sm max-w-2xl">
-                Conecta tu empresa con oportunidades nacionales e internacionales: exporta tus productos al mundo o
-                importa desde el exterior. Solo empresas <b>verificadas por CropFind</b> pueden acceder y contactar.
-              </p>
-            </div>
-            <button
-              onClick={openPublish}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-green-700 hover:bg-green-600 text-white text-sm font-bold shadow-lg shadow-green-900/20 flex-shrink-0"
-            >
-              <Plus className="w-4 h-4" />
-              Publicar oportunidad
-            </button>
-          </div>
-        </div>
+        }
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Tabs */}
         <div className="flex flex-col sm:flex-row gap-3 mb-8">

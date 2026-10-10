@@ -1,9 +1,9 @@
 import { useMemo, useState, useEffect, memo } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Search, X, MapPin, ShieldCheck, Trophy, Star,
+  X, MapPin, ShieldCheck, Trophy, Star,
   ChevronRight, Store, Building2, ListOrdered,
-  Crown, Medal, Award, Sparkles,
+  Crown, Medal, Award, Tag,
   Grid3X3, List,
   Package,
 } from 'lucide-react';
@@ -16,6 +16,12 @@ import ProductMarketSection from '../components/market/ProductMarketSection';
 import WeeklyDiscounts from '../components/market/WeeklyDiscounts';
 import PriceTicker from '../components/home/PriceTicker';
 import ProductDetailModal from '../components/ui/ProductDetailModal';
+import { useAuth } from '../context/AuthContext';
+import SellSection from '../components/market/SellSection';
+import { AnimatePresence } from 'motion/react';
+import SectionHeader from '../components/layout/SectionHeader';
+import CartButton from '../components/cart/CartButton';
+import ThemeToggle from '../components/ui/ThemeToggle';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -90,7 +96,7 @@ const PodiumCard = memo(function PodiumCard({ row }) {
       <div className={`relative w-20 h-20 rounded-2xl flex items-center justify-center overflow-hidden bg-white mt-2 ${cfg.ringClass}`}
         style={{ border: `3px solid ${c.logoColor}` }}>
         {typeof c.logo === 'string' && (c.logo.startsWith('http://') || c.logo.startsWith('https://')) ? (
-          <img src={c.logo} alt={c.name} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+          <img src={c.logo} alt={c.name} width={80} height={80} className="w-full h-full object-cover" loading="lazy" decoding="async" />
         ) : (
           <span className="text-4xl">{c.logo}</span>
         )}
@@ -147,10 +153,6 @@ const PodiumSection = memo(function PodiumSection({ rows, onOpenRanking }) {
         {/* Header de sección */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold mb-3">
-              <Trophy className="w-3.5 h-3.5" />
-              Ranking CropFind · {new Date().toLocaleDateString('es-CO', { month: 'long', year: 'numeric' }).replace(/^\w/, c => c.toUpperCase())}
-            </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
               Empresas Destacadas del Mes
             </h2>
@@ -195,7 +197,7 @@ const LocalStoreCard = memo(function LocalStoreCard({ company }) {
         style={{ border: `2px solid ${company.logoColor}` }}
       >
         {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
-          <img src={company.logo} alt={company.name} className="w-full h-full object-cover" />
+          <img src={company.logo} alt={company.name} width={56} height={56} loading="lazy" decoding="async" className="w-full h-full object-cover" />
         ) : (
           <span className="text-2xl">{company.logo}</span>
         )}
@@ -246,10 +248,6 @@ const LocalStoresSection = memo(function LocalStoresSection({ selectedCity, onCi
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-bold mb-2">
-              <MapPin className="w-3.5 h-3.5" />
-              Directorio Local
-            </div>
             <h2 className="text-xl sm:text-2xl font-bold text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
               Tiendas de tu ciudad
             </h2>
@@ -332,7 +330,7 @@ const CompanyDirectoryCard = memo(function CompanyDirectoryCard({ company }) {
           style={{ borderColor: company.logoColor }}
         >
           {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
-            <img src={company.logo} alt={company.name} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+            <img src={company.logo} alt={company.name} width={64} height={64} className="w-full h-full object-cover" loading="lazy" decoding="async" />
           ) : (
             <span className="text-3xl">{company.logo}</span>
           )}
@@ -410,7 +408,7 @@ const CompanyListRow = memo(function CompanyListRow({ company }) {
         style={{ border: `2px solid ${company.logoColor}` }}
       >
         {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
-          <img src={company.logo} alt={company.name} className="w-full h-full object-cover" />
+          <img src={company.logo} alt={company.name} width={56} height={56} loading="lazy" decoding="async" className="w-full h-full object-cover" />
         ) : (
           <span className="text-2xl">{company.logo}</span>
         )}
@@ -482,10 +480,6 @@ function CompanyDirectorySection({ searchQuery, activeSector, onSectorChange }) 
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
           <div>
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border-[2px] border-dashed border-amber-300 bg-gradient-to-r from-amber-50 via-white to-green-50 text-amber-800 text-xs font-black uppercase tracking-[0.12em] mb-3 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.8)]">
-              <Building2 className="w-3.5 h-3.5" />
-              Mercado
-            </div>
             <h2 className="text-xl sm:text-2xl font-bold text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
               Red de proveedores y empresas del agro
             </h2>
@@ -642,7 +636,7 @@ function RankingModal({ rows, onClose, onSelect }) {
                   style={{ border: `2px solid ${c.logoColor}` }}
                 >
                   {typeof c.logo === 'string' && (c.logo.startsWith('http://') || c.logo.startsWith('https://')) ? (
-                    <img src={c.logo} alt={c.name} className="w-full h-full object-cover" />
+                    <img src={c.logo} alt={c.name} width={44} height={44} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   ) : (
                     <span className="text-xl">{c.logo}</span>
                   )}
@@ -687,8 +681,25 @@ function RankingModal({ rows, onClose, onSelect }) {
 
 // ─── Página Principal ─────────────────────────────────────────────────────────
 
+function TabButton({ active, onClick, icon: Icon, label }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold transition-all ${
+        active
+          ? 'bg-green-500 text-white shadow-lg shadow-green-500/30'
+          : 'border border-white/15 bg-white/10 text-green-100 hover:bg-white/20'
+      }`}
+    >
+      <Icon className="h-4 w-4" />
+      {label}
+    </button>
+  );
+}
+
 export default function MarketplacePage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('search') ?? '');
@@ -699,6 +710,9 @@ export default function MarketplacePage() {
   const [productCategory, setProductCategory] = useState('Todos');
   const [sortBy, setSortBy] = useState('recomendados');
   const [discountProduct, setDiscountProduct] = useState(null);
+  const [dark, setDark] = useState(false);
+  const [cartScrolled, setCartScrolled] = useState(false);
+  const currentTab = activeTab === 'vender' && !user ? 'empresas' : activeTab;
 
   // Top 20 del ranking mensual (solo verificadas)
   const destacadas = useMemo(
@@ -716,6 +730,13 @@ export default function MarketplacePage() {
     setSearchParams(params, { replace: true });
   }, [searchQuery, activeSector]);
 
+  useEffect(() => {
+    const onScroll = () => setCartScrolled(window.scrollY > 240);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const handleSectorSelect = (sector) => {
     setActiveSector(sector);
     // Scroll suave al directorio
@@ -725,89 +746,69 @@ export default function MarketplacePage() {
   };
 
   return (
-    <main className="pt-16 min-h-screen bg-stone-50">
-
-      {/* ══ HEADER ══════════════════════════════════════════════════════════ */}
-      <div className="relative bg-green-950 pt-10 pb-14 overflow-hidden">
-        {/* Fondo animado */}
-        <div
-          className="absolute inset-0 opacity-60 animate-gradient"
-          style={{ background: 'linear-gradient(120deg, #2f3630 0%, #374438 30%, #3a423c 55%, #3a423c 80%, #2f3630 100%)' }}
-        />
-        <div className="absolute -top-16 -left-16 w-72 h-72 rounded-full bg-green-500/20 blur-3xl animate-blob" />
-        <div className="absolute top-6 right-0 w-80 h-80 rounded-full bg-amber-500/10 blur-3xl animate-blob" style={{ animationDelay: '-6s' }} />
-        <div className="absolute -bottom-24 left-1/3 w-64 h-64 rounded-full bg-emerald-400/15 blur-3xl animate-blob" style={{ animationDelay: '-11s' }} />
-        {/* Patrón de puntos */}
-        <div className="absolute inset-0 opacity-5" style={{ backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.6) 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          {/* Identidad */}
-          <div className="animate-fade-in-up">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-green-200 text-xs font-semibold mb-5 backdrop-blur-sm">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              Mercado Agroindustrial B2B
-            </div>
-            <h1 className="text-4xl sm:text-5xl font-bold text-white mb-3" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-              CropFind <span className="text-green-400">Mercado</span>
-            </h1>
-            <p className="text-green-300/70 text-sm sm:text-base max-w-xl mx-auto mb-8 leading-relaxed">
-              Explora productos agroindustriales, compara precios y encuentra proveedores del sector.
-            </p>
-          </div>
-
-          {/* Barra de búsqueda */}
-          <div className="relative max-w-2xl mx-auto animate-fade-in-up" style={{ animationDelay: '120ms' }}>
-            <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-green-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={activeTab === 'productos' ? 'Buscar productos...' : 'Buscar empresas, proveedores o categorías...'}
-              className="w-full pl-14 pr-12 py-4 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-green-300/50 text-sm backdrop-blur-md focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-400/30 transition-all hover:bg-white/15 shadow-xl"
+    <main className={`min-h-screen bg-stone-50 transition-colors duration-300 ${dark ? 'mercado-dark' : ''}`}>
+      <SectionHeader
+        title="Mercado"
+        accent="CropFind"
+        message="Explora productos agroindustriales, compara precios y encuentra proveedores del sector agroindustrial."
+        search={
+          currentTab !== 'vender'
+            ? {
+                value: searchQuery,
+                onChange: setSearchQuery,
+                onClear: () => setSearchQuery(''),
+                placeholder:
+                  currentTab === 'productos'
+                    ? 'Buscar productos...'
+                    : 'Buscar empresas, proveedores o categorías...',
+              }
+            : null
+        }
+        right={
+          <>
+            <AnimatePresence initial={false}>
+              {!cartScrolled && <CartButton variant="inline" />}
+            </AnimatePresence>
+            <ThemeToggle dark={dark} onToggle={() => setDark((v) => !v)} />
+          </>
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <TabButton
+              active={currentTab === 'productos'}
+              onClick={() => setActiveTab('productos')}
+              icon={Package}
+              label="Productos"
             />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-green-300 hover:text-white transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
+            <TabButton
+              active={currentTab === 'empresas'}
+              onClick={() => setActiveTab('empresas')}
+              icon={Building2}
+              label="Empresas"
+            />
+            {user && (
+              <TabButton
+                active={currentTab === 'vender'}
+                onClick={() => setActiveTab('vender')}
+                icon={Tag}
+                label="Vender"
+              />
             )}
           </div>
+        }
+      />
 
-          {/* Pestañas: Productos / Empresas */}
-          <div className="flex items-center justify-center gap-3 mt-8 animate-fade-in-up" style={{ animationDelay: '240ms' }}>
-            <button
-              onClick={() => setActiveTab('productos')}
-              className={`flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold transition-all shadow-lg ${
-                activeTab === 'productos'
-                  ? 'bg-green-500 text-white shadow-green-500/30 scale-105'
-                  : 'bg-white/10 border border-white/20 text-green-200 hover:bg-white/20'
-              }`}
-            >
-              <Package className="w-4 h-4" />
-              Productos
-            </button>
-            <button
-              onClick={() => setActiveTab('empresas')}
-              className={`flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold transition-all shadow-lg ${
-                activeTab === 'empresas'
-                  ? 'bg-green-500 text-white shadow-green-500/30 scale-105'
-                  : 'bg-white/10 border border-white/20 text-green-200 hover:bg-white/20'
-              }`}
-            >
-              <Building2 className="w-4 h-4" />
-              Empresas
-            </button>
-          </div>
-        </div>
-      </div>
+      <AnimatePresence>
+        {cartScrolled && <CartButton variant="floating" />}
+      </AnimatePresence>
 
-      {/* ══ TABLERO DE PRECIOS (inicio y abajo, como en la home) ══════════════ */}
+      {/* Tablero de precios */}
       <PriceTicker />
 
       {/* ══ MERCADO: PRODUCTOS ═══════════════════════════════════════════════ */}
-      {activeTab === 'productos' ? (
+      {currentTab === 'vender' ? (
+        <SellSection user={user} />
+      ) : currentTab === 'productos' ? (
         <>
           <ProductMarketSection
             searchQuery={searchQuery}

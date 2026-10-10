@@ -115,7 +115,6 @@ export default function PublishOpportunityModal({ open, onClose, onPublish, comp
   };
 
   const isIntl = form.kind === 'exportacion' || form.kind === 'importacion';
-  const kindMeta = OPP_KINDS[form.kind];
   const terms = TERMS[form.kind];
 
   const requiredOk = Boolean(

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   Menu, X, Bell, Search,
-  LogIn, Store, Home, Package, Heart, TrendingUp, Newspaper,
+  LogIn, Store, Home, Package, TrendingUp, Newspaper,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -12,13 +12,13 @@ import { Cart } from 'reicon-react';
 import NotificationsPanel from '../ui/NotificationsPanel';
 import CartDrawer from '../cart/CartDrawer';
 import GlobalSearch from '../search/GlobalSearch';
+import Logo from '../ui/Logo';
 
 const navLinks = [
   { to: '/', label: 'Inicio', icon: Home },
   { to: '/empresas', label: 'Mercado', icon: Package },
   { to: '/noticias', label: 'Noticias', icon: Newspaper },
   { to: '/oportunidades', label: 'Oportunidades', icon: TrendingUp },
-  { to: '/siguiendo', label: 'Siguiendo', icon: Heart },
   { to: '/mi-local', label: 'Mi Local', icon: Store },
 ];
 
@@ -73,9 +73,10 @@ export default function Header() {
     to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
 
   const isEmpresa = user?.tipo === 'empresa';
+  const isMarket = location.pathname.startsWith('/empresas');
 
   const visibleLinks = navLinks.filter((l) => {
-    if (l.to === '/siguiendo' || l.to === '/mi-local') return !!user;
+    if (l.to === '/mi-local') return !!user;
     if (l.to === '/oportunidades') return isEmpresa;
     return true;
   });
@@ -95,11 +96,7 @@ export default function Header() {
 
             {/* LOGO */}
             <Link to="/" onClick={() => window.scrollTo(0, 0)} className="flex items-center gap-2.5 group flex-shrink-0">
-              <img
-                src="/CropFind%20Logo.png"
-                alt="CropFind"
-                className="w-9 h-9 rounded-xl object-cover shadow-lg group-hover:scale-105 transition-transform"
-              />
+              <Logo className="h-9 w-9 rounded-xl shadow-lg group-hover:scale-105 transition-transform" />
               <div className="flex flex-col leading-none pt-0.5">
                 <span className="text-stone-50 font-bold text-xl tracking-tight" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                   Crop<span className="text-green-300">Find</span>
@@ -145,18 +142,20 @@ export default function Header() {
               </button>
 
               {/* Carrito */}
-              <button
-                onClick={() => setCartOpen(true)}
-                className="relative p-2 rounded-lg text-stone-400 hover:text-stone-100 hover:bg-white/[0.06] transition-all"
-                aria-label="Abrir carrito"
-              >
-                <Cart size={20} />
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-300 text-green-950 text-[10px] font-bold flex items-center justify-center">
-                    {cartCount}
-                  </span>
-                )}
-              </button>
+              {!isMarket && (
+                <button
+                  onClick={() => setCartOpen(true)}
+                  className="relative p-2 rounded-lg text-stone-400 hover:text-stone-100 hover:bg-white/[0.06] transition-all"
+                  aria-label="Abrir carrito"
+                >
+                  <Cart size={20} />
+                  {cartCount > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-300 text-green-950 text-[10px] font-bold flex items-center justify-center">
+                      {cartCount}
+                    </span>
+                  )}
+                </button>
+              )}
 
               {/* Notificaciones */}
               {user && (
@@ -206,18 +205,20 @@ export default function Header() {
 
             {/* MOBILE ACTIONS */}
             <div className="flex lg:hidden items-center gap-2">
-              <button
-                onClick={() => setCartOpen(true)}
-                className="relative p-2 rounded-lg text-stone-400 hover:text-stone-100 transition-all"
-                aria-label="Abrir carrito"
-              >
-                <Cart size={22} />
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-300 text-green-950 text-[10px] font-bold flex items-center justify-center">
-                    {cartCount}
-                  </span>
-                )}
-              </button>
+              {!isMarket && (
+                <button
+                  onClick={() => setCartOpen(true)}
+                  className="relative p-2 rounded-lg text-stone-400 hover:text-stone-100 transition-all"
+                  aria-label="Abrir carrito"
+                >
+                  <Cart size={22} />
+                  {cartCount > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-300 text-green-950 text-[10px] font-bold flex items-center justify-center">
+                      {cartCount}
+                    </span>
+                  )}
+                </button>
+              )}
               {user && (
                 <button
                   onClick={handleNotifClick}
@@ -294,7 +295,7 @@ export default function Header() {
         {/* Drawer Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
           <div className="flex items-center gap-2.5">
-            <img src="/CropFind%20Logo.png" alt="CropFind" className="w-8 h-8 rounded-xl object-cover" />
+            <Logo className="h-8 w-8 rounded-lg" />
             <span className="text-stone-50 font-bold text-lg" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
               Crop<span className="text-green-300">Find</span>
             </span>
