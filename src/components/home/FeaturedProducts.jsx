@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ArrowRight, ShieldCheck, Eye, Flame, Trophy, ChevronRight, Star, Building2, Package, Pencil } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Eye, Flame, Trophy, ChevronRight, Star, Building2, Pencil } from 'lucide-react';
 import { Cart } from 'reicon-react';
 import { products, companies } from '../../data/mockData';
 import { useNavigate } from 'react-router-dom';
@@ -101,18 +101,18 @@ function ProductCard({ product, onSelect, onEdit, isFeatured = false }) {
                 {onSelect && (
                   <>
                     <button
-                      onClick={(e) => { e.stopPropagation(); onSelect(product); }}
+                      onClick={(e) => { e.stopPropagation(); addToCart(product); }}
                       className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-green-700 text-white text-[11px] font-semibold hover:bg-green-600 transition"
                     >
-                      <Package className="w-3 h-3" /> Solicitar compra
+                      <Cart size={14} /> Añadir al carrito
                     </button>
                     <button
-                      onClick={(e) => { e.stopPropagation(); addToCart(product); }}
+                      onClick={(e) => { e.stopPropagation(); onSelect(product); }}
                       className="w-9 flex items-center justify-center rounded-lg bg-green-50 text-green-700 border border-green-200 hover:bg-green-700 hover:text-white hover:border-green-700 transition"
-                      title="Añadir al carrito"
-                      aria-label={`Añadir ${product.name} al carrito`}
+                      title="Ver detalles"
+                      aria-label={`Ver detalles de ${product.name}`}
                     >
-                      <Cart size={15} />
+                      <Eye size={15} />
                     </button>
                   </>
                 )}
@@ -160,10 +160,6 @@ export default function FeaturedProducts() {
           ? 'bg-gradient-to-br from-amber-700 to-orange-800 text-amber-100'
           : 'bg-stone-900 text-amber-400';
 
-  const monthLabel = new Date()
-    .toLocaleDateString('es-CO', { month: 'long', year: 'numeric' })
-    .replace(/^\w/, (c) => c.toUpperCase());
-
   return (
     <section className="py-20 bg-gradient-to-b from-amber-50/40 via-stone-50 to-white relative overflow-hidden">
       {/* Decoración sutil de fondo */}
@@ -174,10 +170,6 @@ export default function FeaturedProducts() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-semibold mb-3">
-              <Flame className="w-3.5 h-3.5" />
-              Lo más pedido del mes · {monthLabel}
-            </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
               Productos Destacados
             </h2>
@@ -241,9 +233,6 @@ export default function FeaturedProducts() {
                   <div className="text-3xl font-bold" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                     {formatPrice(spot.product.price)}
                     <span className="text-green-300/70 text-sm font-normal ml-2">/ {spot.product.unit}</span>
-                  </div>
-                  <div className="text-green-300/70 text-xs mt-1">
-                    Pedido mínimo {spot.product.minOrder}
                   </div>
                 </div>
 

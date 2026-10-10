@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { X, ShieldCheck, Check, Award, Package, Send, Plus, Minus } from 'lucide-react';
+import { X, Check, Award, MapPin, Truck, Store, ShieldCheck, ArrowRight } from 'lucide-react';
 import { Cart } from 'reicon-react';
 import { companies } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
-import { useApplications } from '../../context/ApplicationContext';
 import { useCart } from '../../context/CartContext';
 import SafeImage from './SafeImage';
+import { useNavigate } from 'react-router-dom';
 
 const formatPrice = (value) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value);
@@ -20,14 +20,22 @@ const availabilityColor = {
   'Próximamente': 'text-purple-700 bg-purple-50 border-purple-200',
 };
 
-export default function ProductDetailModal({ product, onClose, storeView = false }) {
+// Todas las empresas que comercializan el producto: quien lo publica + quienes lo
+// tienen en stock. Ordenadas por calificación.
+const collectSellers = (product) => {
+  const ids = [product.companyId, ...(product.stockCompanies || [])];
+  const seen = new Set();
+  return ids
+    .map((id) => companies.find((c) => c.id === id))
+    .filter((c) => c && !seen.has(c.id) && seen.add(c.id))
+    .sort((a, b) => (b.stats?.rating || 0) - (a.stats?.rating || 0));
+};
+
+export default function ProductDetailModal({ product, onClose }) {
   const { user, openAuth } = useAuth();
-  const { apply } = useApplications();
   const { addToCart } = useCart();
-  const [applied, setApplied] = useState(false);
-  const [requestOpen, setRequestOpen] = useState(false);
-  const [quantity, setQuantity] = useState(1);
-  const [message, setMessage] = useState('');
+  const navigate = useNavigate();
+  const [added, setAdded] = useState(false);
   const photos = product?.cover || product?.photos?.length
     ? [product?.cover, ...(product?.photos?.filter(Boolean) || [])].filter(Boolean)
     : [];
@@ -41,29 +49,35 @@ export default function ProductDetailModal({ product, onClose, storeView = false
   if (!product) return null;
 
   const company = companies.find((c) => c.id === product.companyId);
+  const sellers = collectSellers(product);
+  const sellerSlug = company?.slug;
+  const origin = product.origin || company?.location;
+  const delivery = product.dispatchTime || product.deliveryMethod || 'Entrega estimada en 2 a 5 días hábiles';
+
+  const goToStore = (slug) => {
+    if (!slug) return;
+    onClose();
+    navigate(`/empresa/${slug}`);
+  };
 
   const handleContact = () => {
     if (!user) { openAuth('login'); return; }
-    if (!company) return;
-    setRequestOpen(true);
+    goToStore(sellerSlug);
   };
 
-  const handleSubmitRequest = (event) => {
-    event.preventDefault();
-    if (!user || !company || quantity < 1) return;
-    apply(product, company, { quantity, message: message.trim() });
-    setApplied(true);
-    setRequestOpen(false);
-    setTimeout(() => { setApplied(false); onClose(); }, 1500);
+  const handleAdd = () => {
+    addToCart(product, 1);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1600);
   };
 
   return (
     <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose}>
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto animate-scale-in" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto animate-scale-in" onClick={(e) => e.stopPropagation()}>
         {/* ── IMAGEN + NAV INTEGRADO ── */}
         <div className="relative h-48 sm:h-56 bg-stone-100 overflow-hidden rounded-t-3xl">
           {isImage(mainImage) ? (
-            <SafeImage src={photos[activePhoto] || mainImage} alt={product.name} className="w-full h-full object-cover" fallback="Producto" />
+            <SafeImage src={photos[activePhoto] || mainImage} alt={product.name} width={800} height={600} loading="lazy" decoding="async" className="w-full h-full object-cover" fallback="Producto" />
           ) : (
             <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: product.imageBg }}>
               <span className="text-7xl drop-shadow-sm animate-float">{mainImage}</span>
@@ -117,19 +131,17 @@ export default function ProductDetailModal({ product, onClose, storeView = false
             <p className="text-stone-600 text-sm leading-relaxed">{product.description}</p>
           </div>
 
-          {(product.subcategory || product.variety || product.presentation || product.origin || product.deliveryMethod || product.dispatchTime) && (
-            <div className="mb-5 rounded-2xl border border-stone-200 bg-stone-50 p-4">
-              <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-stone-500">Ficha comercial y logística</h3>
-              <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
-                {product.subcategory && <div><span className="text-stone-400">Subcategoría: </span><strong className="text-stone-700">{product.subcategory}</strong></div>}
-                {product.variety && <div><span className="text-stone-400">Variedad: </span><strong className="text-stone-700">{product.variety}</strong></div>}
-                {product.presentation && <div><span className="text-stone-400">Presentación: </span><strong className="text-stone-700">{product.presentation}</strong></div>}
-                {product.origin && <div><span className="text-stone-400">Origen/despacho: </span><strong className="text-stone-700">{product.origin}</strong></div>}
-                {product.deliveryMethod && <div><span className="text-stone-400">Entrega: </span><strong className="text-stone-700">{product.deliveryMethod}</strong></div>}
-                {product.dispatchTime && <div><span className="text-stone-400">Despacho: </span><strong className="text-stone-700">{product.dispatchTime}</strong></div>}
-              </div>
+          {/* Ficha técnica y logística */}
+          <div className="mb-5 rounded-2xl border border-stone-200 bg-stone-50 p-4">
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-stone-500">Ficha técnica y logística</h3>
+            <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+              {product.subcategory && <div><span className="text-stone-400">Subcategoría: </span><strong className="text-stone-700">{product.subcategory}</strong></div>}
+              {product.variety && <div><span className="text-stone-400">Variedad: </span><strong className="text-stone-700">{product.variety}</strong></div>}
+              {product.presentation && <div><span className="text-stone-400">Presentación: </span><strong className="text-stone-700">{product.presentation}</strong></div>}
+              <div><span className="text-stone-400">Origen: </span><strong className="text-stone-700">{origin || 'Colombia'}</strong></div>
+              <div><span className="text-stone-400">Entrega: </span><strong className="text-stone-700">{delivery}</strong></div>
             </div>
-          )}
+          </div>
 
           {/* Reconocimientos del producto */}
           {product.certifications?.length > 0 && (
@@ -145,85 +157,107 @@ export default function ProductDetailModal({ product, onClose, storeView = false
             </div>
           )}
 
-          {/* Acciones */}
-          <div className="flex flex-col gap-2.5">
-            <button
-              onClick={() => addToCart(product, 1)}
-              className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-green-700 text-green-700 font-bold text-sm transition-all duration-200 active:scale-95 hover:bg-green-50"
-            >
-              <Cart size={16} weight="Filled" />
-              Añadir al carrito
-            </button>
-            <button
-              onClick={handleContact}
-              disabled={applied}
-              className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-white font-bold text-sm transition-all duration-200 active:scale-95 shadow-lg ${
-                applied
-                  ? 'bg-emerald-600 shadow-emerald-900/20'
-                  : 'bg-green-700 hover:bg-green-600 shadow-green-900/20'
-              }`}>
-              {applied ? (
-                <><Check className="w-4 h-4" /> Solicitud enviada</>
-              ) : (
-                <><Send className="w-4 h-4" /> Enviar solicitud de compra</>
-              )}
-            </button>
-          </div>
+          {/* ── TIENDA QUE LO VENDE ── */}
+          {company && (
+            <div className="mb-5 rounded-2xl border border-green-200 bg-green-50/60 p-4">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-green-700">Vendido por</span>
+              <div className="mt-2 flex items-start gap-3">
+                <div
+                  className="flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm"
+                  style={{ border: `2px solid ${company.logoColor}` }}
+                >
+                  {isImage(company.logo) ? (
+                    <SafeImage src={company.logo} alt={company.name} width={48} height={48} className="h-full w-full object-cover" fallback="Empresa" />
+                  ) : (
+                    <span className="text-2xl">{company.logo}</span>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <h4 className="truncate text-sm font-bold text-stone-800">{company.name}</h4>
+                    {company.verified && <ShieldCheck className="h-3.5 w-3.5 flex-shrink-0 text-green-600" />}
+                  </div>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-stone-500">
+                    {origin && (
+                      <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3 text-green-600" /> {origin}</span>
+                    )}
+                    <span className="inline-flex items-center gap-1"><Truck className="h-3 w-3 text-green-600" /> {delivery}</span>
+                  </div>
+                </div>
+              </div>
 
-          {!user && (
-            <p className="text-[11px] text-stone-400 mt-3 text-center">Inicia sesión para contactar a la empresa.</p>
+              <div className="mt-3 flex items-center justify-between gap-3 border-t border-green-100 pt-3">
+                <span className="text-lg font-bold text-stone-900" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                  {formatPrice(product.price)}
+                  <span className="ml-1 text-xs font-normal text-stone-400">/ {product.unit}</span>
+                </span>
+                <button
+                  onClick={handleContact}
+                  className="flex items-center gap-1.5 rounded-xl bg-green-700 px-4 py-2 text-xs font-bold text-white shadow-md shadow-green-900/20 transition hover:bg-green-600 active:scale-95"
+                >
+                  Contactar <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Acción principal */}
+          <button
+            onClick={handleAdd}
+            className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-white shadow-lg transition-all duration-200 active:scale-95 ${
+              added ? 'bg-emerald-600 shadow-emerald-900/20' : 'bg-green-700 hover:bg-green-600 shadow-green-900/20'
+            }`}
+          >
+            {added ? (
+              <><Check className="h-4 w-4" /> Añadido al carrito</>
+            ) : (
+              <><Cart size={16} weight="Filled" /> Añadir al carrito</>
+            )}
+          </button>
+
+          {/* ── EMPRESAS QUE VENDEN ESTE PRODUCTO ── */}
+          {sellers.length > 0 && (
+            <div className="mt-6">
+              <h3 className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-500">
+                <Store className="h-3.5 w-3.5" />
+                Empresas que venden este producto ({sellers.length})
+              </h3>
+              <div className="space-y-2">
+                {sellers.map((s) => (
+                  <div key={s.id} className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-3">
+                    <div
+                      className="flex h-11 w-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm"
+                      style={{ border: `2px solid ${s.logoColor}` }}
+                    >
+                      {isImage(s.logo) ? (
+                        <SafeImage src={s.logo} alt={s.name} width={44} height={44} className="h-full w-full object-cover" fallback="Empresa" />
+                      ) : (
+                        <span className="text-xl">{s.logo}</span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <p className="truncate text-sm font-semibold text-stone-800">{s.name}</p>
+                        {s.verified && <ShieldCheck className="h-3.5 w-3.5 flex-shrink-0 text-green-600" />}
+                      </div>
+                      <p className="truncate text-[11px] text-stone-500">
+                        {s.sector} · {s.location} · ⭐ {s.stats?.rating}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => goToStore(s.slug)}
+                      className="flex flex-shrink-0 items-center gap-1.5 rounded-xl border border-green-200 px-3 py-2 text-xs font-bold text-green-700 transition hover:bg-green-50 hover:border-green-300 active:scale-95"
+                    >
+                      <Store className="h-3.5 w-3.5" />
+                      Visitar tienda
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
         </div>
       </div>
-
-      {requestOpen && (
-        <div className="fixed inset-0 z-[190] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={() => setRequestOpen(false)}>
-          <form onSubmit={handleSubmitRequest} onClick={(event) => event.stopPropagation()} className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl sm:p-6">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-green-700">Nueva solicitud de compra</span>
-                <h3 className="mt-2 text-xl font-black text-stone-800">Completa tu solicitud</h3>
-              </div>
-              <button type="button" onClick={() => setRequestOpen(false)} className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-stone-500" aria-label="Cerrar solicitud"><X className="h-4 w-4" /></button>
-            </div>
-
-            <div className="mt-5 rounded-2xl border border-green-100 bg-green-50/70 p-4">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-green-700">Producto seleccionado</p>
-              <h4 className="mt-1 text-base font-bold text-stone-800">{product.name}</h4>
-              <p className="mt-1 text-xs leading-relaxed text-stone-500">{product.description}</p>
-            </div>
-
-            <label className="mt-5 block text-sm font-bold text-stone-700">
-              Cantidad que deseas comprar
-              <div className="mt-2 flex items-center justify-between rounded-xl border border-stone-200 bg-stone-50 p-2">
-                <button type="button" onClick={() => setQuantity((value) => Math.max(1, value - 1))} className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-green-700 shadow-sm" aria-label="Reducir cantidad"><Minus className="h-4 w-4" /></button>
-                <div className="flex items-center justify-center gap-1">
-                  <input
-                    type="number"
-                    min="1"
-                    step="1"
-                    value={quantity}
-                    onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))}
-                    className="w-24 bg-transparent text-center text-xl font-black text-stone-800 outline-none"
-                    aria-label={`Cantidad en ${product.unit}`}
-                  />
-                  <span className="text-xs text-stone-500">{product.unit}</span>
-                </div>
-                <button type="button" onClick={() => setQuantity((value) => value + 1)} className="flex h-9 w-9 items-center justify-center rounded-lg bg-green-700 text-white shadow-sm" aria-label="Aumentar cantidad"><Plus className="h-4 w-4" /></button>
-              </div>
-            </label>
-
-            <label className="mt-4 block text-sm font-bold text-stone-700">
-              Mensaje para la empresa <span className="font-normal text-stone-400">(opcional)</span>
-              <textarea value={message} onChange={(event) => setMessage(event.target.value)} rows="4" placeholder="Sé más específico: entrega, presentación, tiempos, condiciones..." className="mt-2 w-full resize-none rounded-xl border border-stone-200 p-3 text-sm font-normal text-stone-700 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100" />
-            </label>
-
-            <button type="submit" className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-green-700 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-green-600">
-              <Send className="h-4 w-4" /> Enviar solicitud
-            </button>
-          </form>
-        </div>
-      )}
     </div>
   );
 }
