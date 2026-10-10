@@ -4,6 +4,7 @@ import {
   MapPin, Globe, Phone, Users, FileText, ShieldCheck, Leaf, User,
 } from 'lucide-react';
 import { useAuth, testUsers } from '../../context/AuthContext';
+import Logo from '../ui/Logo';
 
 const sectorOptions = ['Café', 'Cacao', 'Frutas', 'Insumos', 'Maquinaria', 'Lácteos', 'Hortalizas', 'Otro'];
 
@@ -365,14 +366,7 @@ export default function AuthModal({ onAuthenticated }) {
         {/* Header */}
         <div className="sticky top-0 bg-white/95 backdrop-blur border-b border-stone-100 px-6 py-5 flex items-center justify-between z-10">
           <div className="flex items-center gap-2.5">
-            <img
-              src="/CropFind%20Logo.png"
-              alt="CropFind"
-              width={421}
-              height={530}
-              decoding="async"
-              className="w-9 h-9 rounded-xl object-cover shadow-md"
-            />
+            <Logo className="h-9 w-9 rounded-xl shadow-md" />
             <div>
               <div className="text-sm font-bold text-stone-900 leading-none" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                 Crop<span className="text-green-600">Find</span>
