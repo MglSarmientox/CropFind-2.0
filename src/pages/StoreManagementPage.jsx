@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, BarChart3, Megaphone, Package, Pencil, Plus, Store, Tag, Trash2 } from 'lucide-react';
+import { ArrowLeft, BarChart3, Megaphone, Package, Plus, Store, Tag, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { companies, products } from '../data/mockData';
 import { useAuth } from '../context/AuthContext';
@@ -32,6 +32,26 @@ export default function StoreManagementPage() {
     return <div className="flex min-h-screen items-center justify-center bg-stone-50"><p className="text-sm text-stone-500">Inicia sesión para administrar tu local.</p></div>;
   }
 
+  if (!user.verified) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-stone-50 px-4 py-16">
+        <section className="max-w-lg rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-sm">
+          <Store className="mx-auto h-10 w-10 text-green-700" />
+          <h1 className="mt-4 text-2xl font-bold text-stone-800">Verifica tu cuenta para vender</h1>
+          <p className="mt-2 text-sm leading-relaxed text-stone-500">
+            Cuando CropFind apruebe la documentación de tu empresa, podrás administrar y publicar productos.
+          </p>
+          <button
+            onClick={() => navigate('/mi-local?utility=documentacion')}
+            className="mt-6 inline-flex items-center justify-center rounded-xl bg-green-700 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-green-600"
+          >
+            Ir a documentación legal
+          </button>
+        </section>
+      </main>
+    );
+  }
+
   const persistProducts = (next) => {
     setUserProducts(next);
     localStorage.setItem(`agrosync_products_${user.id}`, JSON.stringify(next));
@@ -53,7 +73,6 @@ export default function StoreManagementPage() {
           <button onClick={() => navigate('/mi-local')} className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-green-200 hover:text-white"><ArrowLeft className="h-4 w-4" /> Volver a Mi Local</button>
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-green-200"><Store className="h-3.5 w-3.5" /> Administración del negocio</div>
               <h1 className="text-4xl font-black tracking-tight" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Mi Local</h1>
               <p className="mt-2 max-w-xl text-sm text-green-100/75">Gestiona todo lo que vendes y comunicas desde un solo lugar.</p>
             </div>
@@ -70,7 +89,7 @@ export default function StoreManagementPage() {
         </section>
 
         <section className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-green-700">Inventario comercial</p><h2 className="mt-1 text-2xl font-black text-stone-800">Todo lo que vendes</h2><p className="mt-1 text-sm text-stone-500">Edita tus productos publicados o revisa los productos demo de tu empresa.</p></div><button onClick={() => navigate('/mi-local')} className="inline-flex items-center gap-2 text-xs font-bold text-green-700"><BarChart3 className="h-4 w-4" /> Ver solicitudes y estadísticas</button></div>
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><h2 className="text-2xl font-black text-stone-800">Todo lo que vendes</h2><p className="mt-1 text-sm text-stone-500">Edita tus productos publicados o revisa los productos demo de tu empresa.</p></div><button onClick={() => navigate('/mi-local')} className="inline-flex items-center gap-2 text-xs font-bold text-green-700"><BarChart3 className="h-4 w-4" /> Ver solicitudes y estadísticas</button></div>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {allProducts.map((product) => {
               const isOwned = userProducts.some((item) => item.id === product.id);
