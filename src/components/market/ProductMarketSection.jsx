@@ -72,10 +72,6 @@ export default function ProductMarketSection({ searchQuery, category, onCategory
         {/* Columna de productos */}
         <div className="min-w-0 flex-1 px-4 pt-2 sm:px-6 lg:px-[2.5%]">
           <div className="mb-6">
-            <span className="mb-2.5 inline-flex items-center gap-2 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
-              <Package className="h-3.5 w-3.5" aria-hidden="true" />
-              Catálogo agroindustrial
-            </span>
             <h2 id="productos-title" className="text-2xl font-bold text-stone-800 sm:text-3xl" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
               Productos CropFind
             </h2>

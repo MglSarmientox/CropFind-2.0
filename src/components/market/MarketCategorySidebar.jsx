@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown, Leaf, PanelLeftClose, PanelLeftOpen, Sparkles, X } from 'lucide-react';
+import { ChevronDown, Leaf, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { products } from '../../data/mockData';
 import { MARKET_CATEGORIES } from '../../data/marketCategories';
 
@@ -216,11 +216,7 @@ export default function MarketCategorySidebar({
           </div>
         ) : (
           <div className="relative">
-            <div className="flex items-start justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-green-100">
-                <Sparkles className="h-3 w-3 text-amber-300" />
-                Mercado
-              </span>
+            <div className="flex items-start justify-end gap-2">
               {variant === 'desktop' ? (
                 <button
                   type="button"

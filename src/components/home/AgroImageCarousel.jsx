@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useAnimate, useReducedMotion } from 'motion/react';
-import { ChevronLeft, ChevronRight, Leaf, ArrowUpRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
 import { COPIES, useInfiniteCarousel } from '../../hooks/useInfiniteCarousel';
 
 const agroImages = [
@@ -119,10 +119,6 @@ export default function AgroImageCarousel() {
         {/* Encabezado */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold mb-4">
-              <Leaf className="w-3.5 h-3.5" />
-              Universo CropFind
-            </div>
             <h2
               className="text-3xl sm:text-4xl font-bold text-stone-800 tracking-[-0.02em]"
               style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}

@@ -2,14 +2,6 @@ import { useState } from 'react';
 import { X, Plus, Pencil, ImageIcon, Check, Trash2, Upload, Star, Award, Camera } from 'lucide-react';
 import { categories } from '../../data/mockData';
 
-const availabilityStyle = {
-  'Disponible': 'border-green-200 bg-green-50 text-green-700',
-  'Bajo Pedido': 'border-amber-200 bg-amber-50 text-amber-700',
-  'Temporada': 'border-blue-200 bg-blue-50 text-blue-700',
-  'Agotado': 'border-red-200 bg-red-50 text-red-700',
-  'Próximamente': 'border-purple-200 bg-purple-50 text-purple-700',
-};
-
 // Unidades coherentes según el tipo de producto: evita publicar café "por litros".
 const unitsByCategory = {
   cafe: ['Kg', 'Libra (500 g)', 'Arroba (12,5 kg)', 'Saco (70 kg)', 'Caja (50 kg)', 'Canastilla'],
@@ -46,7 +38,6 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
     unit: product.unit || 'kg',
     availability: product.availability || 'Disponible',
     availableQty: product.availableQty != null ? String(product.availableQty) : '',
-    minOrder: product.minOrder || '',
     maxOrder: product.maxOrder != null ? String(product.maxOrder) : '',
     negotiable: product.negotiable ?? true,
     variety: product.variety || '',
@@ -66,7 +57,6 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
     unit: 'Kg',
     availability: 'Disponible',
     availableQty: '',
-    minOrder: '',
     maxOrder: '',
     negotiable: true,
     variety: '',
@@ -144,7 +134,6 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
       availableQty: stock,
       maxOrder: Math.max(1, Math.floor(Number(form.maxOrder)) || stock),
       negotiable: form.negotiable,
-      minOrder: form.minOrder.trim() || `10 ${form.unit}`,
       variety: form.variety.trim(),
       presentation: form.presentation.trim(),
       origin: form.origin.trim(),
@@ -212,7 +201,7 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
             <div className={`rounded-2xl border-2 border-dashed overflow-hidden ${form.cover ? 'border-green-300' : 'border-stone-200'} ${reading ? 'opacity-70' : ''}`}>
               {form.cover ? (
                 <div className="relative h-36 sm:h-40">
-                  <img src={form.cover} alt="Foto principal" className="w-full h-full object-cover" />
+                  <img src={form.cover} alt="Foto principal" width={800} height={450} decoding="async" className="w-full h-full object-cover" />
                   <div className="absolute inset-x-0 bottom-0 p-2 flex gap-2 justify-end">
                     <label className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/50 backdrop-blur text-white text-[11px] font-semibold cursor-pointer hover:bg-black/60 transition-colors">
                       <Camera className="w-3 h-3" />
@@ -242,7 +231,7 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
             <div className="grid grid-cols-5 gap-2">
               {form.photos.map((photo, i) => (
                 <div key={i} className="relative aspect-square rounded-xl overflow-hidden border border-stone-200 group">
-                  <img src={photo} alt={`Foto ${i + 1}`} className="w-full h-full object-cover" />
+                  <img src={photo} alt={`Foto ${i + 1}`} width={200} height={200} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   <button
                     onClick={() => setForm((f) => ({ ...f, photos: f.photos.filter((_, idx) => idx !== i) }))}
                     className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"

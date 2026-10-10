@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ArrowRight, Clock3, Tag, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Clock3, ShieldCheck } from 'lucide-react';
 import { products, weeklyDiscounts } from '../../data/mockData';
 import SafeImage from '../ui/SafeImage';
 
@@ -62,10 +62,6 @@ export default function WeeklyDiscounts({ onSelect }) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-red-700">
-              <Tag className="h-3.5 w-3.5" aria-hidden="true" />
-              Oferta de la semana
-            </span>
             <h2
               id="descuentos-semana-title"
               className="text-2xl font-bold tracking-[-0.02em] text-stone-900 sm:text-3xl"
@@ -125,8 +121,7 @@ export default function WeeklyDiscounts({ onSelect }) {
                     <span className="text-[11px] text-stone-500">/ {product.unit}</span>
                   </div>
 
-                  <div className="mt-auto flex items-center justify-between border-t border-stone-100 pt-3 text-[11px] text-stone-500">
-                    <span>Mínimo {product.minOrder}</span>
+                  <div className="mt-auto flex items-center justify-end border-t border-stone-100 pt-3 text-[11px] text-stone-500">
                     <span className="font-semibold text-stone-700">Ver producto</span>
                   </div>
                 </div>

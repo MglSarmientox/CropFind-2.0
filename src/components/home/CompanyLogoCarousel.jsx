@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useAnimate, useReducedMotion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Building2, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import { companies } from '../../data/mockData';
 import SafeImage from '../ui/SafeImage';
 import { COPIES, useInfiniteCarousel } from '../../hooks/useInfiniteCarousel';
@@ -70,10 +70,6 @@ export default function CompanyLogoCarousel() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-earth-100 px-3 py-1 text-xs font-semibold text-earth-700">
-              <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Empresas CropFind
-            </span>
             <h2
               id="companies-carousel-title"
               className="font-display text-3xl font-bold tracking-[-0.02em] text-agro-950 sm:text-4xl"
