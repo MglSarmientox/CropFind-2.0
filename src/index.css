@@ -12,31 +12,31 @@
      todo el front cambie de color sin tocar ningún componente.
      ───────────────────────────────────────────────────────────── */
 
-  /* Escala agro (salvia grisada) — fuente canónica */
-  --color-agro-50:  #f6f7f5;
-  --color-agro-100: #eceeeb;
-  --color-agro-200: #dde0db;
-  --color-agro-300: #c3c8c1;
-  --color-agro-400: #9ba398;
-  --color-agro-500: #6b786d;
-  --color-agro-600: #56635a;
-  --color-agro-700: #46514a;
-  --color-agro-800: #3a423c;
-  --color-agro-900: #2f3630;
-  --color-agro-950: #1c201d;
+  /* Escala agro (arena / salvia cálida) — neutro de acento */
+  --color-agro-50:  #f8f7f1;
+  --color-agro-100: #efeee1;
+  --color-agro-200: #dedcc5;
+  --color-agro-300: #c6c3a1;
+  --color-agro-400: #a9a478;
+  --color-agro-500: #8d8759;
+  --color-agro-600: #726d47;
+  --color-agro-700: #5b573a;
+  --color-agro-800: #4b4832;
+  --color-agro-900: #403e2d;
+  --color-agro-950: #232116;
 
-  /* Escala earth (arcilla / terracota refinada) */
-  --color-earth-50:  #fbf7f1;
-  --color-earth-100: #f5ecdd;
-  --color-earth-200: #ead8bd;
-  --color-earth-300: #dabd93;
-  --color-earth-400: #c69d6c;
-  --color-earth-500: #b08250;
-  --color-earth-600: #936742;
-  --color-earth-700: #775137;
-  --color-earth-800: #60422f;
-  --color-earth-900: #503729;
-  --color-earth-950: #2f1f18;
+  /* Escala earth (marrón cacao) — marrón principal */
+  --color-earth-50:  #faf5ee;
+  --color-earth-100: #f2e5d2;
+  --color-earth-200: #e3c7a2;
+  --color-earth-300: #d0a271;
+  --color-earth-400: #bd8248;
+  --color-earth-500: #a8682f;
+  --color-earth-600: #8d5226;
+  --color-earth-700: #713f21;
+  --color-earth-800: #5c341f;
+  --color-earth-900: #4c2c1c;
+  --color-earth-950: #2a160d;
 
   /* Escala stone (crema / arena) — base del sitio */
   --color-stone-50:  #faf8f4;
@@ -51,83 +51,83 @@
   --color-stone-900: #26231d;
   --color-stone-950: #171512;
 
-  /* green → salvia grisada */
-  --color-green-50:  #f6f7f5;
-  --color-green-100: #eceeeb;
-  --color-green-200: #dde0db;
-  --color-green-300: #c3c8c1;
-  --color-green-400: #9ba398;
-  --color-green-500: #6b786d;
-  --color-green-600: #56635a;
-  --color-green-700: #46514a;
-  --color-green-800: #3a423c;
-  --color-green-900: #2f3630;
-  --color-green-950: #1c201d;
+  /* green → verde hoja (marca principal) */
+  --color-green-50:  #f2f7ee;
+  --color-green-100: #e1ecd4;
+  --color-green-200: #c3d9ab;
+  --color-green-300: #9fc07b;
+  --color-green-400: #7ba554;
+  --color-green-500: #5f8b3a;
+  --color-green-600: #496f2c;
+  --color-green-700: #3a5826;
+  --color-green-800: #304722;
+  --color-green-900: #293b1f;
+  --color-green-950: #14200e;
 
-  /* emerald → salvia (estados de éxito) */
-  --color-emerald-50:  #f3f6f3;
-  --color-emerald-100: #e5ece6;
-  --color-emerald-200: #cddace;
-  --color-emerald-300: #adc0ae;
-  --color-emerald-400: #879c88;
-  --color-emerald-500: #6a8069;
-  --color-emerald-600: #526853;
-  --color-emerald-700: #435344;
-  --color-emerald-800: #374438;
-  --color-emerald-900: #2d3730;
-  --color-emerald-950: #191f1a;
+  /* emerald → verde bosque (profundidad / éxito) */
+  --color-emerald-50:  #eef4ef;
+  --color-emerald-100: #d3e4d5;
+  --color-emerald-200: #a8c9ad;
+  --color-emerald-300: #79a981;
+  --color-emerald-400: #538a5d;
+  --color-emerald-500: #3c7145;
+  --color-emerald-600: #2e5a36;
+  --color-emerald-700: #27492e;
+  --color-emerald-800: #213c28;
+  --color-emerald-900: #1c3122;
+  --color-emerald-950: #0d1c11;
 
-  /* lime → oliva grisáceo */
-  --color-lime-50:  #f6f7f1;
-  --color-lime-100: #eaeee0;
-  --color-lime-200: #d5ddc4;
-  --color-lime-300: #b6c3a1;
-  --color-lime-400: #97a785;
-  --color-lime-500: #7b8b6c;
-  --color-lime-600: #616e57;
-  --color-lime-700: #4e5846;
-  --color-lime-800: #3f4738;
-  --color-lime-900: #343b2f;
-  --color-lime-950: #1c2018;
+  /* lime → verde claro fresco */
+  --color-lime-50:  #f5faec;
+  --color-lime-100: #e6f3d0;
+  --color-lime-200: #cde6a4;
+  --color-lime-300: #aed472;
+  --color-lime-400: #90c046;
+  --color-lime-500: #74a52c;
+  --color-lime-600: #5b8522;
+  --color-lime-700: #47671e;
+  --color-lime-800: #3b531d;
+  --color-lime-900: #33471d;
+  --color-lime-950: #19270c;
 
-  /* amber → arcilla */
-  --color-amber-50:  #fbf7f1;
-  --color-amber-100: #f5ecdd;
-  --color-amber-200: #ead8bd;
-  --color-amber-300: #dabd93;
-  --color-amber-400: #c69d6c;
-  --color-amber-500: #b08250;
-  --color-amber-600: #936742;
-  --color-amber-700: #775137;
-  --color-amber-800: #60422f;
-  --color-amber-900: #503729;
-  --color-amber-950: #2f1f18;
+  /* amber → marrón claro / arena cálida */
+  --color-amber-50:  #fbf7ef;
+  --color-amber-100: #f6ecd9;
+  --color-amber-200: #ecd7ad;
+  --color-amber-300: #e0bb79;
+  --color-amber-400: #d4a04a;
+  --color-amber-500: #c78a2f;
+  --color-amber-600: #ad6f25;
+  --color-amber-700: #8c5423;
+  --color-amber-800: #724424;
+  --color-amber-900: #5f3a22;
+  --color-amber-950: #361d10;
 
-  /* yellow → miel apagado */
-  --color-yellow-50:  #fbf8ee;
-  --color-yellow-100: #f5efd6;
-  --color-yellow-200: #eadfae;
-  --color-yellow-300: #dcca82;
-  --color-yellow-400: #c9b264;
-  --color-yellow-500: #b1984e;
-  --color-yellow-600: #917b41;
-  --color-yellow-700: #726036;
-  --color-yellow-800: #5c4e2e;
-  --color-yellow-900: #4b4027;
-  --color-yellow-950: #2a2414;
+  /* yellow → amarillo cosecha (maíz) */
+  --color-yellow-50:  #fdfaeb;
+  --color-yellow-100: #faf0c3;
+  --color-yellow-200: #f5df83;
+  --color-yellow-300: #efc842;
+  --color-yellow-400: #e9b41c;
+  --color-yellow-500: #d29a12;
+  --color-yellow-600: #b07610;
+  --color-yellow-700: #8c5613;
+  --color-yellow-800: #744516;
+  --color-yellow-900: #633a17;
+  --color-yellow-950: #391e08;
 
-  /* orange → terracota apagada */
-  --color-orange-50:  #fdf5ef;
-  --color-orange-100: #f8e8db;
-  --color-orange-200: #f0ceb6;
-  --color-orange-300: #e5b091;
-  --color-orange-400: #d6946f;
-  --color-orange-500: #c67a58;
-  --color-orange-600: #a96247;
-  --color-orange-700: #884d3a;
-  --color-orange-800: #6e4032;
-  --color-orange-900: #5b352b;
-  --color-orange-950: #301c17;
+  /* orange → terracota cálida */
+  --color-orange-50:  #fdf6ef;
+  --color-orange-100: #f9e8d6;
+  --color-orange-200: #f1cdac;
+  --color-orange-300: #e6ab78;
+  --color-orange-400: #d9884a;
+  --color-orange-500: #cc6f2f;
+  --color-orange-600: #b15726;
+  --color-orange-700: #934222;
+  --color-orange-800: #773721;
+  --color-orange-900: #622f1e;
+  --color-orange-950: #35170e;
 
   /* red → ladrillo */
   --color-red-50:  #fdf3f2;
@@ -468,8 +468,6 @@ body {
      capas que cualquier selector sin capa pisa sin importar donde
      se declare la regla.
      ───────────────────────────────────────────────────────────── */
-
-@import './components/cojeev/cojeev.css';
 
 /* ─────────────────────────────────────────────────────────────
      MOTION — utilidades compartidas para animaciones finas

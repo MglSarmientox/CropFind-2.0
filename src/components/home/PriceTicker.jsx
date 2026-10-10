@@ -35,7 +35,7 @@ const ICONS = {
 /* El estado va primero porque es lo que la persona tiene que leer de un
    vistazo; el color solo acompaña. 'flat' usa la flecha hacia el lado. */
 const TRENDS = {
-  up: { Arrow: ArrowUp, chip: 'bg-agro-50 text-agro-700 border-agro-200', label: 'subió' },
+  up: { Arrow: ArrowUp, chip: 'bg-green-50 text-green-700 border-green-200', label: 'subió' },
   down: { Arrow: ArrowDown, chip: 'bg-red-50 text-red-700 border-red-200', label: 'bajó' },
   flat: { Arrow: ArrowRight, chip: 'bg-stone-100 text-stone-500 border-stone-200', label: 'sin cambio' },
 };

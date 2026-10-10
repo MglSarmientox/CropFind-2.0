@@ -7,13 +7,12 @@ import {
   Boxes,
   Search,
   ShieldCheck,
+  Sparkles,
   Tags,
   Truck,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import GlobalSearch from '../search/GlobalSearch';
-import { ShapeArtwork } from '../cojeev/ShapeArtwork';
-import { SproutsBackground } from '../cojeev/SproutsBackground';
 
 const suggestions = [
   'Cacao orgánico',
@@ -22,54 +21,68 @@ const suggestions = [
   'Empaques biodegradables',
 ];
 
-/** Los cuadritos de valor que ocupan la columna derecha del hero. */
 const valueProps = [
   {
     icon: ArrowLeftRight,
     title: 'Compra y vende',
-    text: 'Publica lo que produces o encuentra lo que tu negocio necesita.',
+    text: 'Publica lo que produces o encuentra lo que tu negocio necesita sin intermediarios.',
+    tile: 'bg-green-100 text-green-700',
   },
   {
     icon: Tags,
-    title: 'Los mejores precios',
-    text: 'Compara referencias del mercado y negocia con datos, no de palabra.',
+    title: 'Precios en tiempo real',
+    text: 'Compara referencias del mercado nacional y negocia con cotizaciones transparentes.',
+    tile: 'bg-yellow-100 text-yellow-700',
   },
   {
     icon: Truck,
-    title: 'Envíos a todo el país',
-    text: 'Coordinamos la logística desde la finca hasta tu bodega.',
+    title: 'Logística nacional',
+    text: 'Coordinación eficiente de transporte desde la finca hasta la bodega.',
+    tile: 'bg-earth-100 text-earth-700',
   },
   {
     icon: ShieldCheck,
     title: 'Empresas verificadas',
-    text: 'Cada perfil pasa por revisión antes de aparecer en el directorio.',
+    text: 'Directorio auditado de productores, asociaciones y agroindustrias del país.',
+    tile: 'bg-emerald-100 text-emerald-700',
   },
   {
     icon: Boxes,
-    title: 'Catálogo al día',
-    text: 'Precios, inventarios y disponibilidad siempre actualizados.',
+    title: 'Catálogos actualizados',
+    text: 'Lotes disponibles, calidades, fichas técnicas e inventario al día.',
+    tile: 'bg-lime-100 text-lime-700',
   },
   {
     icon: BadgeCheck,
-    title: 'Compra protegida',
-    text: 'Acuerdos y trazabilidad documentados en cada orden.',
+    title: 'Trazabilidad y acuerdos',
+    text: 'Garantía comercial y seguimiento formalizado en cada negociación B2B.',
+    tile: 'bg-orange-100 text-orange-700',
   },
 ];
 
-const rise = {
-  hidden: { opacity: 0, y: 22 },
+const containerVariants = {
+  hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    y: 0,
-    transition: { type: 'spring', stiffness: 120, damping: 20, mass: 0.9 },
+    transition: {
+      staggerChildren: 0.08,
+      delayChildren: 0.1,
+    },
   },
 };
 
-const drift = (dx, dy, tilt) => ({
-  y: [0, dy, 0],
-  x: [0, dx, 0],
-  rotate: [0, tilt, 0],
-});
+const riseVariants = {
+  hidden: { opacity: 0, y: 20 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: 'spring',
+      stiffness: 120,
+      damping: 18,
+    },
+  },
+};
 
 export default function HeroSection() {
   const [query, setQuery] = useState('');
@@ -78,6 +91,7 @@ export default function HeroSection() {
 
   const handleSearch = (e) => {
     e.preventDefault();
+    if (!query.trim()) return;
     navigate(`/empresas?search=${encodeURIComponent(query.trim())}`);
   };
 
@@ -87,176 +101,159 @@ export default function HeroSection() {
   };
 
   return (
-    <section className="relative isolate overflow-hidden bg-earth-50">
-      {/* Terreno: base crema, dos lavados de salvia y arcilla, y brotes al fondo. */}
-      <div className="absolute inset-0 -z-10" aria-hidden="true">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_18%_12%,rgba(155,163,152,0.22)_0%,transparent_58%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_84%_82%,rgba(198,157,108,0.20)_0%,transparent_56%)]" />
-        <SproutsBackground
-          spacing={38}
-          opacity={0.5}
-          color="rgba(70,81,74,0.16)"
-          className="absolute inset-0"
-        />
+    <section className="relative overflow-hidden bg-gradient-to-br from-green-950 via-green-900 to-emerald-950 pt-28 pb-20 sm:pt-36 sm:pb-28">
+      {/* Fondo verde tierra: texturas y luces cálidas */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+        {/* Surcos de tierra (líneas diagonales sutiles) */}
+        <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,rgba(255,255,255,0.045)_0px,rgba(255,255,255,0.045)_1px,transparent_1px,transparent_26px)]" />
+        {/* Malla de puntos orgánica */}
+        <div className="absolute inset-0 bg-[radial-gradient(#bbf7d0_0.7px,transparent_0.7px)] [background-size:26px_26px] opacity-10" />
+
+        {/* Sol dorado entrando por arriba a la derecha */}
+        <div className="absolute -top-40 -right-24 h-[560px] w-[560px] rounded-full bg-yellow-400/25 blur-[140px]" />
+        {/* Tierra fértil cálida abajo */}
+        <div className="absolute -bottom-32 -left-24 h-[520px] w-[520px] rounded-full bg-earth-500/25 blur-[140px]" />
+        {/* Verdor fresco */}
+        <div className="absolute top-1/3 left-1/4 h-[420px] w-[420px] rounded-full bg-lime-400/15 blur-[130px]" />
+        <div className="absolute bottom-0 right-1/4 h-[360px] w-[360px] rounded-full bg-emerald-400/20 blur-[120px]" />
+
+        {/* Viñeta superior para asentar la mirada */}
+        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/30 to-transparent" />
+        {/* Transición suave hacia la siguiente sección clara */}
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-agro-50" />
       </div>
 
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 px-4 pt-28 pb-20 sm:px-6 lg:grid-cols-[1fr_auto] lg:gap-10 lg:px-8 lg:pt-36 lg:pb-24">
-        {/* ─── Columna principal ─── */}
-        <div className="max-w-2xl">
-          <motion.p
-            variants={rise}
-            className="inline-flex items-center gap-2 rounded-full border border-agro-300 bg-white/70 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-agro-700"
-          >
-            Ecosistema B2B del agro colombiano
-          </motion.p>
-
-          <motion.h1
-            variants={rise}
-            className="mt-6 mb-6 font-display text-4xl font-extrabold leading-[1.06] tracking-[-0.025em] text-agro-950 sm:text-5xl lg:text-6xl"
-          >
-            La Plataforma Digital de la{' '}
-            <span className="text-agro-600">Agroindustria</span>
-          </motion.h1>
-
-          <motion.p variants={rise} className="max-w-xl text-lg leading-relaxed text-agro-700">
-            Descubre empresas, explora productos y establece relaciones comerciales
-            en el ecosistema digital del agro colombiano.
-          </motion.p>
-
-          <motion.form variants={rise} onSubmit={handleSearch} className="relative mt-10">
-            <div
-              className={`relative flex items-center rounded-2xl border bg-white/70 backdrop-blur-xl transition-all duration-300 ${
-                focused
-                  ? 'border-agro-400/70 shadow-xl shadow-agro-900/10'
-                  : 'border-agro-200/80 shadow-lg shadow-agro-900/5'
-              }`}
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          animate="show"
+          className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8 items-center"
+        >
+          {/* Columna Principal (7 cols) */}
+          <div className="lg:col-span-7 max-w-2xl">
+            {/* Badge de estado */}
+            <motion.div
+              variants={riseVariants}
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-green-50 shadow-sm backdrop-blur-md"
             >
-              <Search className="ml-4 h-5 w-5 flex-shrink-0 text-agro-500" aria-hidden="true" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onFocus={() => setFocused(true)}
-                onBlur={() => setFocused(false)}
-                placeholder="Busca productos, empresas u oportunidades..."
-                aria-label="Buscar productos, empresas u oportunidades"
-                className="flex-1 bg-transparent px-3 py-4 text-sm text-agro-950 placeholder-agro-400 focus:outline-none"
-              />
-              <motion.button
-                type="submit"
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.97 }}
-                className="mr-2 flex items-center gap-2 rounded-xl bg-agro-800 px-5 py-2.5 text-sm font-semibold text-agro-50 transition-colors duration-200 hover:bg-agro-700"
-              >
-                <span className="hidden sm:inline">Buscar</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </motion.button>
-            </div>
-          </motion.form>
+              <Sparkles className="h-3.5 w-3.5 text-yellow-300 animate-pulse" />
+              <span>Plataforma Digital de la <span className="text-yellow-300 font-bold">Agroindustria</span> Colombiana</span>
+            </motion.div>
 
-          {query.trim() && (
-            <div className="relative z-20 mt-3">
-              <GlobalSearch query={query} onNavigate={() => setQuery('')} maxItems={4} compact />
-            </div>
-          )}
+            {/* Título Principal */}
+            <motion.h1
+              variants={riseVariants}
+              className="mt-6 font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08]"
+              style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+            >
+              Conectamos el campo con{' '}
+              <span className="bg-gradient-to-r from-lime-300 via-yellow-200 to-amber-300 bg-clip-text text-transparent">
+                grandes oportunidades B2B
+              </span>
+            </motion.h1>
 
-          <motion.div variants={rise} className="mt-6 flex flex-wrap items-center gap-2">
-            <span className="text-[11px] uppercase tracking-[0.16em] text-agro-500">
-              Sugerencias
-            </span>
-            {suggestions.map((s) => (
-              <motion.button
-                key={s}
-                type="button"
-                onClick={() => goSuggestion(s)}
-                whileHover={{ y: -2 }}
-                className="rounded-full border border-agro-200 bg-white/60 px-3 py-1.5 text-xs text-agro-700 transition-colors hover:border-agro-300 hover:bg-white"
+            {/* Subtítulo */}
+            <motion.p
+              variants={riseVariants}
+              className="mt-5 text-base sm:text-lg leading-relaxed text-green-100/80"
+            >
+              Descubre productores certificados, negocia lotes por volumen y asegura la logística
+              directa para tu empresa en el mayor centro comercial digital del agro.
+            </motion.p>
+
+            {/* Barra de búsqueda interactiva */}
+            <motion.form
+              variants={riseVariants}
+              onSubmit={handleSearch}
+              className="relative mt-8"
+            >
+              <div
+                className={`relative flex items-center rounded-2xl border bg-white transition-all duration-300 ${
+                  focused
+                    ? 'border-lime-300 shadow-[0_10px_50px_rgba(0,0,0,0.35)] ring-2 ring-lime-300/40'
+                    : 'border-white/20 shadow-2xl shadow-black/30 hover:border-lime-300/60'
+                }`}
               >
-                {s}
-              </motion.button>
+                <Search className="ml-4 h-5 w-5 flex-shrink-0 text-green-700" aria-hidden="true" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onFocus={() => setFocused(true)}
+                  onBlur={() => setFocused(false)}
+                  placeholder="Busca productos, empresas u oportunidades del agro..."
+                  aria-label="Buscar en CropFind"
+                  className="flex-1 bg-transparent px-3.5 py-4 text-sm sm:text-base text-stone-800 placeholder-stone-400 focus:outline-none"
+                />
+                <motion.button
+                  type="submit"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="mr-2 flex items-center gap-2 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-400 px-5 py-3 text-sm font-bold text-green-950 shadow-lg shadow-black/20 transition-all hover:from-yellow-300 hover:to-amber-300"
+                >
+                  <span className="hidden sm:inline">Explorar</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </motion.button>
+              </div>
+
+              {query.trim() && (
+                <div className="relative z-30 mt-2">
+                  <GlobalSearch query={query} onNavigate={() => setQuery('')} maxItems={4} compact />
+                </div>
+              )}
+            </motion.form>
+
+            {/* Sugerencias Rápidas */}
+            <motion.div variants={riseVariants} className="mt-5 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium uppercase tracking-wider text-green-200/60">
+                Tendencias:
+              </span>
+              {suggestions.map((s) => (
+                <motion.button
+                  key={s}
+                  type="button"
+                  onClick={() => goSuggestion(s)}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.96 }}
+                  className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-green-50 backdrop-blur-sm transition-colors hover:border-lime-300/50 hover:bg-lime-400/20 hover:text-white"
+                >
+                  {s}
+                </motion.button>
+              ))}
+            </motion.div>
+          </div>
+
+          {/* Columna Derecha: Grid de 6 Tarjetas de Valor (5 cols) */}
+          <motion.div
+            variants={containerVariants}
+            className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3"
+          >
+            {valueProps.map(({ icon: Icon, title, text, tile }) => (
+              <motion.div
+                key={title}
+                variants={riseVariants}
+                whileHover={{ y: -4, scale: 1.02 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.07] p-4 shadow-lg shadow-black/10 backdrop-blur-md transition-all duration-300 hover:border-lime-300/40 hover:bg-white/[0.12]"
+              >
+                {/* Glow decorativo al hover */}
+                <div className="absolute -right-8 -top-8 h-20 w-20 rounded-full bg-yellow-300/30 blur-xl opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+
+                <div className={`flex h-10 w-10 items-center justify-center rounded-xl border border-black/5 ${tile}`}>
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h3 className="mt-3 font-display text-sm font-bold text-white">
+                  {title}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-green-100/70">
+                  {text}
+                </p>
+              </motion.div>
             ))}
           </motion.div>
-
-          {/* ─── Qué hacemos ─── */}
-          <motion.section
-            variants={rise}
-            aria-labelledby="hero-que-hacemos"
-            className="mt-12 rounded-3xl border border-agro-200/80 bg-white/70 p-6 backdrop-blur-sm sm:p-7"
-          >
-            <h2
-              id="hero-que-hacemos"
-              className="text-[11px] font-semibold uppercase tracking-[0.2em] text-agro-500"
-            >
-              Qué hacemos
-            </h2>
-            <p className="mt-3 font-display text-xl font-semibold leading-snug text-agro-900 sm:text-2xl">
-              Te acompañamos en toda la compra, hasta que llega a tu negocio.
-            </p>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-agro-700">
-              Desde que el producto sale de la finca hasta que entra a tu bodega,
-              coordinamos precio, logística y trazabilidad en un mismo lugar. Sin
-              llamadas perdidas ni correos que se pierden.
-            </p>
-          </motion.section>
-        </div>
-
-        {/* ─── Cuadritos de valor ─── */}
-        <motion.ul
-          variants={rise}
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:w-[26rem] lg:self-center lg:grid-cols-2"
-        >
-          {valueProps.map(({ icon: Icon, title, text }) => (
-            <motion.li
-              key={title}
-              whileHover={{ y: -3 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-              className="group rounded-2xl border border-agro-200/80 bg-white/70 p-4 backdrop-blur-sm transition-colors duration-300 hover:border-agro-300 hover:bg-white"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-agro-100 text-agro-700 transition-colors duration-300 group-hover:bg-agro-800 group-hover:text-agro-50">
-                <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-              </span>
-              <h3 className="mt-3 font-display text-[15px] font-semibold leading-snug text-agro-900">
-                {title}
-              </h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-agro-600">{text}</p>
-            </motion.li>
-          ))}
-        </motion.ul>
+        </motion.div>
       </div>
-
-      {/* ─── Siluetas flotantes ─── */}
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none absolute -z-10 hidden lg:block"
-        initial={{ y: 0, x: 0, rotate: 0 }}
-        animate={drift(10, -16, 6)}
-        transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
-        style={{ top: '18%', left: '4%' }}
-      >
-        <ShapeArtwork name="daisy-12" tone="yellow" className="h-24 w-24 opacity-70" />
-      </motion.div>
-
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none absolute -z-10 hidden lg:block"
-        initial={{ y: 0, x: 0, rotate: 0 }}
-        animate={drift(-12, 14, -7)}
-        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut', delay: 1.1 }}
-        style={{ bottom: '14%', left: '36%' }}
-      >
-        <ShapeArtwork name="seed-wing" tone="olive" className="h-16 w-16 opacity-60" />
-      </motion.div>
-
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none absolute -z-10 hidden lg:block"
-        initial={{ y: 0, x: 0, rotate: 0 }}
-        animate={drift(14, 12, 5)}
-        transition={{ duration: 17, repeat: Infinity, ease: 'easeInOut', delay: 2.2 }}
-        style={{ top: '24%', right: '2%' }}
-      >
-        <ShapeArtwork name="clover-soft" tone="pink" className="h-28 w-28 opacity-60" />
-      </motion.div>
     </section>
   );
 }

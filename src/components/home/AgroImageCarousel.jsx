@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useAnimate, useReducedMotion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Leaf, ArrowUpRight } from 'lucide-react';
 import { COPIES, useInfiniteCarousel } from '../../hooks/useInfiniteCarousel';
 
@@ -79,8 +79,8 @@ const cardVariants = {
 
 export default function AgroImageCarousel() {
   const [perView, setPerView] = useState(4);
-  const { index, snap, logical, width, next, prev, goTo, trackProps, sectionProps } =
-    useInfiniteCarousel({ total: TOTAL, perView });
+  const { index, snap, width, next, prev, goTo, trackProps } =
+    useInfiniteCarousel({ total: TOTAL, perView, autoplay: true, autoplayMs: 3200, autoplayDirection: 1 });
 
   useEffect(() => {
     const measure = () => setPerView(window.innerWidth >= 1024 ? 4 : window.innerWidth >= 768 ? 2 : 1);
@@ -89,11 +89,28 @@ export default function AgroImageCarousel() {
     return () => window.removeEventListener('resize', measure);
   }, []);
 
+  // Anima las tarjetas cada vez que la pista se mueve (autoplay o manual),
+  // salvo en los reapuntes invisibles del bucle (`snap`).
+  const prefersReducedMotion = useReducedMotion();
+  const [scope, animate] = useAnimate();
+  const lastIndex = useRef(index);
+
+  useEffect(() => {
+    if (lastIndex.current === index) return;
+    lastIndex.current = index;
+    if (snap || prefersReducedMotion) return;
+    const controls = animate(
+      '[data-carousel-card]',
+      { scale: [0.96, 1], y: [12, 0], opacity: [0.7, 1] },
+      { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+    );
+    return () => controls?.stop?.();
+  }, [index, snap, prefersReducedMotion, animate]);
+
   return (
     <section
       id="agro-carousel"
-      className="py-20 sm:py-24 bg-stone-50 relative overflow-hidden"
-      {...sectionProps}
+      className="py-20 sm:py-24 bg-gradient-to-b from-emerald-50 via-green-50 to-lime-100/70 relative overflow-hidden"
     >
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_20%,rgba(155,163,152,0.12)_0%,transparent_60%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_80%,rgba(198,157,108,0.08)_0%,transparent_60%)]" />
@@ -119,24 +136,17 @@ export default function AgroImageCarousel() {
           </div>
 
           <div className="flex items-center gap-4 sm:gap-6">
-            <span className="text-sm font-semibold text-stone-400 tabular-nums">
-              <span className="text-stone-800">
-                {String(logical + 1).padStart(2, '0')}
-              </span>
-              {' / '}
-              {String(TOTAL).padStart(2, '0')}
-            </span>
             <div className="flex items-center gap-2">
               <button
                 onClick={prev}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-white border border-stone-200 text-stone-500 shadow-sm transition-all hover:bg-stone-900 hover:text-stone-50 hover:border-stone-900 active:scale-95"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white border border-green-100 text-green-700 shadow-sm transition-all hover:bg-green-900 hover:text-green-50 hover:border-green-900 active:scale-95"
                 aria-label="Sector anterior"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <button
                 onClick={next}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-white border border-stone-200 text-stone-500 shadow-sm transition-all hover:bg-stone-900 hover:text-stone-50 hover:border-stone-900 active:scale-95"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white border border-green-100 text-green-700 shadow-sm transition-all hover:bg-green-900 hover:text-green-50 hover:border-green-900 active:scale-95"
                 aria-label="Sector siguiente"
               >
                 <ChevronRight className="w-5 h-5" />
@@ -146,7 +156,7 @@ export default function AgroImageCarousel() {
         </div>
 
         {/* Pista */}
-        <div className="relative touch-pan-y select-none" {...trackProps}>
+        <div ref={scope} className="relative touch-pan-y select-none" {...trackProps}>
           <motion.div
             className="flex"
             animate={{ x: `${-index * width}%` }}
@@ -159,6 +169,7 @@ export default function AgroImageCarousel() {
             {loopItems.map((item, i) => (
               <div
                 key={`${item.id}-${i}`}
+                data-carousel-card
                 className="shrink-0 pr-3"
                 style={{ width: `${width}%` }}
               >
@@ -167,6 +178,9 @@ export default function AgroImageCarousel() {
                   variants={cardVariants}
                   initial="hidden"
                   whileInView="show"
+                  whileHover={{ y: -3 }}
+                  whileTap={{ scale: 0.99 }}
+                  transition={{ y: { duration: 0.2, ease: 'easeOut' }, scale: { duration: 0.15 } }}
                   viewport={{ once: true, amount: 0.2 }}
                   onClick={() => goTo(i)}
                   className="group relative h-full w-full overflow-hidden rounded-3xl bg-stone-200 border border-stone-200 shadow-sm hover:shadow-xl hover:border-stone-300 transition-shadow duration-500 cursor-pointer"
@@ -175,15 +189,14 @@ export default function AgroImageCarousel() {
                     <img
                       src={item.image}
                       alt={item.title}
+                      width={800}
+                      height={1000}
                       loading="lazy"
+                      decoding="async"
                       draggable="false"
                       className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/25 to-stone-950/5" />
-
-                    <span className="absolute top-4 left-4 text-[11px] font-semibold tabular-nums text-white/70">
-                      {String(agroImages.findIndex((s) => s.id === item.id) + 1).padStart(2, '0')}
-                    </span>
 
                     <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
                       <span className="inline-block px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[10px] font-semibold uppercase tracking-wider text-white/90 mb-3">
@@ -210,25 +223,6 @@ export default function AgroImageCarousel() {
           </motion.div>
         </div>
 
-        {/* Progreso */}
-        <div className="mt-8 flex items-center gap-2">
-          {agroImages.map((item, i) => (
-            <button
-              key={item.id}
-              onClick={() => goTo(i)}
-              aria-label={`Ir a ${item.sector}`}
-              className="group py-2 flex-1"
-            >
-              <span
-                className={`block h-[3px] rounded-full transition-all duration-500 ${
-                  i === logical
-                    ? 'bg-stone-800'
-                    : 'bg-stone-200 group-hover:bg-stone-300'
-                }`}
-              />
-            </button>
-          ))}
-        </div>
       </div>
     </section>
   );

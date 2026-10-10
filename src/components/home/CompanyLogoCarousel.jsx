@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useAnimate, useReducedMotion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Building2, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import { companies } from '../../data/mockData';
@@ -40,11 +40,29 @@ export default function CompanyLogoCarousel() {
     return () => window.removeEventListener('resize', measure);
   }, []);
 
+  // Anima las tarjetas cada vez que la pista se mueve (autoplay o manual),
+  // salvo en los reapuntes invisibles del bucle (`snap`).
+  const prefersReducedMotion = useReducedMotion();
+  const [scope, animate] = useAnimate();
+  const lastIndex = useRef(index);
+
+  useEffect(() => {
+    if (lastIndex.current === index) return;
+    lastIndex.current = index;
+    if (snap || prefersReducedMotion) return;
+    const controls = animate(
+      '[data-carousel-card]',
+      { scale: [0.96, 1], y: [12, 0], opacity: [0.7, 1] },
+      { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+    );
+    return () => controls?.stop?.();
+  }, [index, snap, prefersReducedMotion, animate]);
+
   return (
     <section
       id="empresas-carousel"
       aria-labelledby="companies-carousel-title"
-      className="relative overflow-hidden bg-white py-20 sm:py-24"
+      className="relative overflow-hidden bg-gradient-to-b from-yellow-50 via-amber-50 to-orange-100/60 py-20 sm:py-24"
     >
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_25%,rgba(155,163,152,0.10)_0%,transparent_58%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_80%,rgba(198,157,108,0.10)_0%,transparent_55%)]" />
@@ -95,7 +113,7 @@ export default function CompanyLogoCarousel() {
           </div>
         </div>
 
-        <div className="relative touch-pan-y select-none" {...trackProps}>
+        <div ref={scope} className="relative touch-pan-y select-none" {...trackProps}>
           <motion.div
             className="flex"
             animate={{ x: `${-index * width}%` }}
@@ -108,6 +126,7 @@ export default function CompanyLogoCarousel() {
             {loopItems.map((company, i) => (
               <div
                 key={`${company.id}-${i}`}
+                data-carousel-card
                 className="shrink-0 pr-4"
                 style={{ width: `${width}%` }}
               >
@@ -138,34 +157,48 @@ export default function CompanyLogoCarousel() {
                       {company.sector}
                     </span>
                   </div>
-                  <div className="absolute inset-x-0 bottom-0 translate-y-[calc(100%-5rem)] transform-gpu p-4 transition-transform duration-500 ease-out group-hover:translate-y-0 sm:p-5">
+                  <div className="absolute inset-x-0 bottom-0 translate-y-full transform-gpu p-4 transition-transform duration-500 ease-out group-hover:translate-y-0 group-focus-within:translate-y-0 sm:p-5">
                     <div className="relative overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-4 shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop-blur-xl before:absolute before:inset-0 before:bg-gradient-to-br before:from-white/20 before:via-white/5 before:to-transparent before:opacity-0 before:transition-opacity before:duration-500 group-hover:before:opacity-100 after:absolute after:-inset-px after:rounded-2xl after:bg-gradient-to-r after:from-emerald-400/30 after:via-transparent after:to-lime-400/30 after:opacity-0 after:blur-sm after:transition-opacity after:duration-500 group-hover:after:opacity-100 sm:p-5">
-                      <div className="relative z-10">
-                        <h3 className="line-clamp-1 font-display text-base font-bold text-white drop-shadow-sm sm:text-lg">
-                          {company.name}
-                        </h3>
-                        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-white/80">
-                          <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
-                          <span className="truncate">{company.location}</span>
-                        </p>
-                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                          {company.verified && (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/50 bg-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
-                              Verificada
+                      <div className="relative z-10 flex items-start gap-3">
+                        <div className="min-w-0 flex-1">
+                          <h3 className="line-clamp-1 font-display text-base font-bold text-white drop-shadow-sm sm:text-lg">
+                            {company.name}
+                          </h3>
+                          <p className="mt-1.5 flex items-center gap-1.5 text-xs text-white/80">
+                            <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
+                            <span className="truncate">{company.location}</span>
+                          </p>
+                          <div className="mt-3 flex flex-wrap items-center gap-2">
+                            {company.verified && (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/50 bg-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+                                Verificada
+                              </span>
+                            )}
+                            <span className="inline-flex items-center rounded-full border border-white/30 bg-white/20 px-2 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-md">
+                              {company.stats?.products ?? 0} productos
                             </span>
-                          )}
-                          <span className="inline-flex items-center rounded-full border border-white/30 bg-white/20 px-2 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-md">
-                            {company.stats?.products ?? 0} productos
-                          </span>
+                          </div>
                         </div>
-                        <button
-                          onClick={(e) => { e.stopPropagation(); navigate(`/empresa/${company.slug}`); }}
-                          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500/90 to-lime-500/90 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-emerald-500/30 backdrop-blur-sm transition-all duration-300 hover:from-emerald-400 hover:to-lime-400 hover:shadow-emerald-400/40 active:scale-[0.995]"
-                        >
-                          Ver tienda
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
+                        <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/30 bg-white/90 p-1.5 shadow-lg shadow-black/20">
+                          <SafeImage
+                            src={company.logo}
+                            alt={`Logo ${company.name}`}
+                            width={56}
+                            height={56}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-contain"
+                            fallback="Logo"
+                          />
+                        </div>
                       </div>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); navigate(`/empresa/${company.slug}`); }}
+                        className="relative z-10 mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500/90 to-lime-500/90 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-emerald-500/30 backdrop-blur-sm transition-all duration-300 hover:from-emerald-400 hover:to-lime-400 hover:shadow-emerald-400/40 active:scale-[0.995]"
+                      >
+                        Ver tienda
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </div>
                 </motion.article>
