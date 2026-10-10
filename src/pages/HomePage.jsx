@@ -325,9 +325,6 @@ function CropFindUpdatesSection() {
           transition={{ duration: 0.5, ease: 'easeOut' }}
           className="mb-8"
         >
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-earth-50 px-3 py-1 text-xs font-bold text-earth-700">
-            <Bell className="h-3.5 w-3.5" /> Dentro de CropFind
-          </div>
           <h2 id="cropfind-updates-title" className="text-2xl font-bold text-green-950 sm:text-3xl" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Últimas novedades</h2>
           <p className="mt-1 text-sm text-stone-500">Lo nuevo que está ocurriendo dentro de nuestra comunidad.</p>
         </motion.div>
