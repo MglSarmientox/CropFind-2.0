@@ -1,12 +1,15 @@
-import { ScrollReveal, Parallax } from '../components/ui/animations/ScrollAnimations';
+import { ScrollReveal } from '../components/ui/animations/ScrollAnimations';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { useAuth } from '../context/AuthContext';
 import HeroSection from '../components/home/HeroSection';
 import PriceTicker from '../components/home/PriceTicker';
+import QuickDiscover from '../components/home/QuickDiscover';
+import SocialProof from '../components/home/SocialProof';
+import SeasonBanner from '../components/home/SeasonBanner';
 import AgroImageCarousel from '../components/home/AgroImageCarousel';
 import CompanyLogoCarousel from '../components/home/CompanyLogoCarousel';
+import CtaBanner from '../components/home/CtaBanner';
 import Footer from '../components/layout/Footer';
 import {
   ArrowRight,
@@ -302,9 +305,7 @@ function AgroHarvestCalendarSection() {
 }
 
 // ── CTA BANNER ───────────────────────────────────────────────
-function CtaBanner() {
-  return null;
-}
+// Vive en components/home/CtaBanner.jsx y se adapta a la sesión del usuario.
 
 const cropfindUpdates = [
   { date: 'Hoy', title: 'Nueva empresa del sector café se registró en CropFind', text: 'CafeSur Colombia ya tiene tienda y productos disponibles para compradores.', icon: Coffee, color: 'bg-earth-100 text-earth-700', action: 'Ver empresa', path: '/empresa/cafesur-colombia' },
@@ -364,8 +365,11 @@ export default function HomePage() {
     <main>
       <HeroSection />
       <ScrollReveal direction="up"><PriceTicker /></ScrollReveal>
+      <QuickDiscover />
       <ScrollReveal direction="left" delay={2}><AgroImageCarousel /></ScrollReveal>
       <ScrollReveal direction="right" delay={3}><CompanyLogoCarousel /></ScrollReveal>
+      <SocialProof />
+      <SeasonBanner />
       <AgroHarvestCalendarSection />
       <ScrollReveal direction="up" delay={4}><LogisticsCalculatorSection /></ScrollReveal>
       <CropFindUpdatesSection />
