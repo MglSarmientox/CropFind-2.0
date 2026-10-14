@@ -59,7 +59,7 @@ export default function FollowingPage() {
   const followedCompanies = companies.filter((c) => followedSlugs.includes(c.slug));
 
   return (
-    <main className="pt-24 pb-20 min-h-screen bg-stone-50">
+    <main className="pt-[calc(var(--header-h)_+_1.75rem)] pb-20 min-h-screen bg-stone-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}

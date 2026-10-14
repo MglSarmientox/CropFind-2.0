@@ -3,7 +3,8 @@ import Logo from '../ui/Logo';
 
 /**
  * Barra compacta de sección: logo + título, un mensaje corto, y una fila con
- * buscador + acciones. Reemplaza los heroes grandes de Mercado/Oportunidades/Noticias.
+ * buscador + acciones. La usan secciones de contenido simple (p. ej. Noticias);
+ * Mercado y Oportunidades usan el hero completo de PageHero.
  */
 export default function SectionHeader({
   title,
@@ -14,7 +15,7 @@ export default function SectionHeader({
   right,
 }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-green-950 via-green-900 to-emerald-950 pt-24 pb-6">
+    <section className="relative overflow-hidden bg-gradient-to-br from-green-950 via-green-900 to-emerald-950 pt-[calc(var(--header-h)_+_1.75rem)] pb-6">
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div className="absolute -top-28 -left-20 h-72 w-72 rounded-full bg-green-500/20 blur-3xl" />
         <div className="absolute -bottom-28 right-0 h-72 w-72 rounded-full bg-yellow-400/10 blur-3xl" />

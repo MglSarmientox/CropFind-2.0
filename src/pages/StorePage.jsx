@@ -660,7 +660,7 @@ export default function StorePage() {
 
   if (!company) {
     return (
-      <main className="pt-32 text-center text-stone-500 min-h-screen bg-stone-50 flex flex-col items-center justify-center p-4">
+      <main className="pt-[calc(var(--header-h)_+_3rem)] text-center text-stone-500 min-h-screen bg-stone-50 flex flex-col items-center justify-center p-4">
         <Package className="w-12 h-12 text-stone-300 mb-3" />
         <h2 className="text-xl font-bold text-stone-800">Empresa no encontrada</h2>
         <p className="text-stone-500 text-sm mt-1 max-w-sm">No pudimos encontrar el perfil solicitado. Es posible que la empresa no exista o haya cambiado su dirección.</p>
@@ -673,7 +673,7 @@ export default function StorePage() {
   const visibleTabs = showRecognitions ? tabs : tabs.filter((t) => t.id !== 'recognitions');
 
   return (
-    <main className="pt-16 min-h-screen bg-stone-50">
+    <main className="pt-[calc(var(--header-h)_+_1rem)] min-h-screen bg-stone-50">
       {/* ── BANNER ── */}
       <div className={`relative h-52 sm:h-64 lg:h-72 bg-gradient-to-r ${company.coverColor} overflow-hidden`}>
         {/* Pattern overlay */}
