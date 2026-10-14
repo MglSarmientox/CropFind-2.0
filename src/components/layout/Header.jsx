@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   Menu, X, Bell, Search,
-  LogIn, Store, Home, Package, TrendingUp, Newspaper,
+  LogIn, UserPlus, Store, Home, Package, TrendingUp, Newspaper,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -28,10 +28,9 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
-  const [cartOpen, setCartOpen] = useState(false);
   const { notifications, unreadCount: notifUnread, markAllRead } = useFollow();
   const { user, openAuth, logout } = useAuth();
-  const { count: cartCount } = useCart();
+  const { count: cartCount, open: cartOpen, setOpen: setCartOpen } = useCart();
   const location = useLocation();
 
   useEffect(() => {
@@ -45,7 +44,7 @@ export default function Header() {
     setSearchOpen(false);
     setNotifOpen(false);
     setCartOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, setCartOpen]);
 
   useEffect(() => {
     if (!notifOpen) return;
@@ -133,13 +132,15 @@ export default function Header() {
 
             {/* RIGHT ACTIONS — Desktop */}
             <div className="hidden lg:flex items-center gap-2">
-              <button
-                onClick={() => setSearchOpen(!searchOpen)}
-                className="p-2 rounded-lg text-stone-400 hover:text-stone-100 hover:bg-white/[0.06] transition-all"
-                aria-label="Buscar"
-              >
-                <Search className="w-5 h-5" />
-              </button>
+              {user && (
+                <button
+                  onClick={() => setSearchOpen(!searchOpen)}
+                  className="p-2 rounded-lg text-stone-400 hover:text-stone-100 hover:bg-white/[0.06] transition-all"
+                  aria-label="Buscar"
+                >
+                  <Search className="w-5 h-5" />
+                </button>
+              )}
 
               {/* Carrito */}
               {!isMarket && (
@@ -191,15 +192,26 @@ export default function Header() {
                   </button>
                 </div>
               ) : (
-                <motion.button
-                  onClick={() => openAuth('login')}
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-green-600 hover:bg-green-500 text-stone-50 text-sm font-semibold transition-colors duration-200"
-                >
-                  <LogIn className="w-4 h-4" />
-                  Iniciar Sesión
-                </motion.button>
+                <div className="flex items-center gap-2">
+                  <motion.button
+                    onClick={() => openAuth('login')}
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-green-600 hover:bg-green-500 text-stone-50 text-sm font-semibold transition-colors duration-200"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    Iniciar Sesión
+                  </motion.button>
+                  <motion.button
+                    onClick={() => openAuth('register')}
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="flex items-center gap-2 px-4 py-2 rounded-xl border border-white/15 text-stone-200 hover:bg-white/[0.08] text-sm font-semibold transition-colors duration-200"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    Crear cuenta
+                  </motion.button>
+                </div>
               )}
             </div>
 
@@ -242,7 +254,7 @@ export default function Header() {
           </div>
 
           {/* SEARCH BAR — Desktop */}
-          {searchOpen && (
+          {user && searchOpen && (
             <motion.div
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -309,29 +321,31 @@ export default function Header() {
           </button>
         </div>
 
-        {/* Search */}
-        <div className="px-4 py-4 border-b border-white/10">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-500" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar en CropFind..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white/[0.05] border border-white/10 text-stone-100 placeholder-stone-500 text-sm focus:outline-none focus:border-green-400/60 transition-all"
-            />
-          </div>
-          {searchQuery.trim() && (
-            <div className="mt-2">
-              <GlobalSearch
-                query={searchQuery}
-                onNavigate={() => { setSearchQuery(''); setDrawerOpen(false); }}
-                maxItems={3}
-                compact
+        {/* Search — solo usuarios registrados */}
+        {user && (
+          <div className="px-4 py-4 border-b border-white/10">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-500" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar en CropFind..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white/[0.05] border border-white/10 text-stone-100 placeholder-stone-500 text-sm focus:outline-none focus:border-green-400/60 transition-all"
               />
             </div>
-          )}
-        </div>
+            {searchQuery.trim() && (
+              <div className="mt-2">
+                <GlobalSearch
+                  query={searchQuery}
+                  onNavigate={() => { setSearchQuery(''); setDrawerOpen(false); }}
+                  maxItems={3}
+                  compact
+                />
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Nav links */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">

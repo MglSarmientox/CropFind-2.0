@@ -12,7 +12,7 @@ const isImage = (v) => typeof v === 'string' && (v.startsWith('data:image') || v
 /**
  * Acceso al carrito usado dentro del header compacto del Mercado.
  * variant="inline": botón integrado en la barra (arriba).
- * variant="floating": botón flotante abajo-izquierda con el conteo, al hacer scroll.
+ * variant="floating": botón flotante abajo-derecha con el conteo, al hacer scroll.
  *   Al tocarlo despliega un pequeño resumen de lo que se lleva.
  */
 export default function CartButton({ variant = 'inline' }) {
@@ -39,7 +39,7 @@ export default function CartButton({ variant = 'inline' }) {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 16, scale: 0.96 }}
                 transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-                className="fixed bottom-24 left-6 z-[121] w-72 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl"
+                className="fixed bottom-24 right-6 z-[121] w-72 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl"
               >
                 <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
                   <span className="text-sm font-bold text-stone-800">
@@ -102,7 +102,7 @@ export default function CartButton({ variant = 'inline' }) {
           onClick={() => setSummary((v) => !v)}
           aria-label={`Ver resumen del carrito (${count} productos)`}
           aria-expanded={summary}
-          className="fixed bottom-6 left-6 z-[121] flex items-center gap-2 rounded-full bg-green-700 px-4 py-3 text-white shadow-2xl shadow-green-900/40 transition-colors hover:bg-green-600 active:scale-95"
+          className="fixed bottom-6 right-6 z-[121] flex items-center gap-2 rounded-full bg-green-700 px-4 py-3 text-white shadow-2xl shadow-green-900/40 transition-colors hover:bg-green-600 active:scale-95"
         >
           <span className="relative flex items-center">
             <Cart size={22} />

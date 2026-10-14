@@ -48,9 +48,15 @@ export default function Footer() {
                 </span>
               </div>
             </Link>
-            <p className='mt-4 max-w-xs text-sm text-stone-400 leading-relaxed'>
-              ¿Tu empresa aún no está en CropFind? Abre tu local digital, presenta tus productos y conecta con cientos de empresas del sector agroindustrial colombiano.
-            </p>
+            {user ? (
+              <p className='mt-4 max-w-xs text-sm text-stone-400 leading-relaxed'>
+                CropFind es el centro comercial digital agroindustrial de Colombia: conecta productores, comercializadores y compradores para descubrir productos, publicar oportunidades y cerrar negocios en un solo lugar.
+              </p>
+            ) : (
+              <p className='mt-4 max-w-xs text-sm text-stone-400 leading-relaxed'>
+                ¿Tu empresa aún no está en CropFind? Abre tu local digital, presenta tus productos y conecta con cientos de empresas del sector agroindustrial colombiano.
+              </p>
+            )}
             {!user && (
               <div className='mt-6 flex flex-wrap items-center gap-3'>
                 <button
