@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { TrendingUp, AlertTriangle, Globe2, Ship, PackagePlus, Plus } from 'lucide-react';
+import { TrendingUp, AlertTriangle, Globe2, Ship, PackagePlus, Plus, Gavel, Info } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useOpportunities } from '../context/OpportunityContext';
@@ -8,6 +8,12 @@ import OpportunityDetailModal from '../components/ui/OpportunityDetailModal';
 import PublishOpportunityModal from '../components/ui/PublishOpportunityModal';
 import OpportunityAccessModal from '../components/ui/OpportunityAccessModal';
 import SectionHeader from '../components/layout/SectionHeader';
+import AuctionLotCard from '../components/auctions/AuctionLotCard';
+import AuctionDetailModal from '../components/auctions/AuctionDetailModal';
+import { companies, auctionLots } from '../data/mockData';
+import { lotSchedule } from '../utils/auction';
+
+const companyById = new Map(companies.map((c) => [c.id, c]));
 
 const TABS = [
   {
@@ -27,6 +33,17 @@ const TABS = [
       text: 'Por el momento, todo lo relacionado con aduanas, logística internacional y trámites de exportación e importación se realizará directamente entre las partes. CropFind no interviene en estos procesos.',
     },
   },
+  {
+    id: 'subastas',
+    label: 'Subastas',
+    icon: Gavel,
+    desc: 'Lotes de cosecha futura: el productor subasta su próxima producción y el comprador asegura volumen, origen y precio antes de cosechar.',
+    caution: null,
+    info: {
+      title: 'Cómo funciona la subasta',
+      text: 'Solo empresas verificadas pueden publicar lotes y pujar. El anticipo, la tolerancia de calidad y la penalidad por incumplimiento quedan pactados en los términos de cada lote.',
+    },
+  },
 ];
 
 const INTL_FILTERS = [
@@ -44,8 +61,18 @@ export default function OpportunitiesPage() {
   const [accessReason, setAccessReason] = useState(null);
   const [query, setQuery] = useState('');
 
-  // El tab se controla desde la URL (?tab=nacional|internacional).
-  const tab = searchParams.get('tab') === 'internacional' ? 'internacional' : 'nacional';
+  // Subastas demo: los instantes reales (apertura/cierre) se calculan una sola vez
+  // al montar y de allí se deriva el estado en cada tic (ver utils/auction.js).
+  const [lots, setLots] = useState(() => {
+    const mountedAt = Date.now();
+    return auctionLots.map((lot) => ({ ...lot, ...lotSchedule(lot, mountedAt) }));
+  });
+  const [now, setNow] = useState(() => Date.now());
+  const [selectedLot, setSelectedLot] = useState(null);
+
+  // El tab se controla desde la URL (?tab=nacional|internacional|subastas).
+  const tabParam = searchParams.get('tab');
+  const tab = tabParam === 'internacional' || tabParam === 'subastas' ? tabParam : 'nacional';
 
   // Leer filtro internacional desde URL
   useEffect(() => {
@@ -79,15 +106,31 @@ export default function OpportunitiesPage() {
     }
   }, []); // Solo al montar
 
+  // Reloj de 1 s para las cuentas regresivas, activo solo en la pestaña de subastas.
+  useEffect(() => {
+    if (tab !== 'subastas') return undefined;
+    const interval = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(interval);
+  }, [tab]);
+
   const setTab = (id) => {
-    if (id === 'nacional' || id === 'internacional') {
+    if (id === 'nacional' || id === 'internacional' || id === 'subastas') {
       const next = new URLSearchParams(searchParams);
       next.set('tab', id);
-      if (id === 'nacional') {
+      if (id !== 'internacional') {
         next.delete('filter');
       }
       setSearchParams(next, { replace: true });
     }
+  };
+
+  const handleBid = (lotId, amount) => {
+    setLots((prev) =>
+      prev.map((lot) => (lot.id === lotId ? { ...lot, currentBid: amount, bids: lot.bids + 1 } : lot))
+    );
+    setSelectedLot((prev) =>
+      prev && prev.id === lotId ? { ...prev, currentBid: amount, bids: prev.bids + 1 } : prev
+    );
   };
 
   const setIntlFilterWithUrl = (filter) => {
@@ -110,9 +153,18 @@ export default function OpportunitiesPage() {
         : true
     );
 
+  const lotList = lots.filter((lot) => {
+    if (!query.trim()) return true;
+    const company = companyById.get(lot.companyId);
+    return [lot.crop, lot.category, lot.region, company?.name].some((field) =>
+      normalize(field).includes(normalize(query))
+    );
+  });
+
   const counts = {
     nacional: allOpportunities.filter((o) => o.scope === 'nacional').length,
     internacional: allOpportunities.filter((o) => o.scope !== 'nacional').length,
+    subastas: lots.length,
   };
 
   const openPublish = () => {
@@ -140,7 +192,7 @@ export default function OpportunitiesPage() {
           value: query,
           onChange: setQuery,
           onClear: () => setQuery(''),
-          placeholder: 'Buscar oportunidades...',
+          placeholder: tab === 'subastas' ? 'Buscar lotes de subasta...' : 'Buscar oportunidades...',
         }}
         actions={
           <button
@@ -154,70 +206,106 @@ export default function OpportunitiesPage() {
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* Tabs */}
-        <div className="flex flex-col sm:flex-row gap-3 mb-8">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border text-sm font-semibold transition-all ${
-                tab === t.id
-                  ? 'bg-green-700 border-green-700 text-white shadow-lg shadow-green-900/20'
-                  : 'bg-white border-stone-200 text-stone-600 hover:border-green-300 hover:text-green-700'
-              }`}
-            >
-              <t.icon className="w-4 h-4" />
-              {t.label}
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                tab === t.id ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500'
-              }`}>
-                {counts[t.id]}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        {/* Descripción del módulo */}
-        <p className="text-stone-500 text-sm mb-6 max-w-3xl">{active.desc}</p>
-
-        {/* Precaución */}
-        {active.caution && (
-          <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 mb-8">
-            <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-            <div>
-              <div className="font-bold text-amber-800 text-xs">{active.caution.title}</div>
-              <p className="text-amber-700 text-xs leading-relaxed mt-0.5">{active.caution.text}</p>
-            </div>
-          </div>
-        )}
-
-        {/* Sub-filtros internacionales */}
-        {tab === 'internacional' && (
-          <div className="flex flex-wrap gap-3 mb-8">
-            {INTL_FILTERS.map((f) => (
+        {/* Barra de filtros: alcance + sub-filtro internacional */}
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {/* Selector de alcance */}
+          <div className="inline-flex w-full rounded-2xl border border-stone-200 bg-white p-1 shadow-sm sm:w-auto">
+            {TABS.map((t) => (
               <button
-                key={f.id}
-                onClick={() => setIntlFilterWithUrl(f.id)}
-                className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl border text-sm font-semibold transition-all ${
-                  intlFilter === f.id
-                    ? 'bg-blue-700 border-blue-700 text-white shadow-lg shadow-blue-900/20'
-                    : 'bg-white border-stone-200 text-stone-600 hover:border-blue-300 hover:text-blue-700'
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all sm:flex-none ${
+                  tab === t.id
+                    ? 'bg-green-700 text-white shadow-md shadow-green-900/20'
+                    : 'text-stone-500 hover:text-green-700'
                 }`}
               >
-                <f.icon className="w-4 h-4" />
-                {f.label}
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                  intlFilter === f.id ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500'
-                }`}>
-                  {allOpportunities.filter((o) => o.scope === f.id).length}
+                <t.icon className="h-4 w-4" />
+                {t.label}
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                    tab === t.id ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500'
+                  }`}
+                >
+                  {counts[t.id]}
                 </span>
               </button>
             ))}
           </div>
+
+          {/* Sub-filtro internacional */}
+          {tab === 'internacional' && (
+            <div className="inline-flex w-full rounded-2xl border border-blue-100 bg-blue-50 p-1 sm:w-auto">
+              {INTL_FILTERS.map((f) => (
+                <button
+                  key={f.id}
+                  onClick={() => setIntlFilterWithUrl(f.id)}
+                  className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all sm:flex-none ${
+                    intlFilter === f.id
+                      ? 'bg-blue-700 text-white shadow-md shadow-blue-900/20'
+                      : 'text-blue-700/70 hover:text-blue-800'
+                  }`}
+                >
+                  <f.icon className="h-4 w-4" />
+                  {f.label}
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                      intlFilter === f.id ? 'bg-white/20 text-white' : 'bg-white text-blue-700/70'
+                    }`}
+                  >
+                    {allOpportunities.filter((o) => o.scope === f.id).length}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Descripción del módulo */}
+        <p className="mb-6 max-w-3xl text-sm text-stone-500">{active.desc}</p>
+
+        {/* Precaución */}
+        {active.caution && (
+          <div className="mb-8 flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4">
+            <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-600" />
+            <div>
+              <div className="text-xs font-bold text-amber-800">{active.caution.title}</div>
+              <p className="mt-0.5 text-xs leading-relaxed text-amber-700">{active.caution.text}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Explicación del módulo (subastas) */}
+        {active.info && (
+          <div className="mb-8 flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 p-4">
+            <Info className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600" />
+            <div>
+              <div className="text-xs font-bold text-green-900">{active.info.title}</div>
+              <p className="mt-0.5 text-xs leading-relaxed text-green-800">{active.info.text}</p>
+            </div>
+          </div>
         )}
 
         {/* Grid */}
-        {list.length > 0 ? (
+        {tab === 'subastas' ? (
+          lotList.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+              {lotList.map((lot) => (
+                <AuctionLotCard
+                  key={lot.id}
+                  lot={lot}
+                  company={companyById.get(lot.companyId)}
+                  now={now}
+                  onSelect={setSelectedLot}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl bg-white border border-dashed border-stone-300 p-12 text-center text-stone-400 text-sm">
+              No hay lotes de subasta que coincidan con tu búsqueda.
+            </div>
+          )
+        ) : list.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
             {list.map((opp) => (
               <OpportunityCard key={opp.id} opp={opp} onSelect={setSelected} />
@@ -232,7 +320,7 @@ export default function OpportunitiesPage() {
         )}
 
         {/* Nota de acceso */}
-        {user && !user.verified && (
+        {user && !user.verified && tab !== 'subastas' && (
           <p className="text-center text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mt-8">
             Tu cuenta está en revisión: cuando el equipo de CropFind valide tu empresa podrás entrar a todas las oportunidades.
           </p>
@@ -240,6 +328,13 @@ export default function OpportunitiesPage() {
       </div>
 
       <OpportunityDetailModal opp={selected} onClose={() => setSelected(null)} />
+      <AuctionDetailModal
+        lot={selectedLot}
+        company={selectedLot ? companyById.get(selectedLot.companyId) : undefined}
+        now={now}
+        onClose={() => setSelectedLot(null)}
+        onBid={handleBid}
+      />
       <PublishOpportunityModal
         open={publishing}
         onClose={() => setPublishing(false)}

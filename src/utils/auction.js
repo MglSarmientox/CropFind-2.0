@@ -1,0 +1,66 @@
+// ── Subastas de cosecha futura ─────────────────────────────
+// Un lote de subasta guarda tiempos relativos (`opensInHours` / `closesInHours`)
+// porque es una demo: los instantes reales se calculan una sola vez al montar la
+// página y el estado se deriva de ahí en cada tic. Así la subasta "avanza"
+// mientras se navega y el archivo nunca queda con fechas muertas.
+
+export const LOT_STATUS_LABEL = {
+  programada: 'Programada',
+  en_vivo: 'En vivo',
+  cerrada: 'Cerrada',
+  adjudicada: 'Adjudicada',
+};
+
+/** Estilos por estado, compartidos entre la tarjeta y el detalle del lote. */
+export const LOT_STATUS_STYLE = {
+  en_vivo: { badge: 'bg-red-500 text-white', dot: 'bg-white' },
+  programada: { badge: 'bg-amber-400 text-amber-950', dot: null },
+  cerrada: { badge: 'bg-stone-700 text-white', dot: null },
+  adjudicada: { badge: 'bg-emerald-600 text-white', dot: null },
+};
+
+export const LOT_CTA_LABEL = {
+  en_vivo: 'Pujar ahora',
+  programada: 'Ver términos',
+  cerrada: 'Ver resultado',
+  adjudicada: 'Ver adjudicación',
+};
+
+/** Instante real de apertura/cierre de un lote, contado desde el montaje. */
+export function lotSchedule(lot, mountedAt) {
+  return {
+    startsAt: lot.opensInHours ? mountedAt + lot.opensInHours * 3600e3 : null,
+    closesAt: lot.closesInHours ? mountedAt + lot.closesInHours * 3600e3 : null,
+  };
+}
+
+/** Estado vigente: programada → en vivo → cerrada; `adjudicada` es estado final. */
+export function lotStatus(lot, now) {
+  if (lot.status === 'adjudicada') return 'adjudicada';
+  if (lot.startsAt && now < lot.startsAt) return 'programada';
+  if (lot.closesAt && now >= lot.closesAt) return 'cerrada';
+  return 'en_vivo';
+}
+
+/** Siguiente hito temporal (apertura o cierre) para la cuenta regresiva. */
+export function lotDeadline(lot, now) {
+  const status = lotStatus(lot, now);
+  if (status === 'programada') return lot.startsAt;
+  if (status === 'en_vivo') return lot.closesAt;
+  return null;
+}
+
+/** Cuenta regresiva corta: "3d 04h 12m" o "05:12:30". */
+export function formatCountdown(ms) {
+  if (!Number.isFinite(ms) || ms <= 0) return '00:00';
+  const total = Math.floor(ms / 1000);
+  const pad = (n) => String(n).padStart(2, '0');
+  const days = Math.floor(total / 86400);
+  const hours = Math.floor((total % 86400) / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  if (days > 0) return `${days}d ${pad(hours)}h ${pad(minutes)}m`;
+  return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+}
+
+export const formatCop = (value) => new Intl.NumberFormat('es-CO').format(value);
