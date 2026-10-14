@@ -2,12 +2,12 @@ import { useMemo, useState, useEffect, memo } from 'react';
 import { createPortal } from 'react-dom';
 import {
   X, MapPin, ShieldCheck, Trophy, Star,
-  ChevronRight, Store, Building2, ListOrdered,
+  ChevronRight, ChevronDown, ChevronUp, Store, Building2, ListOrdered,
   Crown, Medal, Award, Tag,
   Grid3X3, List,
-  Package,
+  Package, Search, Sparkles, CheckCircle2,
 } from 'lucide-react';
-import { companies } from '../data/mockData';
+import { companies, products } from '../data/mockData';
 import VerificationBadge from '../components/ui/VerificationBadge';
 import Reveal from '../components/ui/Reveal';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -19,7 +19,6 @@ import ProductDetailModal from '../components/ui/ProductDetailModal';
 import { useAuth } from '../context/AuthContext';
 import SellSection from '../components/market/SellSection';
 import { AnimatePresence } from 'motion/react';
-import SectionHeader from '../components/layout/SectionHeader';
 import CartButton from '../components/cart/CartButton';
 import ThemeToggle from '../components/ui/ThemeToggle';
 
@@ -44,30 +43,24 @@ const PODIUM_CONFIG = {
   1: {
     label: '#1 Top Empresa',
     icon: Crown,
-    ringClass: 'ring-4 ring-amber-400 ring-offset-2',
-    badgeClass: 'bg-gradient-to-br from-amber-400 to-yellow-500 text-amber-950',
-    cardClass: 'bg-gradient-to-b from-amber-50 to-white border-amber-200 shadow-amber-100/70',
-    glowClass: 'shadow-2xl shadow-amber-200/60',
+    badgeClass: 'bg-amber-400 text-amber-950 shadow-md shadow-amber-500/20',
+    cardClass: 'ring-2 ring-amber-400/50 shadow-2xl shadow-amber-500/10 scale-[1.02] sm:scale-105',
     order: 2, // centro en desktop
-    lift: '-translate-y-4',
+    lift: 'sm:-translate-y-4',
   },
   2: {
     label: '#2 Top Empresa',
     icon: Medal,
-    ringClass: 'ring-4 ring-stone-400 ring-offset-2',
-    badgeClass: 'bg-gradient-to-br from-stone-300 to-stone-400 text-stone-800',
-    cardClass: 'bg-gradient-to-b from-stone-50 to-white border-stone-200 shadow-stone-100/70',
-    glowClass: 'shadow-xl shadow-stone-200/50',
+    badgeClass: 'bg-stone-200 text-stone-800 shadow-sm',
+    cardClass: 'border-stone-200/80 dark:border-white/10',
     order: 1,
     lift: '',
   },
   3: {
     label: '#3 Top Empresa',
     icon: Award,
-    ringClass: 'ring-4 ring-orange-400 ring-offset-2',
-    badgeClass: 'bg-gradient-to-br from-orange-700 to-amber-800 text-amber-100',
-    cardClass: 'bg-gradient-to-b from-orange-50 to-white border-orange-200 shadow-orange-100/70',
-    glowClass: 'shadow-xl shadow-orange-200/50',
+    badgeClass: 'bg-orange-300 text-orange-950 shadow-sm',
+    cardClass: 'border-stone-200/80 dark:border-white/10',
     order: 3,
     lift: '',
   },
@@ -82,19 +75,21 @@ const PodiumCard = memo(function PodiumCard({ row }) {
 
   return (
     <div
-      className={`relative flex flex-col items-center rounded-3xl border p-6 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl ${cfg.cardClass} ${cfg.glowClass} ${cfg.lift}`}
+      className={`group relative flex h-full cursor-pointer flex-col items-center rounded-[2rem] border bg-white/80 dark:bg-stone-900/80 backdrop-blur-xl p-6 sm:p-7 pt-9 shadow-lg transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl ${cfg.cardClass} ${cfg.lift}`}
       style={{ order: cfg.order }}
       onClick={() => navigate(`/empresa/${c.slug}`)}
     >
-      {/* Insignia de posición */}
-      <span className={`absolute -top-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold shadow-md ${cfg.badgeClass}`}>
-        <Icon className="w-3.5 h-3.5" />
+      {/* Insignia de posición en píldora */}
+      <span className={`absolute -top-3.5 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-4 py-1 text-xs font-black tracking-wide ${cfg.badgeClass}`}>
+        <Icon className="w-3.5 h-3.5" strokeWidth={2} />
         {cfg.label}
       </span>
 
-      {/* Avatar con cover de fondo */}
-      <div className={`relative w-20 h-20 rounded-2xl flex items-center justify-center overflow-hidden bg-white mt-2 ${cfg.ringClass}`}
-        style={{ border: `3px solid ${c.logoColor}` }}>
+      {/* Avatar con anillo de marca */}
+      <div
+        className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-md transition-transform duration-300 group-hover:scale-105"
+        style={{ border: `3px solid ${c.logoColor}` }}
+      >
         {typeof c.logo === 'string' && (c.logo.startsWith('http://') || c.logo.startsWith('https://')) ? (
           <img src={c.logo} alt={c.name} width={80} height={80} className="w-full h-full object-cover" loading="lazy" decoding="async" />
         ) : (
@@ -103,39 +98,43 @@ const PodiumCard = memo(function PodiumCard({ row }) {
       </div>
 
       {/* Info */}
-      <div className="text-center mt-4 flex-1">
-        <h3 className="font-bold text-stone-800 text-sm leading-tight">{c.name}</h3>
-        <div className="flex items-center justify-center gap-1 mt-1">
-          <span className="text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 font-medium">{c.sector}</span>
+      <div className="mt-4 flex flex-1 flex-col text-center w-full">
+        <h3
+          className="text-base font-bold leading-tight text-stone-900 dark:text-stone-100 group-hover:text-green-700 dark:group-hover:text-green-400 transition-colors"
+          style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+        >
+          {c.name}
+        </h3>
+        <div className="mt-1.5 flex items-center justify-center gap-1.5">
+          <span className="rounded-full bg-stone-100 dark:bg-stone-800 px-2.5 py-0.5 text-xs font-semibold text-stone-600 dark:text-stone-300">
+            {c.sector}
+          </span>
           {c.verified && <VerificationBadge status="verified" size="xs" />}
         </div>
-        <div className="flex items-center justify-center gap-1 text-stone-400 text-xs mt-2">
-          <MapPin className="w-3 h-3 flex-shrink-0" />
-          <span className="truncate max-w-[160px]">{c.location}</span>
+        <div className="mt-2 flex items-center justify-center gap-1 text-xs text-stone-400">
+          <MapPin className="w-3.5 h-3.5 flex-shrink-0 text-stone-400" />
+          <span className="truncate max-w-[180px]">{c.location}</span>
         </div>
-        <p className="text-stone-500 text-xs leading-relaxed line-clamp-2 mt-2 max-w-[200px] mx-auto">
-          {c.description}
-        </p>
 
         {/* Rating + ventas */}
-        <div className="flex items-center justify-center gap-3 mt-3 text-xs">
-          <span className="flex items-center gap-0.5 text-amber-600 font-semibold">
-            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+        <div className="mt-4 flex items-center justify-center gap-3 text-xs border-t border-stone-100 dark:border-white/5 pt-3">
+          <span className="flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400">
+            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
             {row.ratingAvg.toFixed(1)}
           </span>
-          <span className="text-stone-300">·</span>
-          <span className="text-green-700 font-semibold">{row.monthlySales} ventas/mes</span>
+          <span className="text-stone-300 dark:text-stone-700">·</span>
+          <span className="font-bold text-green-700 dark:text-green-400">{row.monthlySales} ventas/mes</span>
         </div>
       </div>
 
-      {/* CTA */}
+      {/* CTA Píldora */}
       <button
         onClick={(e) => { e.stopPropagation(); navigate(`/empresa/${c.slug}`); }}
-        className="mt-5 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-green-700 hover:bg-green-600 active:scale-95 text-white text-xs font-bold transition-all shadow-md shadow-green-900/20"
+        className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-green-800 to-emerald-700 hover:from-green-700 hover:to-emerald-600 py-2.5 text-xs font-bold text-white shadow-md shadow-green-950/20 transition-all active:scale-95"
       >
-        <Store className="w-3.5 h-3.5" />
-        Ver tienda
-        <ChevronRight className="w-3.5 h-3.5" />
+        <Store className="w-3.5 h-3.5" strokeWidth={1.75} />
+        <span>Ver tienda</span>
+        <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} />
       </button>
     </div>
   );
@@ -144,33 +143,36 @@ const PodiumCard = memo(function PodiumCard({ row }) {
 const PodiumSection = memo(function PodiumSection({ rows, onOpenRanking }) {
   const top3 = rows.slice(0, 3);
   return (
-    <section className="py-14 bg-gradient-to-b from-white to-stone-50/70 relative overflow-hidden">
-      {/* Decoración sutil */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-300/40 to-transparent" />
-      <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-[700px] h-[300px] rounded-full bg-amber-50/60 blur-3xl pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <section className="py-16 border-t border-stone-200/60 dark:border-white/5">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header de sección */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-              Empresas Destacadas del Mes
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/40 bg-amber-500/10 px-3.5 py-1 text-xs font-bold text-amber-800 dark:text-amber-300 backdrop-blur-md">
+              <Trophy className="h-3.5 w-3.5" />
+              Líderes de Calidad y Cumplimiento
+            </span>
+            <h2
+              className="mt-3 font-display text-2xl font-extrabold text-stone-900 dark:text-white sm:text-3xl"
+              style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+            >
+              Empresas destacadas del mes
             </h2>
-            <p className="text-stone-400 text-sm mt-1 max-w-lg">
-              Evaluamos cada mes las empresas verificadas según sus ventas y calificaciones de los compradores.
+            <p className="mt-1 text-xs sm:text-sm text-stone-500 dark:text-stone-400">
+              Ranking mensual según volumen de ventas certificadas y calificación de compradores.
             </p>
           </div>
           <button
             onClick={onOpenRanking}
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold hover:bg-amber-100 hover:scale-105 active:scale-95 transition-all flex-shrink-0"
+            className="inline-flex items-center gap-2 rounded-full border border-stone-200/80 bg-white/80 dark:border-white/10 dark:bg-stone-900/80 px-4 py-2 text-xs font-bold text-stone-700 dark:text-stone-200 backdrop-blur-md transition-all hover:border-green-400 hover:text-green-700"
           >
-            <ListOrdered className="w-3.5 h-3.5" />
-            Ver ranking completo
+            <ListOrdered className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <span>Ver ranking completo</span>
           </button>
         </div>
 
         {/* Podio — en mobile se apilan, en sm+ van en fila con el nº1 en el centro */}
-        <div className="flex flex-col sm:flex-row items-stretch gap-4 sm:gap-5 lg:gap-6">
+        <div className="flex flex-col items-stretch gap-6 pt-4 sm:flex-row sm:gap-6">
           {top3.map((row) => (
             <Reveal key={row.company.id} delay={row.rank * 80} className="flex-1">
               <PodiumCard row={row} />
@@ -189,11 +191,11 @@ const LocalStoreCard = memo(function LocalStoreCard({ company }) {
   return (
     <div
       onClick={() => navigate(`/empresa/${company.slug}`)}
-      className="bg-white rounded-2xl border border-stone-100 shadow-sm hover:shadow-lg hover:border-green-200 transition-all duration-300 cursor-pointer group p-5 flex items-start gap-4 card-hover"
+      className="group relative flex cursor-pointer items-start gap-4 rounded-2xl border border-stone-200/70 bg-white/80 p-5 shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-green-300/60 hover:shadow-lg dark:border-white/10 dark:bg-stone-900/80"
     >
       {/* Logo */}
       <div
-        className="w-14 h-14 rounded-xl overflow-hidden flex items-center justify-center bg-white shadow-sm flex-shrink-0"
+        className="w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center bg-white shadow-sm flex-shrink-0"
         style={{ border: `2px solid ${company.logoColor}` }}
       >
         {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
@@ -205,36 +207,34 @@ const LocalStoreCard = memo(function LocalStoreCard({ company }) {
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <h3 className="font-bold text-stone-800 text-sm group-hover:text-green-700 transition-colors leading-tight">
+          <h3
+            className="font-bold text-stone-800 text-sm group-hover:text-green-700 dark:text-stone-100 dark:group-hover:text-green-400 transition-colors leading-tight"
+            style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+          >
             {company.name}
           </h3>
           {company.verified && <VerificationBadge status="verified" size="xs" />}
         </div>
-        <span className="text-[10px] px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 font-medium mt-1 inline-block">
+        <span className="mt-1 inline-block rounded-full bg-stone-100 dark:bg-stone-800 px-2 py-0.5 text-[10px] font-semibold text-stone-500 dark:text-stone-400">
           {company.sector}
         </span>
-        <div className="flex items-center gap-1 text-stone-400 text-xs mt-2">
-          <MapPin className="w-3 h-3 text-green-500 flex-shrink-0" />
+        <div className="mt-1.5 flex items-center gap-1 text-xs text-stone-400">
+          <MapPin className="w-3 h-3 text-green-600 flex-shrink-0" />
           <span className="truncate">{company.location}</span>
         </div>
         {/* Certs */}
         {company.certifications.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-2">
+          <div className="mt-2.5 flex flex-wrap gap-1">
             {company.certifications.slice(0, 2).map((cert) => (
-              <span key={cert} className="text-[9px] px-1.5 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-100 font-medium">
+              <span key={cert} className="rounded-full bg-green-50 dark:bg-green-950/40 border border-green-200/60 dark:border-green-800/40 px-2 py-0.5 text-[9px] font-semibold text-green-800 dark:text-green-300">
                 {cert}
               </span>
             ))}
-            {company.certifications.length > 2 && (
-              <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-stone-50 text-stone-400">
-                +{company.certifications.length - 2}
-              </span>
-            )}
           </div>
         )}
       </div>
 
-      <ChevronRight className="w-4 h-4 text-stone-300 group-hover:text-green-500 flex-shrink-0 mt-1 transition-colors" />
+      <ChevronRight className="w-4 h-4 text-stone-300 group-hover:text-green-600 flex-shrink-0 mt-1 transition-colors" strokeWidth={2} />
     </div>
   );
 });
@@ -243,66 +243,58 @@ const LocalStoresSection = memo(function LocalStoresSection({ selectedCity, onCi
   const local = useMemo(() => companiesByCity(selectedCity), [selectedCity]);
 
   return (
-    <section className="py-12 bg-white border-t border-stone-100">
+    <section className="py-16 border-t border-stone-200/60 dark:border-white/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+            <h2
+              className="font-display text-xl font-extrabold text-stone-900 dark:text-white sm:text-2xl"
+              style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+            >
               Tiendas de tu ciudad
             </h2>
-            <p className="text-stone-400 text-sm mt-0.5">
-              Empresas agroindustriales cerca de ti
+            <p className="mt-0.5 text-xs sm:text-sm text-stone-500 dark:text-stone-400">
+              Descubre empresas agroindustriales locales con rutas de despacho cercanas.
             </p>
           </div>
 
-          {/* Selector de ciudad */}
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <MapPin className="w-4 h-4 text-green-600" />
+          {/* Selector de ciudad en píldora */}
+          <div className="relative flex flex-shrink-0 items-center">
+            <MapPin className="pointer-events-none absolute left-3.5 h-3.5 w-3.5 text-green-600" strokeWidth={2} />
             <select
               value={selectedCity}
               onChange={(e) => onCityChange(e.target.value)}
-              className="text-sm px-3 py-2 rounded-lg border border-stone-200 bg-white text-stone-700 focus:outline-none focus:border-green-500 cursor-pointer hover:border-green-300 transition-colors font-medium"
+              aria-label="Elegir ciudad"
+              className="cursor-pointer appearance-none rounded-full border border-stone-200/80 bg-white/90 dark:border-white/15 dark:bg-stone-900/90 py-2 pl-9 pr-9 text-xs font-bold text-stone-700 dark:text-stone-200 outline-none transition-colors hover:border-green-400 focus:ring-2 focus:ring-green-500/20 shadow-sm"
             >
               {COLOMBIAN_CITIES.map((city) => (
                 <option key={city} value={city}>{city}</option>
               ))}
             </select>
+            <ChevronRight className="pointer-events-none absolute right-3 h-3.5 w-3.5 rotate-90 text-stone-400" strokeWidth={2} />
           </div>
         </div>
 
         {/* Grid de tiendas */}
         {local.length === 0 ? (
-          <div className="text-center py-16 bg-stone-50 rounded-2xl border border-stone-100">
-            <span className="text-5xl block mb-3">📍</span>
-            <p className="text-stone-500 text-sm font-medium">
+          <div className="rounded-3xl border border-stone-200/80 bg-white/60 dark:border-white/10 dark:bg-stone-900/60 py-16 text-center backdrop-blur-xl">
+            <span className="mb-3 block text-4xl">📍</span>
+            <p className="text-sm font-semibold text-stone-600 dark:text-stone-300">
               Aún no hay empresas registradas en {selectedCity}
             </p>
-            <p className="text-stone-400 text-xs mt-1">
-              ¡Las mejores agrotiendas de Colombia ya están llegando!
+            <p className="mt-1 text-xs text-stone-400">
+              Nuevos productores y comercializadores se suman cada semana.
             </p>
           </div>
         ) : (
-          <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {local.slice(0, 6).map((company, idx) => (
-                <Reveal key={company.id} delay={idx * 60}>
-                  <LocalStoreCard company={company} />
-                </Reveal>
-              ))}
-            </div>
-            {local.length > 6 && (
-              <div className="text-center mt-6">
-                <button
-                  onClick={() => {}}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-stone-200 text-stone-600 text-sm font-semibold hover:border-green-300 hover:text-green-700 hover:bg-green-50 transition-all"
-                >
-                  Ver todas en {selectedCity} ({local.length})
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            )}
-          </>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {local.slice(0, 6).map((company, idx) => (
+              <Reveal key={company.id} delay={idx * 60}>
+                <LocalStoreCard company={company} />
+              </Reveal>
+            ))}
+          </div>
         )}
       </div>
     </section>
@@ -316,17 +308,23 @@ const CompanyDirectoryCard = memo(function CompanyDirectoryCard({ company }) {
   return (
     <div
       onClick={() => navigate(`/empresa/${company.slug}`)}
-      className="bg-white rounded-2xl border border-stone-100 shadow-sm hover:shadow-xl hover:border-green-200 transition-all duration-300 cursor-pointer card-hover group"
+      className="group relative cursor-pointer overflow-hidden rounded-[2rem] border border-stone-200/80 bg-white/80 dark:border-white/10 dark:bg-stone-900/80 shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-green-300/60 hover:shadow-2xl"
     >
-      {/* Cover */}
-      <div className={`h-24 bg-gradient-to-r ${company.coverColor} relative rounded-t-2xl overflow-hidden`}>
-        <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-black/30 to-transparent" />
+      {/* Cover con degradado atmosférico */}
+      <div className={`h-28 bg-gradient-to-r ${company.coverColor} relative rounded-t-[2rem] overflow-hidden`}>
+        <div className="absolute inset-0 bg-black/10" />
+        <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-black/40 to-transparent" />
+        
+        {/* Sector en píldora flotante */}
+        <span className="absolute right-3.5 top-3.5 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+          {company.sector}
+        </span>
       </div>
 
-      <div className="px-5 pb-5">
+      <div className="px-6 pb-6 pt-1">
         {/* Avatar */}
         <div
-          className="w-16 h-16 -mt-8 rounded-xl border-4 shadow-lg overflow-hidden flex items-center justify-center bg-white relative z-10"
+          className="w-16 h-16 -mt-9 rounded-2xl border-4 border-white dark:border-stone-900 shadow-xl overflow-hidden flex items-center justify-center bg-white relative z-10 transition-transform duration-300 group-hover:scale-105"
           style={{ borderColor: company.logoColor }}
         >
           {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
@@ -339,57 +337,65 @@ const CompanyDirectoryCard = memo(function CompanyDirectoryCard({ company }) {
         <div className="mt-3">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h3 className="font-bold text-stone-800 text-sm group-hover:text-green-700 transition-colors leading-tight">
+              <h3
+                className="font-bold text-stone-900 dark:text-stone-100 text-base group-hover:text-green-700 dark:group-hover:text-green-400 transition-colors leading-tight"
+                style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+              >
                 {company.name}
               </h3>
-              <div className="flex items-center gap-1.5 mt-1">
-                <span className="text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 font-medium">
-                  {company.sector}
-                </span>
-              </div>
             </div>
             <VerificationBadge status={company.verified ? 'verified' : 'unverified'} size="xs" />
           </div>
 
-          <div className="flex items-center gap-1.5 text-stone-400 text-xs mt-2 mb-3">
-            <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+          <div className="flex items-center gap-1.5 text-stone-400 text-xs mt-1.5 mb-2.5">
+            <MapPin className="w-3.5 h-3.5 flex-shrink-0 text-stone-400" />
             <span className="truncate">{company.location}</span>
           </div>
 
-          <p className="text-stone-500 text-xs leading-relaxed line-clamp-2 mb-4">
+          <p className="text-stone-500 dark:text-stone-400 text-xs leading-relaxed line-clamp-2 mb-4 font-normal">
             {company.description}
           </p>
 
-          {/* Certs */}
+          {/* Certificaciones en píldoras */}
           {company.certifications.length > 0 && (
-            <div className="flex flex-wrap gap-1 mb-4">
+            <div className="mb-4 flex flex-wrap gap-1">
               {company.certifications.slice(0, 2).map((cert) => (
-                <span key={cert} className="px-2 py-0.5 rounded-full bg-green-50 text-green-700 text-[10px] font-medium border border-green-100">
+                <span key={cert} className="rounded-full bg-green-50 dark:bg-green-950/40 border border-green-200/60 dark:border-green-800/40 px-2.5 py-0.5 text-[9px] font-bold text-green-800 dark:text-green-300">
                   {cert}
                 </span>
               ))}
               {company.certifications.length > 2 && (
-                <span className="px-2 py-0.5 rounded-full bg-stone-50 text-stone-400 text-[10px]">
+                <span className="rounded-full bg-stone-100 dark:bg-stone-800 px-2 py-0.5 text-[9px] font-semibold text-stone-500">
                   +{company.certifications.length - 2}
                 </span>
               )}
             </div>
           )}
 
-          {/* Stats */}
-          <div className="flex items-center justify-between pt-3 border-t border-stone-50 text-xs text-stone-500">
+          {/* Estadísticas */}
+          <div className="flex items-center justify-between border-t border-stone-100 dark:border-white/5 pt-3.5 text-xs text-stone-500 dark:text-stone-400">
             <div className="flex items-center gap-1">
-              <Building2 className="w-3.5 h-3.5 text-green-500" />
-              {company.stats.products} productos
+              <Building2 className="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
+              <span>{company.stats.products} productos</span>
             </div>
-            <div className="flex items-center gap-0.5 text-amber-600 font-semibold">
+            <div className="flex items-center gap-0.5 text-amber-600 dark:text-amber-400 font-bold">
               <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-              {company.stats.rating}
+              <span>{company.stats.rating}</span>
             </div>
-            <div className="text-green-600 font-semibold">
+            <div className="text-green-700 dark:text-green-400 font-bold">
               {company.stats.sales} ventas
             </div>
           </div>
+
+          {/* Botón Píldora */}
+          <button
+            onClick={(e) => { e.stopPropagation(); navigate(`/empresa/${company.slug}`); }}
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-stone-200/80 bg-stone-50/80 dark:border-white/10 dark:bg-stone-800/80 py-2.5 text-xs font-bold text-stone-800 dark:text-stone-200 transition-all hover:bg-green-800 hover:border-green-800 hover:text-white active:scale-95"
+          >
+            <Store className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <span>Explorar local</span>
+            <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} />
+          </button>
         </div>
       </div>
     </div>
@@ -401,10 +407,10 @@ const CompanyListRow = memo(function CompanyListRow({ company }) {
   return (
     <div
       onClick={() => navigate(`/empresa/${company.slug}`)}
-      className="bg-white rounded-xl border border-stone-100 shadow-sm hover:shadow-md hover:border-green-200 hover:-translate-y-0.5 transition-all duration-200 p-4 flex items-center gap-4 group cursor-pointer"
+      className="group flex cursor-pointer items-center gap-5 rounded-2xl border border-stone-200/70 bg-white/80 p-5 shadow-sm backdrop-blur-xl transition-all duration-300 hover:border-green-300/60 hover:shadow-lg dark:border-white/10 dark:bg-stone-900/80"
     >
       <div
-        className="w-14 h-14 rounded-xl overflow-hidden flex items-center justify-center text-2xl flex-shrink-0 bg-white shadow-sm"
+        className="w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center text-2xl flex-shrink-0 bg-white shadow-sm"
         style={{ border: `2px solid ${company.logoColor}` }}
       >
         {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
@@ -415,37 +421,40 @@ const CompanyListRow = memo(function CompanyListRow({ company }) {
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <h3 className="font-semibold text-stone-800 text-sm group-hover:text-green-700 transition-colors leading-tight">
+          <h3
+            className="font-bold text-stone-900 dark:text-stone-100 text-sm group-hover:text-green-700 dark:group-hover:text-green-400 transition-colors leading-tight"
+            style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+          >
             {company.name}
           </h3>
           <VerificationBadge status={company.verified ? 'verified' : 'unverified'} size="xs" />
         </div>
-        <div className="flex items-center gap-2 text-xs text-stone-400 mt-0.5 min-w-0">
-          <span className="font-medium px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 flex-shrink-0">{company.sector}</span>
+        <div className="flex items-center gap-2 text-xs text-stone-400 mt-1 min-w-0">
+          <span className="rounded-full bg-stone-100 dark:bg-stone-800 px-2 py-0.5 font-semibold text-stone-600 dark:text-stone-300">{company.sector}</span>
           <span className="flex items-center gap-1 min-w-0">
-            <MapPin className="w-3 h-3 flex-shrink-0" />
+            <MapPin className="w-3 h-3 flex-shrink-0 text-stone-400" />
             <span className="truncate">{company.location}</span>
           </span>
         </div>
-        <p className="text-stone-400 text-xs truncate mt-1">{company.description}</p>
+        <p className="text-stone-500 dark:text-stone-400 text-xs truncate mt-1.5">{company.description}</p>
       </div>
       <div className="text-right flex-shrink-0 hidden sm:block">
-        <div className="flex items-center gap-0.5 justify-end text-xs text-amber-600 font-semibold">
-          <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+        <div className="flex items-center gap-1 justify-end text-xs text-amber-600 dark:text-amber-400 font-bold">
+          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
           {company.stats.rating}
         </div>
-        <div className="text-green-600 font-semibold text-xs">{company.stats.sales} ventas</div>
-        <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border border-green-200 bg-green-50 text-green-700">
+        <div className="text-green-700 dark:text-green-400 font-bold text-xs mt-0.5">{company.stats.sales} ventas</div>
+        <span className="mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">
           {company.stats.products} productos
         </span>
       </div>
       <button
         onClick={(e) => { e.stopPropagation(); navigate(`/empresa/${company.slug}`); }}
-        className="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-lg border border-green-200 text-green-700 text-xs font-semibold hover:bg-green-50 hover:scale-105 active:scale-95 transition-all flex-shrink-0"
+        className="hidden flex-shrink-0 items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-4 py-2 text-xs font-bold text-stone-700 transition-all hover:bg-green-800 hover:text-white active:scale-95 lg:inline-flex dark:border-white/10 dark:bg-stone-800 dark:text-stone-200"
       >
-        <Store className="w-3.5 h-3.5" />
-        Ver Local
-        <ChevronRight className="w-3 h-3" />
+        <Store className="w-3.5 h-3.5" strokeWidth={1.75} />
+        <span>Ver local</span>
+        <ChevronRight className="w-3 h-3" strokeWidth={2} />
       </button>
     </div>
   );
@@ -475,68 +484,69 @@ function CompanyDirectorySection({ searchQuery, activeSector, onSectorChange }) 
   );
 
   return (
-    <section id="directorio" className="py-12 bg-white border-t border-stone-100">
+    <section id="directorio" className="scroll-mt-[calc(var(--header-h)_+_1.25rem)] py-12 lg:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-              Red de proveedores y empresas del agro
-            </h2>
-            {activeSector !== 'Todos' && (
-              <p className="text-green-700 text-sm font-semibold mt-0.5">
-                Filtrando: {activeSector}
+        {/* Barra de control en cristal refinado */}
+        <div className="glass-panel mb-8 rounded-[2rem] p-6 sm:p-8">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="min-w-0">
+              <div className="inline-flex items-center gap-2 rounded-full border border-stone-200/80 bg-white/70 px-3 py-1 text-[11px] font-semibold text-stone-600 dark:border-white/10 dark:bg-stone-900/60 dark:text-stone-300">
+                <Building2 className="w-3.5 h-3.5 text-agro-600 dark:text-agro-400" strokeWidth={1.75} />
+                <span>Directorio Empresarial</span>
+              </div>
+              <h2 className="mt-2.5 font-display text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl dark:text-white">
+                Red de Productores y Proveedores del Agro
+              </h2>
+              <p className="mt-1 text-xs sm:text-sm text-stone-500 dark:text-stone-400">
+                <span className="font-semibold text-agro-700 dark:text-agro-400">{filtered.length} empresas</span> encontradas
+                {activeSector !== 'Todos' ? ` · Filtrando por "${activeSector}"` : ' · Todos los sectores agroindustriales'}
               </p>
-            )}
-          </div>
+            </div>
 
-          {/* Controles */}
-          <div className="flex items-center gap-3 flex-wrap">
-            <button
-              onClick={() => setVerifiedOnly(!verifiedOnly)}
-              className={`group relative flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold uppercase tracking-[0.08em] border-[3px] border-dashed transition-all shadow-sm ${
-                verifiedOnly
-                  ? 'border-green-500 bg-gradient-to-r from-green-50 to-emerald-50 text-green-700 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.9)]'
-                  : 'border-amber-300 bg-gradient-to-r from-amber-50 via-white to-green-50 text-stone-700 hover:border-green-400 hover:shadow-[inset_0_0_0_2px_rgba(120,133,122,0.15)]'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Solo verificadas
-            </button>
-            <div className="flex items-center border-2 border-stone-200 rounded-xl overflow-hidden bg-white shadow-sm">
+            {/* Controles */}
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
-                onClick={() => setViewMode('grid')}
-                className={`p-2.5 transition-all ${viewMode === 'grid' ? 'bg-gradient-to-br from-green-700 to-emerald-600 text-white' : 'bg-white text-stone-500 hover:bg-stone-50'}`}
-                title="Vista cuadrícula"
+                onClick={() => setVerifiedOnly(!verifiedOnly)}
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all active:scale-95 ${
+                  verifiedOnly
+                    ? 'bg-agro-700 text-white shadow-lg shadow-agro-900/20'
+                    : 'border border-stone-200/80 bg-white/70 text-stone-700 hover:border-agro-600 hover:text-agro-700 dark:border-white/10 dark:bg-stone-800/80 dark:text-stone-300'
+                }`}
               >
-                <Grid3X3 className="w-4 h-4" />
+                <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span>Solo verificadas</span>
               </button>
-              <button
-                onClick={() => setViewMode('list')}
-                className={`p-2.5 transition-all ${viewMode === 'list' ? 'bg-gradient-to-br from-green-700 to-emerald-600 text-white' : 'bg-white text-stone-500 hover:bg-stone-50'}`}
-                title="Vista lista"
-              >
-                <List className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1 rounded-full border border-stone-200/80 bg-white/70 p-1 dark:border-white/10 dark:bg-stone-800/80">
+                <button
+                  onClick={() => setViewMode('grid')}
+                  className={`rounded-full p-2 transition-all ${viewMode === 'grid' ? 'bg-agro-700 text-white shadow-sm' : 'text-stone-500 hover:text-agro-700 dark:text-stone-400'}`}
+                  title="Vista cuadrícula"
+                  aria-label="Vista cuadrícula"
+                >
+                  <Grid3X3 className="w-4 h-4" strokeWidth={1.75} />
+                </button>
+                <button
+                  onClick={() => setViewMode('list')}
+                  className={`rounded-full p-2 transition-all ${viewMode === 'list' ? 'bg-agro-700 text-white shadow-sm' : 'text-stone-500 hover:text-agro-700 dark:text-stone-400'}`}
+                  title="Vista lista"
+                  aria-label="Vista lista"
+                >
+                  <List className="w-4 h-4" strokeWidth={1.75} />
+                </button>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Count + filtros de sector */}
-        <div className="flex items-center gap-2 flex-wrap mb-6">
-          <p className="text-stone-500 text-sm mr-1">
-            <span className="font-bold text-stone-700">{filtered.length}</span> empresas
-          </p>
-          <span className="h-4 w-px bg-stone-200" />
-          <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide flex-1 min-w-0">
+          {/* Filtros de sector en pills modernos */}
+          <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
             {sectors.map((s) => (
               <button
                 key={s}
                 onClick={() => onSectorChange?.(s)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 cursor-pointer ${
+                className={`flex-shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-all active:scale-95 ${
                   activeSector === s
-                    ? 'bg-green-700 text-white'
-                    : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                    ? 'bg-agro-700 text-white shadow-md shadow-agro-900/25 ring-2 ring-agro-600/30'
+                    : 'border border-stone-200/80 bg-white/60 text-stone-600 hover:border-agro-600 hover:text-agro-700 dark:border-white/10 dark:bg-stone-800/60 dark:text-stone-300 dark:hover:bg-stone-700/60'
                 }`}
               >
                 {s}
@@ -547,13 +557,13 @@ function CompanyDirectorySection({ searchQuery, activeSector, onSectorChange }) 
 
         {/* Results */}
         {filtered.length === 0 ? (
-          <div className="text-center py-20">
-            <span className="text-5xl mb-4 block">🏢</span>
-            <h3 className="text-stone-700 font-semibold text-lg mb-2">No encontramos empresas</h3>
-            <p className="text-stone-400 text-sm">Intenta ajustar tu búsqueda o categoría</p>
+          <div className="glass-panel rounded-3xl py-20 text-center">
+            <span className="mb-4 block text-5xl">🏢</span>
+            <h3 className="mb-2 text-lg font-semibold text-stone-700">No encontramos empresas</h3>
+            <p className="text-sm text-stone-400">Intenta ajustar tu búsqueda o categoría</p>
           </div>
         ) : viewMode === 'grid' ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {filtered.map((company, idx) => (
               <Reveal key={company.id} delay={(idx % 3) * 80} className="h-full">
                 <CompanyDirectoryCard company={company} />
@@ -561,7 +571,7 @@ function CompanyDirectorySection({ searchQuery, activeSector, onSectorChange }) 
             ))}
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {filtered.map((company, idx) => (
               <Reveal key={company.id} delay={idx * 50}>
                 <CompanyListRow company={company} />
@@ -593,29 +603,30 @@ function RankingModal({ rows, onClose, onSelect }) {
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-3xl my-4 rounded-2xl bg-white shadow-2xl overflow-hidden animate-scale-in"
+        className="glass-panel relative my-4 w-full max-w-3xl overflow-hidden rounded-3xl animate-scale-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-amber-400 to-orange-500 p-5 text-white relative overflow-hidden">
+        <div className="relative overflow-hidden bg-gradient-to-r from-green-950 via-green-900 to-emerald-900 p-6 text-white">
           <div className="absolute inset-0 opacity-15" style={{ backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.4) 1px, transparent 1px)', backgroundSize: '18px 18px' }} />
           <div className="relative flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0 shadow-md">
-                <Trophy className="w-5 h-5" />
+              <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-white/15 shadow-md">
+                <Trophy className="w-5 h-5 text-amber-300" />
               </div>
               <div>
-                <h3 className="font-bold text-base leading-tight" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                <h3 className="text-base font-bold leading-tight" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                   Las {rows.length} mejores empresas del mes
                 </h3>
-                <p className="text-amber-100 text-xs mt-0.5">
+                <p className="mt-0.5 text-xs text-green-100/70">
                   Ranking CropFind · ventas del mes + calificación de compradores
                 </p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="p-2 rounded-lg bg-white/15 hover:bg-white/25 text-white transition-colors flex-shrink-0"
+              className="flex-shrink-0 rounded-lg bg-white/15 p-2 text-white transition-colors hover:bg-white/25"
+              aria-label="Cerrar"
             >
               <X className="w-4 h-4" />
             </button>
@@ -623,12 +634,12 @@ function RankingModal({ rows, onClose, onSelect }) {
         </div>
 
         {/* Listado */}
-        <div className="max-h-[68vh] overflow-y-auto divide-y divide-stone-50">
+        <div className="max-h-[68vh] divide-y divide-stone-200/60 overflow-y-auto">
           {rows.map((row) => {
             const c = row.company;
             return (
-              <div key={c.id} className="flex items-center gap-3 p-4 hover:bg-amber-50/30 transition-colors">
-                <span className="flex items-center justify-center w-8 h-8 rounded-full bg-stone-900 text-amber-400 text-xs font-bold flex-shrink-0">
+              <div key={c.id} className="glass-row flex items-center gap-4 p-5">
+                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-stone-900 text-xs font-bold text-amber-400">
                   {row.rank}
                 </span>
                 <span
@@ -646,7 +657,7 @@ function RankingModal({ rows, onClose, onSelect }) {
                     <span className="font-bold text-stone-800 text-sm truncate">{c.name}</span>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-stone-400 mt-0.5">
-                    <span className="font-medium px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">{c.sector}</span>
+                    <span className="chip-muted rounded-full px-2 py-0.5 font-medium text-stone-500">{c.sector}</span>
                     <span className="flex items-center gap-1">
                       <MapPin className="w-3 h-3 flex-shrink-0" />
                       <span className="truncate">{c.location}</span>
@@ -681,25 +692,238 @@ function RankingModal({ rows, onClose, onSelect }) {
 
 // ─── Página Principal ─────────────────────────────────────────────────────────
 
-function TabButton({ active, onClick, icon: Icon, label }) {
+function MarketHeroHeader({
+  currentTab,
+  onTabChange,
+  searchQuery,
+  onSearchChange,
+  onClearSearch,
+  user,
+  openAuth,
+  cartScrolled,
+  dark,
+  onToggleDark,
+  productsCount = 36,
+  companiesCount = 24,
+}) {
+  const [heroCollapsed, setHeroCollapsed] = useState(false);
+  const popularKeywords = ['Café Especial', 'Aguacate Hass', 'Cacao Fino', 'Fertilizantes', 'Frutas', 'Lácteos'];
+
   return (
-    <button
-      onClick={onClick}
-      className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold transition-all ${
-        active
-          ? 'bg-green-500 text-white shadow-lg shadow-green-500/30'
-          : 'border border-white/15 bg-white/10 text-green-100 hover:bg-white/20'
-      }`}
-    >
-      <Icon className="h-4 w-4" />
-      {label}
-    </button>
+    <section className={`relative overflow-hidden bg-gradient-to-b from-[#07170E] via-[#0B2114] to-[#08170D] transition-all duration-300 text-white border-b border-white/5 ${
+      heroCollapsed
+        ? 'pt-[calc(var(--header-h)_+_1.25rem)] pb-4 sm:pt-[calc(var(--header-h)_+_1.5rem)] sm:pb-5'
+        : 'pt-[calc(var(--header-h)_+_1.75rem)] pb-7 sm:pt-[calc(var(--header-h)_+_2.25rem)] sm:pb-9'
+    }`}>
+      {/* Luces y auras atmosféricas de fondo */}
+      <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute -top-36 left-1/2 -translate-x-1/2 h-[34rem] w-[46rem] rounded-full bg-gradient-to-b from-green-500/20 via-emerald-600/10 to-transparent blur-[120px]" />
+        <div className="absolute top-1/4 -right-36 h-[24rem] w-[24rem] rounded-full bg-amber-400/10 blur-[100px]" />
+        <div className="absolute bottom-0 -left-20 h-[26rem] w-[26rem] rounded-full bg-lime-400/10 blur-[110px]" />
+        <div className="absolute inset-0 opacity-[0.04] bg-[radial-gradient(circle,rgba(255,255,255,0.8)_1px,transparent_1px)] [background-size:24px_24px]" />
+      </div>
+
+      {/* Tipografía monumental fantasma de fondo (solo en vista expandida) */}
+      {!heroCollapsed && (
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center select-none overflow-hidden opacity-[0.03] dark:opacity-[0.05]" aria-hidden="true">
+          <span className="text-[12vw] font-black tracking-tight whitespace-nowrap text-white font-display">
+            MERCADO AGRO
+          </span>
+        </div>
+      )}
+
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Barra superior de micro-utilidades y botón de ocultar portada */}
+        <div className="flex items-center justify-between gap-4 mb-5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-lime-300 backdrop-blur-md shadow-sm">
+            <Sparkles className="w-3.5 h-3.5 text-amber-300" strokeWidth={1.75} />
+            <span className="hidden sm:inline">Mercado Digital Mayorista</span>
+            <span className="sm:hidden">Mercado B2B</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-lime-400 animate-pulse" />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <AnimatePresence initial={false}>
+              {!cartScrolled && <CartButton variant="inline" />}
+            </AnimatePresence>
+            <ThemeToggle dark={dark} onToggle={onToggleDark} />
+          </div>
+        </div>
+
+        {/* Título principal (solo cuando no está colapsado) */}
+        {!heroCollapsed && (
+          <div className="text-center max-w-3xl mx-auto animate-fade-in">
+            <h1
+              className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight"
+              style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+            >
+              Mercado Digital{' '}
+              <span className="bg-gradient-to-r from-lime-300 via-emerald-200 to-amber-300 bg-clip-text text-transparent">
+                Agroindustrial
+              </span>
+            </h1>
+            <p className="mt-2 text-xs sm:text-sm text-stone-300/80 max-w-xl mx-auto font-normal leading-relaxed">
+              Abastecimiento directo y transparente del campo a tu empresa. Cotiza cosechas frescas y conecta con productores verificados.
+            </p>
+          </div>
+        )}
+
+        {/* Segmented Pill Tabs Dock (Siempre visible) */}
+        <div className={`flex justify-center ${heroCollapsed ? 'mt-1' : 'mt-5'}`}>
+          <div className="inline-flex items-center p-1 rounded-full bg-white/10 backdrop-blur-xl border border-white/15 shadow-2xl shadow-black/30">
+            <button
+              onClick={() => onTabChange('productos')}
+              className={`flex items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition-all active:scale-95 ${
+                currentTab === 'productos'
+                  ? 'bg-agro-700 text-white shadow-lg shadow-agro-900/40 ring-1 ring-lime-400/30'
+                  : 'text-stone-300 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <Package className="w-3.5 sm:w-4 h-3.5 sm:h-4" strokeWidth={1.75} />
+              <span>Productos</span>
+              <span className={`text-[10px] sm:text-[11px] px-1.5 py-0.2 rounded-full ${currentTab === 'productos' ? 'bg-white/20 text-white' : 'bg-white/10 text-stone-400'}`}>
+                {productsCount}
+              </span>
+            </button>
+
+            <button
+              onClick={() => onTabChange('empresas')}
+              className={`flex items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition-all active:scale-95 ${
+                currentTab === 'empresas'
+                  ? 'bg-agro-700 text-white shadow-lg shadow-agro-900/40 ring-1 ring-lime-400/30'
+                  : 'text-stone-300 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <Building2 className="w-3.5 sm:w-4 h-3.5 sm:h-4" strokeWidth={1.75} />
+              <span>Directorio</span>
+              <span className={`text-[10px] sm:text-[11px] px-1.5 py-0.2 rounded-full ${currentTab === 'empresas' ? 'bg-white/20 text-white' : 'bg-white/10 text-stone-400'}`}>
+                {companiesCount}
+              </span>
+            </button>
+
+            <button
+              onClick={() => {
+                if (user) {
+                  onTabChange('vender');
+                } else {
+                  openAuth?.('login');
+                }
+              }}
+              className={`flex items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition-all active:scale-95 ${
+                currentTab === 'vender'
+                  ? 'bg-agro-700 text-white shadow-lg shadow-agro-900/40 ring-1 ring-lime-400/30'
+                  : 'text-amber-300 hover:text-amber-200 hover:bg-white/10'
+              }`}
+            >
+              <Tag className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-amber-300" strokeWidth={1.75} />
+              <span>Vender</span>
+              {!user && (
+                <span className="text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30">
+                  Pro
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Buscador flotante en cápsula */}
+        {currentTab !== 'vender' && (
+          <div className={`max-w-2xl mx-auto ${heroCollapsed ? 'mt-3.5' : 'mt-5'}`}>
+            <div className="relative group">
+              <Search className="absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 h-4 sm:h-5 w-4 sm:w-5 text-lime-300 pointer-events-none transition-colors group-focus-within:text-lime-400" strokeWidth={1.75} />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder={
+                  currentTab === 'productos'
+                    ? 'Buscar café especial, aguacate hass, cacao, fertilizantes...'
+                    : 'Buscar empresas, cooperativas, ubicación o especialidad...'
+                }
+                className="w-full rounded-full border border-white/20 bg-white/10 py-3 sm:py-3.5 pl-11 sm:pl-13 pr-11 text-xs sm:text-sm text-white placeholder-stone-400 outline-none backdrop-blur-xl shadow-2xl transition-all hover:bg-white/15 focus:border-lime-400 focus:bg-stone-900/80 focus:ring-4 focus:ring-lime-400/20"
+              />
+              {searchQuery && (
+                <button
+                  onClick={onClearSearch}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-stone-400 hover:text-white hover:bg-white/20 transition-colors"
+                  aria-label="Limpiar búsqueda"
+                >
+                  <X className="h-4 w-4" strokeWidth={2} />
+                </button>
+              )}
+            </div>
+
+            {/* Sugerencias rápidas (solo en vista expandida) */}
+            {!heroCollapsed && (
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-xs text-stone-300/70">
+                <span className="text-[11px] font-medium text-stone-400 mr-1">Populares:</span>
+                {popularKeywords.map((kw) => (
+                  <button
+                    key={kw}
+                    onClick={() => {
+                      onSearchChange(kw);
+                      if (currentTab !== 'productos') onTabChange('productos');
+                    }}
+                    className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] text-stone-300 transition-all hover:border-lime-400/40 hover:bg-white/10 hover:text-white active:scale-95"
+                  >
+                    {kw}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Flecha de colapso — siempre visible, debajo de populares */}
+        <div className="flex justify-center mt-5">
+          <button
+            type="button"
+            onClick={() => setHeroCollapsed((prev) => !prev)}
+            className="group flex flex-col items-center gap-1 text-stone-400 hover:text-white transition-colors"
+            title={heroCollapsed ? 'Expandir portada' : 'Ocultar portada'}
+            aria-label={heroCollapsed ? 'Expandir portada' : 'Ocultar portada'}
+          >
+            <span className="text-[10px] font-medium tracking-wide uppercase opacity-60 group-hover:opacity-100 transition-opacity">
+              {heroCollapsed ? 'Expandir' : 'Ocultar portada'}
+            </span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/8 group-hover:bg-white/20 group-hover:border-white/30 transition-all shadow-sm backdrop-blur-md">
+              {heroCollapsed
+                ? <ChevronDown className="w-4 h-4 text-lime-300" strokeWidth={2} />
+                : <ChevronUp className="w-4 h-4 text-stone-300 group-hover:text-white" strokeWidth={2} />
+              }
+            </div>
+          </button>
+        </div>
+
+        {/* Micro-puntos de valor (solo en vista expandida) */}
+        {!heroCollapsed && (
+          <div className="mt-7 pt-5 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
+            <div className="flex items-center gap-2 text-stone-300 text-xs">
+              <CheckCircle2 className="w-4 h-4 text-lime-400 flex-shrink-0" strokeWidth={1.75} />
+              <span>Productores Verificados</span>
+            </div>
+            <div className="flex items-center gap-2 text-stone-300 text-xs">
+              <CheckCircle2 className="w-4 h-4 text-lime-400 flex-shrink-0" strokeWidth={1.75} />
+              <span>Cotización Directa</span>
+            </div>
+            <div className="flex items-center gap-2 text-stone-300 text-xs">
+              <CheckCircle2 className="w-4 h-4 text-lime-400 flex-shrink-0" strokeWidth={1.75} />
+              <span>Precios Mayoristas</span>
+            </div>
+            <div className="flex items-center gap-2 text-stone-300 text-xs">
+              <CheckCircle2 className="w-4 h-4 text-lime-400 flex-shrink-0" strokeWidth={1.75} />
+              <span>Cobertura Nacional</span>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
 export default function MarketplacePage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, openAuth } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('search') ?? '');
@@ -727,8 +951,20 @@ export default function MarketplacePage() {
     else params.delete('search');
     if (activeSector !== 'Todos') params.set('sector', activeSector);
     else params.delete('sector');
+    params.delete('product');
     setSearchParams(params, { replace: true });
   }, [searchQuery, activeSector]);
+
+  // Deep link de la búsqueda global: /empresas?product=ID abre el detalle.
+  useEffect(() => {
+    const pid = Number(searchParams.get('product'));
+    if (!pid) return;
+    const found = products.find((p) => p.id === pid);
+    if (found) {
+      setActiveTab('productos');
+      setDiscountProduct(found);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     const onScroll = () => setCartScrolled(window.scrollY > 240);
@@ -746,56 +982,27 @@ export default function MarketplacePage() {
   };
 
   return (
-    <main className={`min-h-screen bg-stone-50 transition-colors duration-300 ${dark ? 'mercado-dark' : ''}`}>
-      <SectionHeader
-        title="Mercado"
-        accent="CropFind"
-        message="Explora productos agroindustriales, compara precios y encuentra proveedores del sector agroindustrial."
-        search={
-          currentTab !== 'vender'
-            ? {
-                value: searchQuery,
-                onChange: setSearchQuery,
-                onClear: () => setSearchQuery(''),
-                placeholder:
-                  currentTab === 'productos'
-                    ? 'Buscar productos...'
-                    : 'Buscar empresas, proveedores o categorías...',
-              }
-            : null
-        }
-        right={
-          <>
-            <AnimatePresence initial={false}>
-              {!cartScrolled && <CartButton variant="inline" />}
-            </AnimatePresence>
-            <ThemeToggle dark={dark} onToggle={() => setDark((v) => !v)} />
-          </>
-        }
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <TabButton
-              active={currentTab === 'productos'}
-              onClick={() => setActiveTab('productos')}
-              icon={Package}
-              label="Productos"
-            />
-            <TabButton
-              active={currentTab === 'empresas'}
-              onClick={() => setActiveTab('empresas')}
-              icon={Building2}
-              label="Empresas"
-            />
-            {user && (
-              <TabButton
-                active={currentTab === 'vender'}
-                onClick={() => setActiveTab('vender')}
-                icon={Tag}
-                label="Vender"
-              />
-            )}
-          </div>
-        }
+<main className={`relative min-h-screen transition-colors duration-300 ${dark ? 'mercado-dark' : ''}`}>
+      {/* Fondo ambiente (capa fija tras el contenido) */}
+      <div className="market-bg pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+        <div className="market-blob absolute -left-40 -top-48 h-[34rem] w-[34rem] rounded-full bg-green-200/50 blur-3xl" />
+        <div className="market-blob absolute -right-48 top-1/4 h-[38rem] w-[38rem] rounded-full bg-amber-100/70 blur-3xl" />
+        <div className="market-blob absolute -bottom-56 left-1/4 h-[32rem] w-[32rem] rounded-full bg-emerald-100/60 blur-3xl" />
+      </div>
+
+      <MarketHeroHeader
+        currentTab={currentTab}
+        onTabChange={setActiveTab}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onClearSearch={() => setSearchQuery('')}
+        user={user}
+        openAuth={openAuth}
+        cartScrolled={cartScrolled}
+        dark={dark}
+        onToggleDark={() => setDark((v) => !v)}
+        productsCount={36}
+        companiesCount={companies.length}
       />
 
       <AnimatePresence>

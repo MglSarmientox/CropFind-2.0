@@ -19,24 +19,24 @@ export default function SellSection({ user }) {
 
   if (user.verified) {
     return (
-      <section className="bg-stone-50 py-12 sm:py-16">
+      <section className="py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="overflow-hidden rounded-3xl border border-green-200 bg-white shadow-sm">
-            <div className="bg-gradient-to-br from-green-950 via-green-900 to-green-800 px-6 py-8 text-white sm:px-9 sm:py-10">
+          <div className="glass-panel overflow-hidden rounded-3xl">
+            <div className="bg-gradient-to-br from-green-950 via-green-900 to-green-800 px-6 py-9 text-white sm:px-10 sm:py-11">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-green-100">
                 <ShieldCheck className="h-4 w-4" />
                 Cuenta verificada
               </span>
-              <h2 className="mt-4 text-2xl font-bold sm:text-3xl" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+              <h2 className="mt-4 font-display text-2xl font-bold sm:text-3xl">
                 Publica y administra tus productos
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-green-100/80 sm:text-base">
                 Tu cuenta está habilitada para vender en CropFind. Gestiona tu catálogo desde tu local digital.
               </p>
             </div>
-            <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:px-9">
+            <div className="flex flex-col gap-5 p-7 sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-8">
               <div className="flex items-start gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-700">
+                <span className="glass-soft flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-green-700">
                   <PackagePlus className="h-5 w-5" />
                 </span>
                 <div>
@@ -62,17 +62,15 @@ export default function SellSection({ user }) {
   const isPending = verification.sent && !needsCorrection;
 
   return (
-    <section className="bg-stone-50 py-12 sm:py-16">
+    <section className="py-16">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <div className={`rounded-3xl border bg-white p-6 shadow-sm sm:p-9 ${
-          isPending ? 'border-amber-200' : 'border-stone-200'
-        }`}>
-          <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
-            isPending ? 'bg-amber-50 text-amber-700' : 'bg-green-50 text-green-700'
+        <div className="glass-panel rounded-3xl p-8 sm:p-11">
+          <div className={`flex h-12 w-12 items-center justify-center rounded-2xl glass-soft ${
+            isPending ? 'text-amber-700' : 'text-green-700'
           }`}>
             {isPending ? <Clock3 className="h-6 w-6" /> : <FileText className="h-6 w-6" />}
           </div>
-          <h2 className="mt-5 text-2xl font-bold text-stone-800 sm:text-3xl" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+          <h2 className="mt-5 font-display text-2xl font-bold text-stone-800 sm:text-3xl">
             {isPending
               ? 'Tu cuenta está en verificación'
               : needsCorrection

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ArrowRight, Clock3, ShieldCheck } from 'lucide-react';
+import { Clock3, ShieldCheck } from 'lucide-react';
 import { products, weeklyDiscounts } from '../../data/mockData';
 import SafeImage from '../ui/SafeImage';
 
@@ -58,13 +58,13 @@ export default function WeeklyDiscounts({ onSelect }) {
   if (items.length === 0) return null;
 
   return (
-    <section className="pb-16 pt-4" aria-labelledby="descuentos-semana-title">
+    <section className="pb-20 pt-8" aria-labelledby="descuentos-semana-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2
               id="descuentos-semana-title"
-              className="text-2xl font-bold tracking-[-0.02em] text-stone-900 sm:text-3xl"
+              className="font-display text-2xl font-bold tracking-[-0.02em] text-stone-900 sm:text-3xl"
             >
               Los descuentos de la semana
             </h2>
@@ -73,17 +73,17 @@ export default function WeeklyDiscounts({ onSelect }) {
             </p>
           </div>
 
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-600">
+          <span className="glass-soft inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-stone-600">
             <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
             {items.length} productos en descuento
           </span>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map(({ product, discountPercent, originalPrice, finalPrice, daysLeft, endsAt }) => {
             const body = (
               <>
-                <div className="relative aspect-[4/3] overflow-hidden bg-stone-100">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-stone-100 dark:bg-stone-800">
                   <SafeImage
                     src={product.image}
                     alt={product.name}
@@ -94,42 +94,46 @@ export default function WeeklyDiscounts({ onSelect }) {
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     fallback="Producto"
                   />
-                  <span className="absolute left-2.5 top-2.5 rounded-lg bg-red-600 px-2 py-0.5 text-xs font-extrabold text-white shadow-sm">
+                  <span className="absolute left-3 top-3 rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-black text-white shadow-md">
                     −{discountPercent}%
                   </span>
-                  <span className="absolute bottom-2.5 left-2.5 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-stone-700 backdrop-blur-sm">
+                  <span className="absolute bottom-3 left-3 rounded-full border border-white/20 bg-black/50 px-3 py-1 text-[10px] font-bold text-white backdrop-blur-md">
                     {deadlineLabel(daysLeft)}
                   </span>
                 </div>
 
-                <div className="flex flex-1 flex-col p-4">
-                  <h3 className="text-sm font-bold leading-snug text-stone-900">{product.name}</h3>
-                  <p className="mt-1 flex items-center gap-1 text-xs text-stone-500">
+                <div className="flex flex-1 flex-col pt-3.5 pb-1 px-1.5">
+                  <h3
+                    className="text-sm font-bold leading-snug text-stone-800 dark:text-stone-100 group-hover:text-green-700 dark:group-hover:text-green-400 transition-colors"
+                    style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                  >
+                    {product.name}
+                  </h3>
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
                     {product.companyVerified && (
-                      <ShieldCheck className="h-3.5 w-3.5 flex-shrink-0 text-agro-600" aria-hidden="true" />
+                      <ShieldCheck className="h-3.5 w-3.5 flex-shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />
                     )}
                     <span className="truncate">{product.companyName}</span>
                   </p>
 
-                  <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <span className="text-lg font-extrabold tabular-nums text-stone-900">
+                  <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-4 border-t border-stone-100 dark:border-white/5">
+                    <span
+                      className="text-base sm:text-lg font-black text-stone-900 dark:text-white"
+                      style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                    >
                       {money.format(finalPrice)}
                     </span>
-                    <span className="text-xs text-stone-400 line-through tabular-nums">
+                    <span className="text-xs text-stone-400 line-through">
                       {money.format(originalPrice)}
                     </span>
-                    <span className="text-[11px] text-stone-500">/ {product.unit}</span>
-                  </div>
-
-                  <div className="mt-auto flex items-center justify-end border-t border-stone-100 pt-3 text-[11px] text-stone-500">
-                    <span className="font-semibold text-stone-700">Ver producto</span>
+                    <span className="text-[11px] font-medium text-stone-500">/ {product.unit}</span>
                   </div>
                 </div>
               </>
             );
 
             const className =
-              'group flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white text-left shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-lg hover:shadow-stone-900/5';
+              'group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-stone-200/80 bg-white/80 p-3.5 text-left shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-green-300/60 hover:shadow-xl dark:border-white/10 dark:bg-stone-900/80 dark:hover:border-green-400/30';
 
             return onSelect ? (
               <button
@@ -147,11 +151,6 @@ export default function WeeklyDiscounts({ onSelect }) {
             );
           })}
         </div>
-
-        <p className="mt-5 flex items-center gap-1.5 text-xs text-stone-400">
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          Los descuentos se aplican hasta agotar existencias en el Marketplace.
-        </p>
       </div>
     </section>
   );

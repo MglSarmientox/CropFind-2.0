@@ -57,10 +57,7 @@ export default function GlobalSearch({ query, onNavigate, maxItems = 4, compact 
 
   const goToOpportunities = () => {
     onNavigate?.();
-    navigate('/');
-    setTimeout(() => {
-      document.getElementById('oportunidades')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 120);
+    navigate('/oportunidades');
   };
 
   const rowClass = 'w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-green-50/70 transition-colors cursor-pointer';

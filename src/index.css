@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* El toggle oscuro del Mercado aplica .mercado-dark al <main>, así que las
+   variantes `dark:` de Tailwind deben responder a esa clase (no al SO). */
+@custom-variant dark (&:where(.mercado-dark, .mercado-dark *));
+
 @theme {
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -207,19 +211,6 @@
   --color-purple-900: #3b3744;
   --color-purple-950: #221f28;
 
-  /* indigo */
-  --color-indigo-50:  #f3f4f7;
-  --color-indigo-100: #e8eaf1;
-  --color-indigo-200: #d3d6e4;
-  --color-indigo-300: #b3b9d0;
-  --color-indigo-400: #919ab9;
-  --color-indigo-500: #7580a2;
-  --color-indigo-600: #5e6786;
-  --color-indigo-700: #4d546d;
-  --color-indigo-800: #414659;
-  --color-indigo-900: #383b49;
-  --color-indigo-950: #1f212a;
-
   /* violet */
   --color-violet-50:  #f6f5f7;
   --color-violet-100: #eceaf0;
@@ -232,43 +223,6 @@
   --color-violet-800: #474252;
   --color-violet-900: #3b3744;
   --color-violet-950: #221f28;
-
-  /* slate / zinc / neutral → crema arena */
-  --color-slate-50:  #faf8f4;
-  --color-slate-100: #f4f1ea;
-  --color-slate-200: #e9e4d9;
-  --color-slate-300: #dad3c4;
-  --color-slate-400: #b0a794;
-  --color-slate-500: #7c7466;
-  --color-slate-600: #625b4f;
-  --color-slate-700: #4c473d;
-  --color-slate-800: #38342c;
-  --color-slate-900: #26231d;
-  --color-slate-950: #171512;
-
-  --color-zinc-50:  #faf8f4;
-  --color-zinc-100: #f4f1ea;
-  --color-zinc-200: #e9e4d9;
-  --color-zinc-300: #dad3c4;
-  --color-zinc-400: #b0a794;
-  --color-zinc-500: #7c7466;
-  --color-zinc-600: #625b4f;
-  --color-zinc-700: #4c473d;
-  --color-zinc-800: #38342c;
-  --color-zinc-900: #26231d;
-  --color-zinc-950: #171512;
-
-  --color-neutral-50:  #faf8f4;
-  --color-neutral-100: #f4f1ea;
-  --color-neutral-200: #e9e4d9;
-  --color-neutral-300: #dad3c4;
-  --color-neutral-400: #b0a794;
-  --color-neutral-500: #7c7466;
-  --color-neutral-600: #625b4f;
-  --color-neutral-700: #4c473d;
-  --color-neutral-800: #38342c;
-  --color-neutral-900: #26231d;
-  --color-neutral-950: #171512;
 }
 
 * {
@@ -289,29 +243,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Glassmorphism utility */
-.glass {
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.glass-light {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(38, 35, 29, 0.06);
-}
-
-/* Gradient text */
-.gradient-text {
-  background: linear-gradient(135deg, #c3c8c1 0%, #6b786d 45%, #c69d6c 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
 /* Card hover lift */
 .card-hover {
   transition: transform 0.25s ease, box-shadow 0.25s ease;
@@ -319,6 +250,57 @@ body {
 .card-hover:hover {
   transform: translateY(-4px);
   box-shadow: 0 20px 40px rgba(38, 35, 29, 0.09);
+}
+
+/* ─────────────────────────────────────────────────────────────
+     ENCABEZADO FLOTANTE — medidas compartidas
+     La cápsula del Header y todo lo que depende de su altura
+     (sticky, paddings de página) leen estas variables. En
+     teléfonos se resuelven con vw (%) para que escalen solas con
+     la pantalla; desde ~sm quedan fijas en rem.
+     ───────────────────────────────────────────────────────────── */
+:root {
+  --header-capsule: clamp(3.25rem, 14.5vw, 4rem); /* alto de la cápsula */
+  --header-top: clamp(0.5rem, 2.4vw, 1rem);       /* aire superior */
+  --header-h: calc(var(--header-capsule) + var(--header-top));
+}
+
+/* ─────────────────────────────────────────────────────────────
+     MERCADO — superficies de cristal (glassmorphism minimalista)
+     El fondo ambiente con blobs vive en MarketplacePage; estas
+     clases dan el vidrio a paneles, chips y tarjetas. El tema
+     oscuro las reescribe más abajo con mayor especificidad.
+     ───────────────────────────────────────────────────────────── */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.58);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 8px 32px rgba(38, 35, 29, 0.05);
+}
+
+.glass-soft {
+  background: rgba(255, 255, 255, 0.44);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+}
+
+.glass-row {
+  transition: background-color 0.2s ease;
+}
+.glass-row:hover {
+  background-color: rgba(255, 255, 255, 0.55);
+}
+
+/* Chips silenciosos: etiquetas estáticas sin borde para no sumar ruido
+   visual (sector, certificaciones, disponibilidad, conteos...). */
+.chip-muted {
+  background-color: rgba(87, 83, 78, 0.07);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.chip-muted:hover {
+  background-color: rgba(87, 83, 78, 0.12);
 }
 
 /* Custom scrollbar */
@@ -334,12 +316,6 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #9ba398;
-}
-
-/* Shimmer animation */
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
 }
 
 @keyframes float {
@@ -397,29 +373,6 @@ body {
   transform: translateY(0);
 }
 
-/* Animated gradient background */
-@keyframes gradient-pan {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.animate-gradient {
-  background-size: 200% 200%;
-  animation: gradient-pan 14s ease infinite;
-}
-
-/* Floating blobs */
-@keyframes blob-float {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(26px, -20px) scale(1.08); }
-  66% { transform: translate(-20px, 14px) scale(0.94); }
-}
-
-.animate-blob {
-  animation: blob-float 16s ease-in-out infinite;
-}
-
 @keyframes pulse-accent {
   0%, 100% { box-shadow: 0 0 0 0 rgba(155, 163, 152, 0.5); }
   50% { box-shadow: 0 0 0 8px rgba(155, 163, 152, 0); }
@@ -437,10 +390,6 @@ body {
 @keyframes marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
-}
-
-.animate-marquee {
-  animation: marquee 48s linear infinite;
 }
 
 /* Tablero de precios del agro: cinta continua que se detiene al hover o al
@@ -489,50 +438,92 @@ body {
      El toggle vive en el header compacto de la página y aplica
      la clase .mercado-dark al <main>.
      ───────────────────────────────────────────────────────────── */
+/* El fondo oscuro vive en la capa .market-bg (no aquí), para no
+   tapar los blobs fijos con z-index negativo. */
 .mercado-dark {
-  background-color: #0f1a12;
   color: #dbe7dd;
 }
 
-.mercado-dark [class~='bg-white'],
-.mercado-dark [class~='bg-stone-50'],
-.mercado-dark [class~='bg-stone-100'],
-.mercado-dark [class='bg-stone-50/70'],
-.mercado-dark [class='bg-stone-50/80'] {
+/* Esta capa existe solo para el markup legado que NO trae clases `dark:`.
+   Los elementos que ya las traen se excluyen con :not([class*='dark:']) para
+   que las utilidades dark: manden y no peleen con el !important de aquí. */
+.mercado-dark [class~='bg-white']:not([class*='dark:']),
+.mercado-dark [class~='bg-stone-50']:not([class*='dark:']),
+.mercado-dark [class~='bg-stone-100']:not([class*='dark:']) {
   background-color: #15221a !important;
 }
 
-.mercado-dark [class*='border-stone'] {
+.mercado-dark [class*='border-stone']:not([class*='dark:']) {
   border-color: #24372a !important;
 }
 
-.mercado-dark [class*='border-green-200'] {
+.mercado-dark [class*='border-green-200']:not([class*='dark:']) {
   border-color: #2f4d39 !important;
 }
 
-.mercado-dark [class*='text-stone-800'],
-.mercado-dark [class*='text-stone-900'],
-.mercado-dark [class*='text-green-950'],
-.mercado-dark [class*='text-stone-700'] {
+.mercado-dark [class*='text-stone-800']:not([class*='dark:']),
+.mercado-dark [class*='text-stone-900']:not([class*='dark:']),
+.mercado-dark [class*='text-green-950']:not([class*='dark:']),
+.mercado-dark [class*='text-stone-700']:not([class*='dark:']) {
   color: #edf4ee !important;
 }
 
-.mercado-dark [class*='text-stone-600'],
-.mercado-dark [class*='text-stone-500'] {
+.mercado-dark [class*='text-stone-600']:not([class*='dark:']),
+.mercado-dark [class*='text-stone-500']:not([class*='dark:']) {
   color: #a9c0af !important;
 }
 
-.mercado-dark [class*='text-stone-400'],
-.mercado-dark [class*='text-stone-300'] {
+.mercado-dark [class*='text-stone-400']:not([class*='dark:']),
+.mercado-dark [class*='text-stone-300']:not([class*='dark:']) {
   color: #7e9586 !important;
 }
 
-.mercado-dark [class*='text-green-700'],
-.mercado-dark [class*='text-green-800'] {
+.mercado-dark [class*='text-green-700']:not([class*='dark:']),
+.mercado-dark [class*='text-green-800']:not([class*='dark:']) {
   color: #7fd19a !important;
 }
 
 .mercado-dark .ticker-root {
   background-color: #15221a !important;
   border-color: #24372a !important;
+}
+
+/* Cristal del mercado en tema oscuro */
+.mercado-dark .glass-panel {
+  background: rgba(21, 34, 26, 0.62);
+  border-color: rgba(148, 190, 160, 0.14);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.mercado-dark .glass-soft {
+  background: rgba(21, 34, 26, 0.5);
+  border-color: rgba(148, 190, 160, 0.14);
+}
+
+.mercado-dark .glass-row:hover {
+  background-color: rgba(148, 190, 160, 0.1);
+}
+
+.mercado-dark .chip-muted {
+  background-color: rgba(148, 190, 160, 0.1);
+}
+
+.mercado-dark .chip-muted:hover {
+  background-color: rgba(148, 190, 160, 0.16);
+}
+
+/* Capa de fondo ambiente del Mercado.
+   El <main> va sin fondo para que esta capa fija (z -10) se vea,
+   y las secciones transparentes dejan lucir el cristal. */
+.market-bg {
+  background-color: #faf8f4;
+}
+
+.mercado-dark .market-bg {
+  background-color: #0f1a12;
+}
+
+.mercado-dark .market-blob {
+  opacity: 0.3;
+  filter: saturate(0.75);
 }
