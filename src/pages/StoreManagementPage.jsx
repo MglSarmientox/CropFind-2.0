@@ -1,10 +1,19 @@
-import { useMemo, useState } from 'react';
-import { ArrowLeft, BarChart3, Megaphone, Package, Plus, Store, Tag, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, BarChart3, Package, Plus, Store, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { companies, products } from '../data/mockData';
 import { useAuth } from '../context/AuthContext';
 import { ProductCard } from '../components/home/FeaturedProducts';
 import AddProductModal from '../components/ui/AddProductModal';
+
+function readJson(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch {
+    return null;
+  }
+}
 
 export default function StoreManagementPage() {
   const navigate = useNavigate();
@@ -12,21 +21,19 @@ export default function StoreManagementPage() {
   const [editingProduct, setEditingProduct] = useState(null);
   const [productModalOpen, setProductModalOpen] = useState(false);
   const [userProducts, setUserProducts] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(`agrosync_products_${user?.id}`));
-      return Array.isArray(saved) ? saved : [];
-    } catch { return []; }
+    const saved = readJson(`agrosync_products_${user?.id}`);
+    return Array.isArray(saved) ? saved : [];
   });
+
+  // Si el usuario entra después de montar la página, recarga sus productos.
+  useEffect(() => {
+    const saved = readJson(`agrosync_products_${user?.id}`);
+    setUserProducts(Array.isArray(saved) ? saved : []);
+  }, [user?.id]);
 
   const company = useMemo(() => companies.find((item) => item.id === user?.id || item.slug === user?.slug), [user]);
   const demoProducts = useMemo(() => products.filter((product) => product.companyId === company?.id), [company]);
   const allProducts = [...userProducts, ...demoProducts];
-  const [offer] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(`agrosync_offer_${user?.id}`)); } catch { return null; }
-  });
-  const [announcement] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(`agrosync_news_${user?.id}`)); } catch { return null; }
-  });
 
   if (!user) {
     return <div className="flex min-h-screen items-center justify-center bg-stone-50"><p className="text-sm text-stone-500">Inicia sesión para administrar tu local.</p></div>;
@@ -54,7 +61,11 @@ export default function StoreManagementPage() {
 
   const persistProducts = (next) => {
     setUserProducts(next);
-    localStorage.setItem(`agrosync_products_${user.id}`, JSON.stringify(next));
+    try {
+      localStorage.setItem(`agrosync_products_${user.id}`, JSON.stringify(next));
+    } catch {
+      toast.error('No se pudo guardar', { description: 'Tus productos superan el espacio local disponible.' });
+    }
   };
   const handleSave = (product) => {
     const next = userProducts.some((item) => item.id === product.id)
@@ -67,7 +78,7 @@ export default function StoreManagementPage() {
   const handleDelete = (id) => persistProducts(userProducts.filter((product) => product.id !== id));
 
   return (
-    <main className="min-h-screen bg-stone-50 pt-16 pb-16">
+    <main className="min-h-screen bg-stone-50 pt-[calc(var(--header-h)_+_1rem)] pb-16">
       <div className="border-b border-green-900/30 bg-green-950 px-4 py-8 text-white sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <button onClick={() => navigate('/mi-local')} className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-green-200 hover:text-white"><ArrowLeft className="h-4 w-4" /> Volver a Mi Local</button>
@@ -82,8 +93,8 @@ export default function StoreManagementPage() {
       </div>
 
       <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-        <section className="grid gap-4 sm:grid-cols-3">
-          {[{ icon: Package, label: 'Productos publicados', value: allProducts.length }, { icon: Tag, label: 'Oferta activa', value: offer ? 'Sí' : 'No' }, { icon: Megaphone, label: 'Anuncio publicado', value: announcement ? 'Sí' : 'No' }].map(({ icon: Icon, label, value }) => (
+        <section className="grid gap-4 sm:grid-cols-2">
+          {[{ icon: Package, label: 'Productos publicados', value: userProducts.length }, { icon: Store, label: 'Productos demo de tu empresa', value: demoProducts.length }].map(({ icon: Icon, label, value }) => (
             <div key={label} className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"><Icon className="h-5 w-5 text-green-700" /><p className="mt-4 text-2xl font-black text-stone-800">{value}</p><p className="mt-1 text-xs font-semibold text-stone-500">{label}</p></div>
           ))}
         </section>
@@ -97,11 +108,6 @@ export default function StoreManagementPage() {
             })}
           </div>
           {allProducts.length === 0 && <div className="rounded-2xl border border-dashed border-stone-300 p-10 text-center text-sm text-stone-500">Todavía no tienes productos. Agrega el primero para comenzar a vender.</div>}
-        </section>
-
-        <section className="grid gap-5 md:grid-cols-2">
-          <article className="rounded-3xl border border-amber-200 bg-amber-50 p-5"><div className="flex items-center gap-2 text-amber-800"><Tag className="h-5 w-5" /><h2 className="font-bold">Ofertas y descuentos</h2></div><p className="mt-2 text-sm text-amber-900/70">Crea una promoción desde la sección de utilidades de Mi Local.</p><button onClick={() => navigate('/mi-local')} className="mt-4 text-xs font-bold text-amber-800">Ir a gestionar ofertas</button></article>
-          <article className="rounded-3xl border border-blue-200 bg-blue-50 p-5"><div className="flex items-center gap-2 text-blue-800"><Megaphone className="h-5 w-5" /><h2 className="font-bold">Anuncios de tu negocio</h2></div><p className="mt-2 text-sm text-blue-900/70">Publica novedades para que tus compradores conozcan lo nuevo.</p><button onClick={() => navigate('/mi-local')} className="mt-4 text-xs font-bold text-blue-800">Ir a publicar anuncios</button></article>
         </section>
       </div>
 

@@ -130,6 +130,11 @@ function sanitizePersistedUser(raw) {
     email,
     sector: typeof raw.sector === 'string' ? raw.sector.trim().slice(0, 40) : '',
     location: typeof raw.location === 'string' ? raw.location.trim().slice(0, 40) : '',
+    nit: clamp(raw.nit, 20),
+    phone: clamp(raw.phone, 30),
+    employees: clamp(raw.employees, 20),
+    capacity: clamp(raw.capacity, 40),
+    description: clamp(raw.description, 240),
     verified: raw.verified === true,
     plan,
     newCompany: raw.newCompany === true,
@@ -178,6 +183,10 @@ export function AuthProvider({ children }) {
       email,
       sector: clamp(data.sector, 40),
       location: clamp(data.location, 40),
+      nit: data.nit,
+      phone: data.phone,
+      employees: data.employees,
+      description: data.description,
       verified: false,
       plan: 'Básico',
       newCompany: true,
@@ -196,8 +205,7 @@ export function AuthProvider({ children }) {
   const updateUser = useCallback((patch) => {
     setUser((prev) => {
       if (!prev) return prev;
-      const next = { ...prev, ...patch };
-      if (typeof next.empresa === 'string') next.empresa = next.empresa.trim().slice(0, 60);
+      const next = sanitizePersistedUser({ ...prev, ...patch }) ?? prev;
       localStorage.setItem('agrosync_user', JSON.stringify(next));
       return next;
     });

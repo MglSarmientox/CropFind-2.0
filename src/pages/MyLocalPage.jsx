@@ -522,8 +522,8 @@ function SettingsPanel({ user, onSave }) {
     empresa: user?.empresa || '',
     sector: user?.sector || '',
     location: user?.location || '',
-    phone: user?.phone || '+57 310 987 6543',
-    capacity: user?.capacity || '50 Toneladas / Mes',
+    phone: user?.phone || '',
+    capacity: user?.capacity || '',
   }));
 
   const update = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
@@ -607,21 +607,36 @@ function SettingsPanel({ user, onSave }) {
 // ─────────────────────────────────────────────
 // COMPONENTE PRINCIPAL
 // ─────────────────────────────────────────────
+const SECTIONS = ['overview', 'products', 'quotes', 'following', 'documents', 'settings'];
+
+// Resuelve la pestaña activa a partir de la URL (?utility=documentacion o ?tab=).
+const sectionFromParams = (params) => {
+  if (params.get('utility') === 'documentacion') return 'documents';
+  const tab = params.get('tab');
+  return SECTIONS.includes(tab) ? tab : 'overview';
+};
+
 export default function MyLocalPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, openAuth, updateUser } = useAuth();
   const { followedSlugs, toggleFollow } = useFollow();
-  const [activeSection, setActiveSection] = useState(() => {
-    if (searchParams.get('utility') === 'documentacion') return 'documents';
-    const tab = searchParams.get('tab');
-    return ['overview', 'products', 'quotes', 'following', 'documents', 'settings'].includes(tab)
-      ? tab
-      : 'overview';
-  });
+  const userId = user?.id;
+  const [activeSection, setActiveSection] = useState(() => sectionFromParams(searchParams));
   const [menuOpen, setMenuOpen] = useState(false);
   const [documents, setDocuments] = useState(() => user ? loadDocuments(user.id) : null);
   const menuRef = useRef(null);
+
+  // Si el usuario entra después de montar la página, recarga su documentación.
+  useEffect(() => {
+    setDocuments(userId ? loadDocuments(userId) : null);
+  }, [userId]);
+
+  // Si la URL cambia estando ya en la página (p. ej. desde Mi Local / tienda),
+  // sincroniza la pestaña activa con ?utility= o ?tab=.
+  useEffect(() => {
+    setActiveSection(sectionFromParams(searchParams));
+  }, [searchParams]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -660,6 +675,8 @@ export default function MyLocalPage() {
       empresa: form.empresa.trim(),
       sector: form.sector.trim(),
       location: form.location.trim(),
+      phone: form.phone.trim(),
+      capacity: form.capacity.trim(),
     });
     toast.success('Perfil actualizado correctamente');
   };
@@ -672,7 +689,7 @@ export default function MyLocalPage() {
 
   if (!user) {
     return (
-      <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-stone-50 px-4 py-20">
+      <main className="flex min-h-[calc(100dvh_-_var(--header-h))] items-center justify-center bg-stone-50 px-4 py-20">
         <motion.section
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -706,7 +723,7 @@ export default function MyLocalPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#f8faf7] pt-24 sm:pt-28 pb-32">
+    <main className="min-h-screen bg-[#f8faf7] pt-[calc(var(--header-h)_+_1.75rem)] sm:pt-[calc(var(--header-h)_+_2.25rem)] pb-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* ─── Header Principal Agro-Tech ─── */}
         <motion.header
