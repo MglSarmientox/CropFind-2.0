@@ -1,4 +1,4 @@
-import { Clock, MapPin, TrendingUp, ArrowRight, Globe2, PackagePlus } from 'lucide-react';
+import { Clock, MapPin, TrendingUp, ArrowRight } from 'lucide-react';
 import VerificationBadge from '../ui/VerificationBadge';
 
 const typeConfig = {
@@ -9,8 +9,6 @@ const typeConfig = {
 
 const scopeConfig = {
   nacional: { label: 'Nacional', icon: TrendingUp, cls: 'bg-stone-100 text-stone-600 border-stone-200' },
-  exportacion: { label: 'Exportación', icon: Globe2, cls: 'bg-blue-100 text-blue-700 border-blue-200' },
-  importacion: { label: 'Importación', icon: PackagePlus, cls: 'bg-amber-100 text-amber-700 border-amber-200' },
 };
 
 export default function OpportunityCard({ opp, onSelect, isHovered, onMouseEnter, onMouseLeave }) {

@@ -1,18 +1,17 @@
 import { useMemo, useState } from 'react';
 import {
-  X, Landmark, Ship, PackagePlus, AlertTriangle, Info, Upload, FileText, Check,
+  X, Landmark, Info, Upload, FileText, Check,
 } from 'lucide-react';
 import OpportunityCard from '../home/OpportunityCard';
 import OpportunityTermsModal from './OpportunityTermsModal';
 import { OPP_KINDS, PRODUCT_CATEGORIES } from '../../context/OpportunityContext';
 
-const UNITS = ['Toneladas', 'Quintales', 'Contenedores FCL', 'Kg', 'Sacos', 'Unidades'];
-const INCOTERMS = ['', 'FOB', 'CIF', 'EXW', 'DDP'];
+const UNITS = ['Toneladas', 'Quintales', 'Kg', 'Sacos', 'Bultos', 'Unidades'];
 const PAYMENTS = [
-  'Carta de Crédito',
-  'Transferencia contra documentos',
+  'Transferencia bancaria',
+  'Pago contra entrega',
   'Pago a 30 días',
-  'Escrow/Garantía',
+  'Anticipo del 50%',
 ];
 const CERTS = ['Orgánico', 'GlobalG.A.P.', 'Rainforest Alliance', 'Fitosanitario al día', 'Ninguna en específico'];
 
@@ -22,33 +21,9 @@ const KIND_UI = {
     selected: 'border-green-600 bg-green-50 ring-2 ring-green-200',
     badge: 'bg-green-100 text-green-800',
   },
-  exportacion: {
-    icon: Ship,
-    selected: 'border-blue-600 bg-blue-50 ring-2 ring-blue-200',
-    badge: 'bg-blue-100 text-blue-800',
-  },
-  importacion: {
-    icon: PackagePlus,
-    selected: 'border-amber-600 bg-amber-50 ring-2 ring-amber-200',
-    badge: 'bg-amber-100 text-amber-800',
-  },
 };
 
 const TERMS = {
-  exportacion: {
-    tone: 'border-amber-300 bg-amber-50',
-    iconTone: 'text-amber-600',
-    title: 'Requisito de Declaración de Exportación',
-    body: 'Al publicar un lote de exportación, declaras bajo la responsabilidad de tu empresa que el producto cuenta con las certificaciones origen/fitosanitarias requeridas y que tienes la capacidad legal para emitir facturación y trámites de despacho aduanero.',
-    checkbox: 'He leído y acepto los Términos y Condiciones de Exportación Comercial de CropFind, confirmando que la información de volúmenes e Incoterms ofertados es verídica y verificable.',
-  },
-  importacion: {
-    tone: 'border-amber-300 bg-emerald-50',
-    iconTone: 'text-amber-600',
-    title: 'Requisito de Solicitud de Importación (RFQ)',
-    body: 'Al publicar una solicitud de compra internacional, confirmas que tu empresa tiene la capacidad operativa y de pago (ej. Carta de Crédito / Transferencia) para recibir mercancía en el puerto/país de destino especificado y asumir las obligaciones tributarias/aduaneras de importación.',
-    checkbox: 'He leído y acepto los Términos y Condiciones de Solicitudes de Importación de CropFind, comprometiéndome a revisar y responder a las propuestas de los proveedores en los plazos estipulados.',
-  },
   nacional: {
     tone: 'border-stone-300 bg-stone-50',
     iconTone: 'text-green-700',
@@ -59,14 +34,13 @@ const TERMS = {
 };
 
 const emptyForm = {
-  kind: '',
+  kind: 'nacional',
   title: '',
   category: '',
   location: '',
   qty: '',
   unit: 'Toneladas',
   frequency: '',
-  incoterm: '',
   payment: '',
   description: '',
   certifications: [],
@@ -114,7 +88,6 @@ export default function PublishOpportunityModal({ open, onClose, onPublish, comp
     setForm((f) => ({ ...f, attachmentName: file.name }));
   };
 
-  const isIntl = form.kind === 'exportacion' || form.kind === 'importacion';
   const terms = TERMS[form.kind];
 
   const requiredOk = Boolean(
@@ -148,7 +121,7 @@ export default function PublishOpportunityModal({ open, onClose, onPublish, comp
       title: form.title.trim() || 'Título de la oportunidad',
       description: form.description.trim() || 'La descripción y ficha técnica aparecerán aquí.',
       quantity: form.qty ? `${form.qty} ${form.unit}${freqLabel}` : 'Cantidad por definir',
-      location: form.location.trim() || 'País / ciudad de destino',
+      location: form.location.trim() || 'Ciudad de destino',
       postedDays: 0,
       category: cat?.label || '',
     };
@@ -200,7 +173,7 @@ export default function PublishOpportunityModal({ open, onClose, onPublish, comp
             </div>
             <h3 className="text-lg font-bold text-stone-900 mb-2">Oportunidad publicada</h3>
             <p className="text-sm text-stone-500 max-w-md mx-auto mb-4">
-              Ya está activa en el feed general y en Importaciones/Oportunidades.
+              Ya está activa en el feed general y en Oportunidades.
               {done.notified?.length > 0
                 ? ` Se notificó por correo y en bandeja interna a ${done.notified.length} empresa${done.notified.length === 1 ? '' : 's'} de esta categoría.`
                 : ' No hay empresas coincidentes registradas en esa categoría todavía.'}
@@ -218,7 +191,7 @@ export default function PublishOpportunityModal({ open, onClose, onPublish, comp
               <div className="p-5 sm:p-8 space-y-8">
                 <section>
                   <h3 className="text-sm font-bold text-stone-800 mb-3">Tipo de oportunidad</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 gap-3 sm:max-w-xl">
                     {Object.values(OPP_KINDS).map((k) => {
                       const ui = KIND_UI[k.id];
                       const Icon = ui.icon;
@@ -234,7 +207,7 @@ export default function PublishOpportunityModal({ open, onClose, onPublish, comp
                         >
                           <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full mb-2 ${ui.badge}`}>
                             <Icon className="w-3 h-3" />
-                            {k.id === 'nacional' ? 'Nacional' : k.id === 'exportacion' ? 'Exportación' : 'Importación'}
+                            Nacional
                           </span>
                           <div className="text-sm font-bold text-stone-800 leading-snug">{k.label}</div>
                           <p className="text-[11px] text-stone-500 mt-1 leading-relaxed">{k.hint}</p>
@@ -247,9 +220,7 @@ export default function PublishOpportunityModal({ open, onClose, onPublish, comp
                 {form.kind && terms && (
                   <div className={`rounded-2xl border p-4 ${terms.tone}`}>
                     <div className="flex items-start gap-2.5">
-                      {form.kind === 'nacional'
-                        ? <Info className={`w-5 h-5 flex-shrink-0 mt-0.5 ${terms.iconTone}`} />
-                        : <AlertTriangle className={`w-5 h-5 flex-shrink-0 mt-0.5 ${terms.iconTone}`} />}
+                      <Info className={`w-5 h-5 flex-shrink-0 mt-0.5 ${terms.iconTone}`} />
                       <div>
                         <div className="text-xs font-bold text-stone-800">⚠️ {terms.title}</div>
                         <p className="text-xs text-stone-600 mt-1 leading-relaxed">{terms.body}</p>
@@ -300,12 +271,12 @@ export default function PublishOpportunityModal({ open, onClose, onPublish, comp
                             </select>
                           </div>
                           <div>
-                            <FieldLabel required>País / ciudad de destino</FieldLabel>
+                            <FieldLabel required>Ciudad / departamento de destino</FieldLabel>
                             <input
                               className={inputCls}
                               value={form.location}
                               onChange={set('location')}
-                              placeholder="Ej. Veracruz, México o Bucaramanga, Colombia"
+                              placeholder="Ej. Bucaramanga, Santander"
                             />
                           </div>
                         </div>
@@ -347,16 +318,7 @@ export default function PublishOpportunityModal({ open, onClose, onPublish, comp
                             ))}
                           </div>
                         </div>
-                        {isIntl && (
-                          <div>
-                            <FieldLabel>Incoterm preferido</FieldLabel>
-                            <select className={inputCls} value={form.incoterm} onChange={set('incoterm')}>
-                              <option value="">Opcional</option>
-                              {INCOTERMS.filter(Boolean).map((i) => <option key={i} value={i}>{i}</option>)}
-                            </select>
-                          </div>
-                        )}
-                        <div className={isIntl ? '' : 'sm:col-span-2'}>
+                        <div className="sm:col-span-2">
                           <FieldLabel required>Forma de pago propuesta</FieldLabel>
                           <select className={inputCls} value={form.payment} onChange={set('payment')}>
                             <option value="">Selecciona</option>

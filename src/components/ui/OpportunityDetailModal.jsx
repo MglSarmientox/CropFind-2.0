@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useApplications } from '../../context/ApplicationContext';
 import VerificationBadge from './VerificationBadge';
 import OpportunityAccessModal from './OpportunityAccessModal';
+import { useTimeout } from '../../hooks/useTimeout';
 
 const typeConfig = {
   blue: { badge: 'bg-blue-100 text-blue-700 border-blue-200', dot: 'bg-blue-500' },
@@ -17,6 +18,7 @@ export default function OpportunityDetailModal({ opp, onClose }) {
   const { user, openAuth } = useAuth();
   const { apply } = useApplications();
   const navigate = useNavigate();
+  const schedule = useTimeout();
   const [accessReason, setAccessReason] = useState(null);
   const [applied, setApplied] = useState(false);
 
@@ -33,7 +35,7 @@ export default function OpportunityDetailModal({ opp, onClose }) {
     if (!company) return;
     apply({ id: opp.id, name: opp.title, companyId: company.id }, company);
     setApplied(true);
-    setTimeout(() => { setApplied(false); onClose(); }, 1500);
+    schedule(() => { setApplied(false); onClose(); }, 1500);
   };
 
   return (
@@ -119,13 +121,10 @@ export default function OpportunityDetailModal({ opp, onClose }) {
             </div>
           </div>
 
-          {(opp.payment || opp.incoterm || opp.frequency || opp.deliveryDate || (opp.certifications && opp.certifications.length)) && (
+          {(opp.payment || opp.frequency || opp.deliveryDate || (opp.certifications && opp.certifications.length)) && (
             <div className="rounded-2xl border border-stone-100 p-4 mb-5 space-y-2">
               {opp.frequency && (
                 <p className="text-xs text-stone-600"><span className="font-semibold text-stone-800">Frecuencia: </span>{opp.frequency === 'recurrente' ? 'Recurrente (Mensual / Trimestral)' : 'Compra única (Lote puntual)'}</p>
-              )}
-              {opp.incoterm && (
-                <p className="text-xs text-stone-600"><span className="font-semibold text-stone-800">Incoterm: </span>{opp.incoterm}</p>
               )}
               {opp.payment && (
                 <p className="text-xs text-stone-600"><span className="font-semibold text-stone-800">Forma de pago: </span>{opp.payment}</p>

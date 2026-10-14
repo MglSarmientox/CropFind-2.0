@@ -15,22 +15,6 @@ export const OPP_KINDS = {
     label: 'Solicitud de Compra Nacional',
     hint: 'Transacción dentro del mismo país.',
   },
-  exportacion: {
-    id: 'exportacion',
-    type: 'Oferta de Exportación',
-    typeColor: 'blue',
-    scope: 'exportacion',
-    label: 'Oferta de Exportación (Venta al Exterior)',
-    hint: 'Tengo un lote disponible para enviar fuera del país.',
-  },
-  importacion: {
-    id: 'importacion',
-    type: 'Solicitud de Importación',
-    typeColor: 'amber',
-    scope: 'importacion',
-    label: 'Solicitud de Importación (Compra al Exterior)',
-    hint: 'Busco proveedores internacionales que me envíen mercancía.',
-  },
 };
 
 export const PRODUCT_CATEGORIES = [
@@ -127,7 +111,6 @@ export function OpportunityProvider({ children }) {
       location: payload.location.trim(),
       postedDays: 0,
       frequency: payload.frequency,
-      incoterm: payload.incoterm || '',
       payment: payload.payment,
       certifications: payload.certifications,
       attachmentName: payload.attachmentName || '',

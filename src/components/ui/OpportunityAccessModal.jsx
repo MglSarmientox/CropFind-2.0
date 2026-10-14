@@ -34,7 +34,7 @@ export default function OpportunityAccessModal({ reason, onClose, onLogin, onReg
             </div>
             <div className="p-6">
               <p className="text-stone-600 text-sm leading-relaxed mb-6">
-                Para <b>ver todas las oportunidades</b> de negocio nacionales, internacionales e importaciones,
+                Para <b>ver todas las cosechas y oportunidades</b> de negocio,
                 debes <b>registrarte o iniciar sesión</b> con una cuenta empresarial. Luego nuestro equipo validará
                 tu empresa antes de habilitarte el acceso.
               </p>
@@ -79,7 +79,7 @@ export default function OpportunityAccessModal({ reason, onClose, onLogin, onReg
             <div className="p-6">
               <p className="text-stone-600 text-sm leading-relaxed mb-6">
                 El tablón de oportunidades <b>solo está disponible para empresas verificadas y autorizadas por CropFind</b>.
-                En cuanto validemos tus datos, podrás ver todas las oportunidades de negocio nacionales, internacionales e importaciones.
+                En cuanto validemos tus datos, podrás ver todas las cosechas y oportunidades de negocio.
               </p>
               <div className="flex items-center gap-2 justify-center bg-green-50 border border-green-100 rounded-xl px-4 py-3 mb-5">
                 <ShieldCheck className="w-5 h-5 text-green-600 flex-shrink-0" />
