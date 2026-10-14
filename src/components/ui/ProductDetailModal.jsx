@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import SafeImage from './SafeImage';
 import { useNavigate } from 'react-router-dom';
+import { useTimeout } from '../../hooks/useTimeout';
 
 const formatPrice = (value) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value);
@@ -35,6 +36,7 @@ export default function ProductDetailModal({ product, onClose }) {
   const { user, openAuth } = useAuth();
   const { addToCart } = useCart();
   const navigate = useNavigate();
+  const schedule = useTimeout();
   const [added, setAdded] = useState(false);
   const photos = product?.cover || product?.photos?.length
     ? [product?.cover, ...(product?.photos?.filter(Boolean) || [])].filter(Boolean)
@@ -68,7 +70,7 @@ export default function ProductDetailModal({ product, onClose }) {
   const handleAdd = () => {
     addToCart(product, 1);
     setAdded(true);
-    setTimeout(() => setAdded(false), 1600);
+    schedule(() => setAdded(false), 1600);
   };
 
   return (

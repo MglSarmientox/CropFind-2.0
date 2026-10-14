@@ -5,11 +5,13 @@ import {
 } from 'lucide-react';
 import { useAuth, testUsers } from '../../context/AuthContext';
 import Logo from '../ui/Logo';
+import { useTimeout } from '../../hooks/useTimeout';
 
 const sectorOptions = ['Café', 'Cacao', 'Frutas', 'Insumos', 'Maquinaria', 'Lácteos', 'Hortalizas', 'Otro'];
 
 function LoginView({ onSuccess }) {
   const { login } = useAuth();
+  const schedule = useTimeout();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
@@ -20,7 +22,7 @@ function LoginView({ onSuccess }) {
     e.preventDefault();
     setError('');
     setLoading(true);
-    setTimeout(() => {
+    schedule(() => {
       const result = login(email, password);
       setLoading(false);
       if (result.ok) {
@@ -102,7 +104,7 @@ function LoginView({ onSuccess }) {
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg bg-stone-50 hover:bg-green-50 border border-stone-100 hover:border-green-200 transition-all text-left group"
             >
               <span className="w-7 h-7 rounded-lg bg-white border border-stone-200 flex items-center justify-center text-sm flex-shrink-0">
-                {u.empresa[0]}
+                {u.empresa?.[0]}
               </span>
               <span className="flex-1 min-w-0">
                 <span className="block text-xs font-semibold text-stone-700 truncate">{u.empresa}</span>
@@ -121,6 +123,7 @@ function LoginView({ onSuccess }) {
 
 function RegisterView({ onSuccess }) {
   const { register } = useAuth();
+  const schedule = useTimeout();
   const [tipo, setTipo] = useState('empresa');
   const [form, setForm] = useState({
     tipo: 'empresa',
@@ -164,7 +167,7 @@ function RegisterView({ onSuccess }) {
       return;
     }
     setLoading(true);
-    setTimeout(() => {
+    schedule(() => {
       const result = register(form);
       setLoading(false);
       if (result.ok) {

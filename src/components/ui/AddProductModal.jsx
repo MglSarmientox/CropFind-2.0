@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X, Plus, Pencil, ImageIcon, Check, Trash2, Upload, Star, Award, Camera } from 'lucide-react';
 import { categories } from '../../data/mockData';
+import { useTimeout } from '../../hooks/useTimeout';
 
 // Unidades coherentes según el tipo de producto: evita publicar café "por litros".
 const unitsByCategory = {
@@ -30,6 +31,7 @@ const readFileAsDataURL = (file) => new Promise((resolve, reject) => {
 
 export default function AddProductModal({ onClose, onSave, onDelete, companyName, companyId, product }) {
   const isEditing = !!product;
+  const schedule = useTimeout();
   const [form, setForm] = useState(() => (product ? {
     name: product.name || '',
     category: categories.find((c) => c.label === product.category)?.id || categories[1]?.id || 'frutas',
@@ -144,7 +146,6 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
       certifications: [...form.certifications],
       image: form.cover || form.photos[0] || '',
       imageBg: '#f4f1ea',
-      imageColor: '#7c7466',
       companyId,
       companyName,
       companyVerified: product?.companyVerified || false,
@@ -153,7 +154,7 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
       featured: product?.featured || false,
     });
     setSaved(true);
-    setTimeout(() => setSaved(false), 900);
+    schedule(() => setSaved(false), 900);
   };
 
   const handleDelete = () => {
