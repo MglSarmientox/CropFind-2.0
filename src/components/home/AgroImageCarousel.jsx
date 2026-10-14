@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useAnimate, useReducedMotion } from 'motion/react';
-import { ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { COPIES, useInfiniteCarousel } from '../../hooks/useInfiniteCarousel';
 
 const agroImages = [
@@ -68,6 +68,15 @@ const TOTAL = agroImages.length;
 // aquí solo se dibuja la pista repetida.
 const loopItems = Array.from({ length: COPIES }, () => agroImages).flat();
 
+// Cuántos pósters caben por pantalla. Más columnas = fila tipo streaming, menos aire.
+function perViewFor(width) {
+  if (width >= 1280) return 6;
+  if (width >= 1024) return 5;
+  if (width >= 768) return 3;
+  if (width >= 560) return 2;
+  return 1;
+}
+
 const cardVariants = {
   hidden: { opacity: 0, y: 28 },
   show: (i) => ({
@@ -78,12 +87,12 @@ const cardVariants = {
 };
 
 export default function AgroImageCarousel() {
-  const [perView, setPerView] = useState(4);
+  const [perView, setPerView] = useState(5);
   const { index, snap, width, next, prev, goTo, trackProps } =
     useInfiniteCarousel({ total: TOTAL, perView, autoplay: true, autoplayMs: 3200, autoplayDirection: 1 });
 
   useEffect(() => {
-    const measure = () => setPerView(window.innerWidth >= 1024 ? 4 : window.innerWidth >= 768 ? 2 : 1);
+    const measure = () => setPerView(perViewFor(window.innerWidth));
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
@@ -110,44 +119,46 @@ export default function AgroImageCarousel() {
   return (
     <section
       id="agro-carousel"
-      className="py-20 sm:py-24 bg-gradient-to-b from-emerald-50 via-green-50 to-lime-100/70 relative overflow-hidden"
+      aria-labelledby="agro-carousel-title"
+      className="relative overflow-hidden bg-gradient-to-b from-emerald-50 via-green-50 to-lime-100/70 py-12 sm:py-16"
     >
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_20%,rgba(155,163,152,0.12)_0%,transparent_60%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_80%,rgba(198,157,108,0.08)_0%,transparent_60%)]" />
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
         {/* Encabezado */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10 sm:mb-12">
+        <div className="mb-7 flex flex-col gap-5 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-green-200 bg-white/70 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-green-800 backdrop-blur-md">
+              <Sparkles className="h-3.5 w-3.5" />
+              Sectores
+            </span>
             <h2
-              className="text-3xl sm:text-4xl font-bold text-stone-800 tracking-[-0.02em]"
-              style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+              id="agro-carousel-title"
+              className="mt-3 font-display text-2xl font-bold tracking-[-0.02em] text-stone-800 sm:text-3xl"
             >
               Todo el campo, en un solo lugar
             </h2>
-            <p className="text-stone-500 text-sm sm:text-base mt-2 max-w-lg">
-              Ocho sectores que mueven la agroindustria colombiana, de la finca a la
-              exportación.
+            <p className="mt-1.5 max-w-lg text-sm text-stone-500">
+              Ocho sectores que mueven la agroindustria colombiana, de la finca a la exportación.
             </p>
           </div>
 
-          <div className="flex items-center gap-4 sm:gap-6">
-            <div className="flex items-center gap-2">
-              <button
-                onClick={prev}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-white border border-green-100 text-green-700 shadow-sm transition-all hover:bg-green-900 hover:text-green-50 hover:border-green-900 active:scale-95"
-                aria-label="Sector anterior"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                onClick={next}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-white border border-green-100 text-green-700 shadow-sm transition-all hover:bg-green-900 hover:text-green-50 hover:border-green-900 active:scale-95"
-                aria-label="Sector siguiente"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={prev}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-green-100 bg-white text-green-700 shadow-sm transition-all hover:border-green-900 hover:bg-green-900 hover:text-green-50 active:scale-95"
+              aria-label="Sector anterior"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              onClick={next}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-green-100 bg-white text-green-700 shadow-sm transition-all hover:border-green-900 hover:bg-green-900 hover:text-green-50 active:scale-95"
+              aria-label="Sector siguiente"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
           </div>
         </div>
 
@@ -174,51 +185,50 @@ export default function AgroImageCarousel() {
                   variants={cardVariants}
                   initial="hidden"
                   whileInView="show"
-                  whileHover={{ y: -3 }}
-                  whileTap={{ scale: 0.99 }}
-                  transition={{ y: { duration: 0.2, ease: 'easeOut' }, scale: { duration: 0.15 } }}
-                  viewport={{ once: true, amount: 0.2 }}
+                  whileHover={{ y: -6 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ y: { duration: 0.25, ease: 'easeOut' }, scale: { duration: 0.15 } }}
+                  viewport={{ once: true, amount: 0.15 }}
                   onClick={() => goTo(i)}
-                  className="group relative h-full w-full overflow-hidden rounded-3xl bg-stone-200 border border-stone-200 shadow-sm hover:shadow-xl hover:border-stone-300 transition-shadow duration-500 cursor-pointer"
+                  className="group relative aspect-[2/3] w-full cursor-pointer overflow-hidden rounded-2xl bg-stone-900 shadow-lg shadow-stone-900/25 ring-1 ring-black/5"
                 >
-                  <div className="relative aspect-[4/5] w-full overflow-hidden">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      width={800}
-                      height={1000}
-                      loading="lazy"
-                      decoding="async"
-                      draggable="false"
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/25 to-stone-950/5" />
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    width={600}
+                    height={900}
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.07]"
+                  />
+                  {/* Degradado tipo póster */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/5" />
+                  <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
 
-                    <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-                      <span className="inline-block px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[10px] font-semibold uppercase tracking-wider text-white/90 mb-3">
-                        {item.sector}
-                      </span>
-                      <h3
-                        className="text-lg sm:text-xl font-bold text-white leading-snug"
-                        style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
-                      >
-                        {item.title}
-                      </h3>
-                      <p className="text-white/70 text-xs sm:text-sm mt-1.5 leading-relaxed">
-                        {item.subtitle}
-                      </p>
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-white/90">
-                        Explorar sector
-                        <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </span>
-                    </div>
+                  {/* Etiqueta de género = sector */}
+                  <span className="absolute left-2.5 top-2.5 rounded-md bg-black/55 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white ring-1 ring-white/20 backdrop-blur-sm">
+                    {item.sector}
+                  </span>
+
+                  {/* Ficha del póster */}
+                  <div className="absolute inset-x-0 bottom-0 p-4">
+                    <h3 className="font-display text-base font-bold leading-tight text-white drop-shadow-sm sm:text-lg">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-white/70 sm:text-xs">
+                      {item.subtitle}
+                    </p>
+                    <span className="mt-3 inline-flex translate-y-1 items-center gap-1.5 text-[11px] font-semibold text-lime-300 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                      Explorar sector
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </span>
                   </div>
                 </motion.article>
               </div>
             ))}
           </motion.div>
         </div>
-
       </div>
     </section>
   );
