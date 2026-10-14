@@ -612,9 +612,13 @@ export default function MyLocalPage() {
   const [searchParams] = useSearchParams();
   const { user, openAuth, updateUser } = useAuth();
   const { followedSlugs, toggleFollow } = useFollow();
-  const [activeSection, setActiveSection] = useState(() => (
-    searchParams.get('utility') === 'documentacion' ? 'documents' : 'overview'
-  ));
+  const [activeSection, setActiveSection] = useState(() => {
+    if (searchParams.get('utility') === 'documentacion') return 'documents';
+    const tab = searchParams.get('tab');
+    return ['overview', 'products', 'quotes', 'following', 'documents', 'settings'].includes(tab)
+      ? tab
+      : 'overview';
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const [documents, setDocuments] = useState(() => user ? loadDocuments(user.id) : null);
   const menuRef = useRef(null);
