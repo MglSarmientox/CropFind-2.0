@@ -1,109 +1,173 @@
-🌾 CropFind
-El centro comercial digital de la agroindustria colombiana. 🇨🇴✨
+<div align="center">
 
-CropFind conecta empresas del sector agro para que muestren su trabajo, ofrezcan sus productos, descubran nuevos proveedores y cierren relaciones comerciales B2B. Cada empresa cuenta con su propio "local" dentro de la plataforma, respaldado por un espacio de comercio compartido para descubrir productos, empresas, publicaciones en pre-cosecha y subastas en tiempo real.
+# 🌱 CropFind
 
-⚡ Características Principales
-• 🏠 Inicio (Home): Hero interactivo en carrusel, ticker de precios del mercado agrícola en vivo, explorador rápido de sectores, prueba social, carrusel de cosecha del mes y calculadora logística.
+### El centro comercial digital de la agroindustria colombiana 🇨🇴
 
-• 🛒 Mercado (/empresas): Catálogo unificado de productos con búsqueda global, filtros por sector agropecuario, tema oscuro, carrito flotante y ficha de producto detallada con opción de contacto directo.
+CropFind conecta empresas del sector agro para que **muestren su trabajo**, **ofrezcan sus
+productos**, **descubran proveedores** y **cierren relaciones comerciales B2B**.
 
-• 🏪 Locales de Empresa (/empresa/:slug): Perfil público institucional con catálogo, información operativa, certificaciones (ICA, BPA, Orgánico), reconocimientos y canales directos de negociación.
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Supabase](https://img.shields.io/badge/Supabase-opcional-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com)
 
-• 🎯 Oportunidades (/oportunidades): Tablero dinámico B2B con pestañas para Cosechas Futuras (Pre-Cosecha) y Subastas en Vivo, con publicación de solicitudes/ofertas, gestión de intenciones de compra y pujas en tiempo real.
+</div>
 
-• 💼 Mi Local (/mi-local): Panel privado de la empresa autenticada con gestión de perfil, configuración de envíos y cobertura, documentación de verificación y administración del catálogo/tienda.
+---
 
-• 📰 Noticias (/noticias): Feed de noticias del sector agroindustrial procesadas e integradas mediante automatizaciones (n8n + Supabase) o dataset local.
+## 📑 Índice
 
-• 🔔 Siguiendo (/siguiendo): Módulo de seguimiento de empresas aliadas y notificaciones internas.
+- [✨ Características](#-características)
+- [🧰 Stack](#-stack)
+- [📦 Requisitos](#-requisitos)
+- [🚀 Puesta en marcha](#-puesta-en-marcha)
+- [🗂️ Estructura del proyecto](#️-estructura-del-proyecto)
+- [🧭 Rutas](#-rutas)
+- [🏗️ Arquitectura](#️-arquitectura)
+- [📜 Licencia](#-licencia)
 
-🛠️ Tech Stack
-UI Framework: React 19 ⚛️
+---
 
-Build Tool: Vite 8 (@vitejs/plugin-react) ⚡
+## ✨ Características
 
-Ruteo: React Router 7 🧭
+| Módulo | Ruta | Descripción |
+| ------ | ---- | ----------- |
+| 🏠 **Inicio** | `/` | Hero, ticker de precios, explorador de sectores, prueba social, carrusel de cosecha del mes, calculadora logística y novedades. |
+| 🛒 **Mercado** | `/empresas` | Catálogo de productos con búsqueda global, filtros por sector, tema oscuro, carrito flotante y ficha detallada. |
+| 🏪 **Locales** | `/empresa/:slug` | Perfil público de cada empresa: catálogo, información, certificaciones, reconocimientos y contacto. |
+| 🤝 **Oportunidades** | `/oportunidades` | Pestañas **Cosechas** y **Subastas**: publicación de solicitudes/ofertas y pujas demo en lotes de cosecha futura. |
+| 🏬 **Mi Local** | `/mi-local` | Panel de la empresa autenticada: perfil, configuración, documentación y gestión de tienda. |
+| 📰 **Noticias** | `/noticias` | Contenido agro con servicio de datos opcional (Supabase). |
+| ⭐ **Siguiendo** | `/siguiendo` | Empresas seguidas y notificaciones internas. |
 
-Estilos: Tailwind CSS 4 (variables CSS de marca) 🎨
+---
 
-Animación: motion (motion/react) 🎬
+## 🧰 Stack
 
-Iconografía: lucide-react 🔣
+| Área | Tecnología |
+| ---- | ---------- |
+| ⚛️ **UI** | React 19 |
+| ⚡ **Build** | Vite 8 (`@vitejs/plugin-react`) |
+| 🧭 **Ruteo** | React Router 7 |
+| 🎨 **Estilos** | Tailwind CSS 4 · CSS-first, sin `tailwind.config` |
+| 🎞️ **Animación** | `motion` (`motion/react`) |
+| 🖼️ **Iconos** | `lucide-react` |
+| 🔔 **Notificaciones** | `sonner` |
+| 🗄️ **Backend** | Supabase (cliente opcional) |
+| 🧹 **Lint** | oxlint |
 
-Notificaciones: sonner 🔔
+---
 
-Backend / BaaS: Supabase (PostgreSQL, Realtime & Auth opcional) ⚡
+## 📦 Requisitos
 
-Linter: oxlint 🔍
+- 🟢 **Node.js** 20+ (recomendado 22)
+- 📥 **npm**
 
-📋 Requisitos Previos
-🟢 Node.js: 20+ (Recomendado Node.js 22)
+---
 
-📦 Gestor de paquetes: npm (v10+)
+## 🚀 Puesta en marcha
 
-🏁 Puesta en Marcha
-Clonar el repositorio e instalar dependencias:
+**1️⃣ Instala las dependencias**
 
-git clone https://github.com/tu-usuario/cropfind.git
-cd cropfind
+```bash
 npm install
+```
 
-Configuración de Variables de Entorno (Opcional - .env.local):
+**2️⃣ Configura el entorno** _(opcional)_
 
+Crea un `.env.local` en la raíz. Sin este archivo, la app funciona en **modo demo** con
+datos de ejemplo y Supabase queda deshabilitado.
+
+```dotenv
 VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
-VITE_SUPABASE_ANON_KEY=tu-anon-key-aqui
+VITE_SUPABASE_ANON_KEY=tu-anon-key
+```
 
-Iniciar Servidor de Desarrollo:
+**3️⃣ Levanta el entorno de desarrollo**
 
+```bash
 npm run dev
+```
 
-Accede a la aplicación desde tu navegador en http://localhost:5173 🚀
+### 🧾 Scripts disponibles
 
-📜 Scripts Disponibles
-• npm run dev: Inicia el servidor de desarrollo en http://127.0.0.1:5173 💻
-• npm run build: Compila y genera el build optimizado para producción en dist/ 📦
-• npm run preview: Sirve localmente la compilación de producción para pruebas 🔍
-• npm run lint: Ejecuta el análisis estático de código mediante oxlint 🧹
+| Comando | Descripción |
+| ------- | ----------- |
+| `npm run dev` | 🟢 Servidor de desarrollo en `http://127.0.0.1:5173` |
+| `npm run build` | 🏗️ Build de producción en `dist/` |
+| `npm run preview` | 👀 Sirve localmente el build de producción |
+| `npm run lint` | 🧹 Analiza el código con oxlint |
 
-📁 Estructura del Proyecto
+---
+
+## 🗂️ Estructura del proyecto
+
+```text
 src/
 ├── components/
-│   ├── auctions/    # Tarjetas, temporizadores y modales de subasta 🔨
-│   ├── auth/        # Modal de inicio de sesión y registro (usuarios demo) 🔐
-│   ├── cart/        # Carrito flotante de cotización/compra 🛒
-│   ├── home/        # Secciones y componentes de la portada 🏠
-│   ├── layout/      # Header flotante, hero de página, footer 📐
-│   ├── market/      # Componentes del catálogo y tarjetas de productos 🏷️
-│   ├── news/        # Tarjetas y componentes del feed de noticias 📰
-│   ├── search/      # Buscador global con filtros 🔍
-│   └── ui/          # Modales, botones y piezas de UI reutilizables 🎨
-├── context/         # Estado global (Auth, Cart, Follow, Opportunity, Application) 🧠
-├── data/            # Datasets de prueba (mockData) y catálogos locales 📊
-├── hooks/           # Custom hooks (carrusel, noticias, timeouts) 🪝
-├── pages/           # Vistas asociadas a cada ruta 🌐
-├── services/        # Cliente de Supabase y servicios de consulta ⚡
-├── types/           # Definiciones de tipos y documentación JSDoc 📝
-└── utils/           # Utilidades (cálculos de subastas, ranking, badges) 🛠️
+│   ├── auctions/    🧾 Tarjetas y modal de subasta
+│   ├── auth/        🔐 Modal de login y registro (usuarios demo)
+│   ├── cart/        🛒 Carrito flotante
+│   ├── home/        🏠 Secciones de la portada
+│   ├── layout/      🧱 Header flotante, hero de página, footer
+│   ├── market/      🛍️ Secciones y tarjetas del mercado
+│   ├── news/        📰 Tarjetas de noticias
+│   ├── search/      🔍 Buscador global
+│   └── ui/          🧩 Modales y piezas reutilizables
+├── context/         🧠 Estado global (Auth, Cart, Follow, Opportunity, Application)
+├── data/            📚 Datos de ejemplo (mock) y catálogos
+├── hooks/           🪝 Hooks propios (carrusel, noticias, timeouts)
+├── pages/           📄 Vistas asociadas a cada ruta
+├── services/        🔌 Cliente de Supabase y servicios de datos
+├── types/           🏷️ Definiciones de tipos (JSDoc)
+└── utils/           🧮 Utilidades (subastas, ranking, reconocimientos)
+```
 
-🗺️ Mapa de Rutas
-• / -> Inicio (Portada) 🏠
-• /empresas -> Mercado Agropecuario 🛒
-• /empresa/:slug -> Perfil del Local / Empresa 🏪
-• /oportunidades -> Tablero de Pre-Cosecha y Subastas 🎯
-• /noticias -> Feed de Noticias e Información Agro 📰
-• /siguiendo -> Directorio de Empresas Seguidas 👥
-• /mi-local -> Panel de Control de la Empresa 💼
-• /mi-local/tienda -> Gestión de Catálogo e Inventario 📦
+---
 
-🏗️ Consideraciones de Arquitectura
-• 🧠 Estado Global: Gestionado mediante Context API (AuthProvider, CartProvider, FollowProvider, OpportunityProvider, ApplicationProvider) con persistencia automática en localStorage.
+## 🧭 Rutas
 
-• 🔀 Estrategia de Datos: Arquitectura híbrida. La aplicación opera sin conexión a backend mediante mock dataset en src/data/mockData.js, permitiendo conectar Supabase dinámicamente mediante variables de entorno para servicios como noticias o autenticación.
+| Ruta | Página |
+| ---- | ------ |
+| `/` | 🏠 Inicio |
+| `/empresas` | 🛒 Mercado |
+| `/empresa/:slug` | 🏪 Local de empresa |
+| `/oportunidades` | 🤝 Oportunidades |
+| `/noticias` | 📰 Noticias |
+| `/siguiendo` | ⭐ Empresas seguidas |
+| `/mi-local` | 🏬 Panel de la empresa |
+| `/mi-local/tienda` | 🧾 Gestión de tienda |
 
-• 🎨 Estilos de Marca: Configurado sobre Tailwind CSS 4 (src/index.css). La paleta de colores de la identidad vive en variables CSS (--color-agro-, --color-earth-), permitiendo cambios dinámicos de tema.
+> 💤 Las páginas se cargan de forma diferida con `React.lazy` + `Suspense`.
 
-• 📏 Layout Adaptativo: La cabecera expone su altura dinámica en la variable --header-h, permitiendo que las vistas calculen de forma exacta el padding superior evitando solapamientos.
+---
 
-🔒 Licencia
-Proyecto privado. Todos los derechos reservados.
+## 🏗️ Arquitectura
+
+- 🧠 **Estado global con Context API** — `AuthProvider` (sesión y datos de empresa),
+  `CartProvider` (carrito), `FollowProvider` (empresas seguidas y notificaciones),
+  `OpportunityProvider` (oportunidades publicadas) y `ApplicationProvider`
+  (postulaciones). El estado persistente se guarda en `localStorage`.
+- 📚 **Datos** — La app funciona con datos de ejemplo en `src/data/mockData.js`. El
+  catálogo de noticias puede alimentarse desde Supabase vía
+  `src/services/noticiasService.js`; sin configuración, usa el dataset local.
+- 🎨 **Estilos** — Tailwind CSS 4 configurado en `src/index.css` (`@theme`,
+  `@custom-variant`). La paleta de marca vive en variables CSS (`--color-agro-*`,
+  `--color-earth-*`). El tema oscuro del Mercado se activa con la clase `.mercado-dark`.
+- 🧱 **Header flotante** — La altura de la cabecera se expone en `--header-h` para que
+  cada página reserve su espacio (`pt-[calc(var(--header-h)_+_1rem)]`).
+- ♿ **Accesibilidad** — Modales con bloqueo de scroll y cierre con `Escape`, timers con
+  limpieza vía `useTimeout`, y etiquetas `aria-*` en controles interactivos.
+
+---
+
+## 📜 Licencia
+
+🔒 Proyecto privado. Todos los derechos reservados.
+
+<div align="center">
+
+Hecho con 💚 para el campo colombiano 🚜
+
+</div>
