@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { TrendingUp, AlertTriangle, Globe2, Ship, PackagePlus, Plus, Gavel, Info } from 'lucide-react';
+import { Info, Plus, Sprout, Gavel } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useOpportunities } from '../context/OpportunityContext';
@@ -7,7 +7,7 @@ import OpportunityCard from '../components/home/OpportunityCard';
 import OpportunityDetailModal from '../components/ui/OpportunityDetailModal';
 import PublishOpportunityModal from '../components/ui/PublishOpportunityModal';
 import OpportunityAccessModal from '../components/ui/OpportunityAccessModal';
-import SectionHeader from '../components/layout/SectionHeader';
+import PageHero from '../components/layout/PageHero';
 import AuctionLotCard from '../components/auctions/AuctionLotCard';
 import AuctionDetailModal from '../components/auctions/AuctionDetailModal';
 import { companies, auctionLots } from '../data/mockData';
@@ -17,27 +17,31 @@ const companyById = new Map(companies.map((c) => [c.id, c]));
 
 const TABS = [
   {
-    id: 'nacional',
-    label: 'Nacionales',
-    icon: TrendingUp,
-    desc: 'Empresas colombianas que ofrecen o buscan oportunidades de negocio dentro del país.',
+    id: 'cosechas',
+    label: 'Cosechas',
+    icon: Sprout,
+    ghost: 'COSECHAS',
+    accent: 'de Cosecha',
+    heroBadge: { icon: Sprout, label: 'Oportunidades de cosecha', shortLabel: 'Oportunidades' },
+    heroDescription: 'Compra y vende lotes de cosecha con productores verificados. Solicita, cotiza y cierra acuerdos directos, sin intermediarios.',
+    desc: 'Empresas colombianas que ofrecen o buscan lotes de cosecha: solicitudes de compra y ofertas de producto dentro del país.',
+    keywords: ['Café', 'Cacao', 'Aguacate Hass', 'Frutas', 'Lácteos'],
+    placeholder: 'Buscar cosechas, cultivos o empresas...',
+    empty: 'Aún no hay cosechas publicadas en este módulo.',
     caution: null,
-  },
-  {
-    id: 'internacional',
-    label: 'Internacionales',
-    icon: Globe2,
-    desc: 'Todo lo que cruza fronteras: oportunidades de exportación (vender tus productos al exterior) e importación (traer productos desde el exterior). Empresas que buscan importar encuentran aquí proveedores internacionales.',
-    caution: {
-      title: 'Precaución — Operaciones internacionales',
-      text: 'Por el momento, todo lo relacionado con aduanas, logística internacional y trámites de exportación e importación se realizará directamente entre las partes. CropFind no interviene en estos procesos.',
-    },
   },
   {
     id: 'subastas',
     label: 'Subastas',
     icon: Gavel,
+    ghost: 'SUBASTAS',
+    accent: 'de Subasta',
+    heroBadge: { icon: Gavel, label: 'Subastas de cosecha futura', shortLabel: 'Subastas' },
+    heroDescription: 'Puja por la próxima producción de productores verificados: asegura volumen, origen y precio antes de que se coseche.',
     desc: 'Lotes de cosecha futura: el productor subasta su próxima producción y el comprador asegura volumen, origen y precio antes de cosechar.',
+    keywords: ['Café', 'Cacao', 'Aguacate'],
+    placeholder: 'Buscar lotes de subasta...',
+    empty: 'No hay lotes de subasta que coincidan con tu búsqueda.',
     caution: null,
     info: {
       title: 'Cómo funciona la subasta',
@@ -46,16 +50,10 @@ const TABS = [
   },
 ];
 
-const INTL_FILTERS = [
-  { id: 'exportacion', label: 'Exportación', icon: Ship, desc: 'Vende tus productos al exterior' },
-  { id: 'importacion', label: 'Importación', icon: PackagePlus, desc: 'Trae productos desde el exterior' },
-];
-
 export default function OpportunitiesPage() {
   const { user, openAuth } = useAuth();
   const { allOpportunities, publishOpportunity } = useOpportunities();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [intlFilter, setIntlFilter] = useState('exportacion');
   const [selected, setSelected] = useState(null);
   const [publishing, setPublishing] = useState(false);
   const [accessReason, setAccessReason] = useState(null);
@@ -70,40 +68,22 @@ export default function OpportunitiesPage() {
   const [now, setNow] = useState(() => Date.now());
   const [selectedLot, setSelectedLot] = useState(null);
 
-  // El tab se controla desde la URL (?tab=nacional|internacional|subastas).
+  // El tab se controla desde la URL (?tab=cosechas|subastas). El valor antiguo
+  // "nacional" se conserva como alias para no romper enlaces guardados.
   const tabParam = searchParams.get('tab');
-  const tab = tabParam === 'internacional' || tabParam === 'subastas' ? tabParam : 'nacional';
-
-  // Leer filtro internacional desde URL
-  useEffect(() => {
-    const filter = searchParams.get('filter');
-    if (filter && (filter === 'exportacion' || filter === 'importacion')) {
-      setIntlFilter(filter);
-    }
-  }, [searchParams]);
+  const tab = tabParam === 'subastas' ? 'subastas' : 'cosechas';
 
   // Auto-abrir oportunidad desde URL (?opp=ID) - solo una vez al montar
   useEffect(() => {
     const oppId = searchParams.get('opp');
-    if (oppId) {
-      const opp = allOpportunities.find((o) => o.id === Number(oppId));
-      if (opp) {
-        if (opp.scope === 'nacional') {
-          const next = new URLSearchParams(searchParams);
-          next.set('tab', 'nacional');
-          next.delete('opp');
-          setSearchParams(next, { replace: true });
-        } else {
-          const filter = opp.scope === 'importacion' ? 'importacion' : 'exportacion';
-          const next = new URLSearchParams(searchParams);
-          next.set('tab', 'internacional');
-          next.set('filter', filter);
-          next.delete('opp');
-          setSearchParams(next, { replace: true });
-        }
-        setSelected(opp);
-      }
-    }
+    if (!oppId) return;
+    const opp = allOpportunities.find((o) => o.id === Number(oppId));
+    if (!opp) return;
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', 'cosechas');
+    next.delete('opp');
+    setSearchParams(next, { replace: true });
+    setSelected(opp);
   }, []); // Solo al montar
 
   // Reloj de 1 s para las cuentas regresivas, activo solo en la pestaña de subastas.
@@ -114,14 +94,10 @@ export default function OpportunitiesPage() {
   }, [tab]);
 
   const setTab = (id) => {
-    if (id === 'nacional' || id === 'internacional' || id === 'subastas') {
-      const next = new URLSearchParams(searchParams);
-      next.set('tab', id);
-      if (id !== 'internacional') {
-        next.delete('filter');
-      }
-      setSearchParams(next, { replace: true });
-    }
+    if (id !== 'cosechas' && id !== 'subastas') return;
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', id);
+    setSearchParams(next, { replace: true });
   };
 
   const handleBid = (lotId, amount) => {
@@ -133,25 +109,16 @@ export default function OpportunitiesPage() {
     );
   };
 
-  const setIntlFilterWithUrl = (filter) => {
-    setIntlFilter(filter);
-    const next = new URLSearchParams(searchParams);
-    next.set('filter', filter);
-    setSearchParams(next, { replace: true });
-  };
-
   const normalize = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-  const list = allOpportunities
-    .filter((o) => {
-      if (tab === 'nacional') return o.scope === 'nacional';
-      return o.scope === intlFilter;
-    })
-    .filter((o) =>
-      query.trim()
-        ? [o.title, o.description, o.companyName].some((f) => normalize(f).includes(normalize(query)))
-        : true
-    );
+  // Solo oportunidades de cosecha (nacional): las publicadas antes con alcance
+  // internacional quedan fuera hasta la fase 2.
+  const cosechas = allOpportunities.filter((o) => o.scope === 'nacional');
+  const list = cosechas.filter((o) =>
+    query.trim()
+      ? [o.title, o.description, o.company, o.companyName].some((f) => normalize(f).includes(normalize(query)))
+      : true
+  );
 
   const lotList = lots.filter((lot) => {
     if (!query.trim()) return true;
@@ -161,11 +128,14 @@ export default function OpportunitiesPage() {
     );
   });
 
-  const counts = {
-    nacional: allOpportunities.filter((o) => o.scope === 'nacional').length,
-    internacional: allOpportunities.filter((o) => o.scope !== 'nacional').length,
-    subastas: lots.length,
-  };
+  const active = TABS.find((t) => t.id === tab);
+
+  const heroTabs = TABS.map((t) => ({
+    id: t.id,
+    label: t.label,
+    icon: t.icon,
+    count: t.id === 'subastas' ? lots.length : cosechas.length,
+  }));
 
   const openPublish = () => {
     if (!user) {
@@ -179,105 +149,45 @@ export default function OpportunitiesPage() {
     setPublishing(true);
   };
 
-  const active = TABS.find((t) => t.id === tab);
-  const activeIntlFilter = INTL_FILTERS.find((f) => f.id === intlFilter);
-
   return (
     <main className="min-h-screen bg-stone-50 pb-20">
-      <SectionHeader
+      <PageHero
+        badge={active.heroBadge}
+        ghost={active.ghost}
         title="Oportunidades"
-        accent="de Negocio"
-        message="Conecta tu empresa con oportunidades nacionales e internacionales: exporta tus productos al mundo o importa desde el exterior. Solo empresas verificadas por CropFind pueden acceder y contactar."
+        accent={active.accent}
+        description={active.heroDescription}
+        tabs={heroTabs}
+        activeTab={tab}
+        onTabChange={setTab}
         search={{
           value: query,
           onChange: setQuery,
           onClear: () => setQuery(''),
-          placeholder: tab === 'subastas' ? 'Buscar lotes de subasta...' : 'Buscar oportunidades...',
+          placeholder: active.placeholder,
         }}
-        actions={
+        keywords={active.keywords}
+        onKeyword={setQuery}
+        right={
           <button
             onClick={openPublish}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-green-500 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-green-900/30 transition-all hover:bg-green-400 active:scale-95"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-green-500 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-green-900/30 transition-all hover:bg-green-400 active:scale-95 sm:text-sm"
           >
-            <Plus className="w-4 h-4" />
-            Publicar oportunidad
+            <Plus className="h-4 w-4" />
+            <span className="hidden sm:inline">Publicar oportunidad</span>
+            <span className="sm:hidden">Publicar</span>
           </button>
         }
+        valuePoints={['Empresas verificadas', 'Contacto directo', 'Cosecha nacional', 'Sin intermediarios']}
       />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* Barra de filtros: alcance + sub-filtro internacional */}
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          {/* Selector de alcance */}
-          <div className="inline-flex w-full rounded-2xl border border-stone-200 bg-white p-1 shadow-sm sm:w-auto">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setTab(t.id)}
-                className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all sm:flex-none ${
-                  tab === t.id
-                    ? 'bg-green-700 text-white shadow-md shadow-green-900/20'
-                    : 'text-stone-500 hover:text-green-700'
-                }`}
-              >
-                <t.icon className="h-4 w-4" />
-                {t.label}
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                    tab === t.id ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500'
-                  }`}
-                >
-                  {counts[t.id]}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          {/* Sub-filtro internacional */}
-          {tab === 'internacional' && (
-            <div className="inline-flex w-full rounded-2xl border border-blue-100 bg-blue-50 p-1 sm:w-auto">
-              {INTL_FILTERS.map((f) => (
-                <button
-                  key={f.id}
-                  onClick={() => setIntlFilterWithUrl(f.id)}
-                  className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all sm:flex-none ${
-                    intlFilter === f.id
-                      ? 'bg-blue-700 text-white shadow-md shadow-blue-900/20'
-                      : 'text-blue-700/70 hover:text-blue-800'
-                  }`}
-                >
-                  <f.icon className="h-4 w-4" />
-                  {f.label}
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                      intlFilter === f.id ? 'bg-white/20 text-white' : 'bg-white text-blue-700/70'
-                    }`}
-                  >
-                    {allOpportunities.filter((o) => o.scope === f.id).length}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Descripción del módulo */}
-        <p className="mb-6 max-w-3xl text-sm text-stone-500">{active.desc}</p>
-
-        {/* Precaución */}
-        {active.caution && (
-          <div className="mb-8 flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4">
-            <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-600" />
-            <div>
-              <div className="text-xs font-bold text-amber-800">{active.caution.title}</div>
-              <p className="mt-0.5 text-xs leading-relaxed text-amber-700">{active.caution.text}</p>
-            </div>
-          </div>
-        )}
+      <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+        {/* Descripción del módulo activo */}
+        <p className="max-w-3xl text-sm leading-relaxed text-stone-500">{active.desc}</p>
 
         {/* Explicación del módulo (subastas) */}
         {active.info && (
-          <div className="mb-8 flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 p-4">
+          <div className="flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 p-4">
             <Info className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600" />
             <div>
               <div className="text-xs font-bold text-green-900">{active.info.title}</div>
@@ -289,7 +199,7 @@ export default function OpportunitiesPage() {
         {/* Grid */}
         {tab === 'subastas' ? (
           lotList.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {lotList.map((lot) => (
                 <AuctionLotCard
                   key={lot.id}
@@ -301,27 +211,25 @@ export default function OpportunitiesPage() {
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl bg-white border border-dashed border-stone-300 p-12 text-center text-stone-400 text-sm">
-              No hay lotes de subasta que coincidan con tu búsqueda.
+            <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-12 text-center text-sm text-stone-400">
+              {active.empty}
             </div>
           )
         ) : list.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {list.map((opp) => (
               <OpportunityCard key={opp.id} opp={opp} onSelect={setSelected} />
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl bg-white border border-dashed border-stone-300 p-12 text-center text-stone-400 text-sm">
-            {tab === 'internacional'
-              ? `Aún no hay oportunidades de ${activeIntlFilter?.label.toLowerCase()} en este módulo.`
-              : 'Aún no hay oportunidades en este módulo.'}
+          <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-12 text-center text-sm text-stone-400">
+            {active.empty}
           </div>
         )}
 
         {/* Nota de acceso */}
         {user && !user.verified && tab !== 'subastas' && (
-          <p className="text-center text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mt-8">
+          <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-center text-xs text-amber-700">
             Tu cuenta está en revisión: cuando el equipo de CropFind valide tu empresa podrás entrar a todas las oportunidades.
           </p>
         )}
@@ -340,14 +248,7 @@ export default function OpportunitiesPage() {
         onClose={() => setPublishing(false)}
         onPublish={(form) => {
           const result = publishOpportunity(form);
-          if (result?.ok) {
-            const scope = result.opportunity.scope;
-            if (scope === 'nacional') setTab('nacional');
-            else {
-              setTab('internacional');
-              setIntlFilterWithUrl(scope);
-            }
-          }
+          if (result?.ok) setTab('cosechas');
           return result;
         }}
         companyName={user?.empresa}
