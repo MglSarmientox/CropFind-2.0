@@ -1,6 +1,6 @@
 import { Award, ShieldCheck, Sparkles, Star, Landmark, Globe, Package, Trophy } from 'lucide-react';
 
-export const SALES_MILESTONES = [
+const SALES_MILESTONES = [
   { sales: 50, label: '50 ventas', desc: 'Primer hito de ventas alcanzado. Tu empresa ha completado 50 transacciones exitosas a través de CropFind.', reason: 'Se otorga al superar las 50 ventas registradas en la plataforma.', accent: 'from-amber-400 to-yellow-500' },
   { sales: 100, label: '100 ventas', desc: 'Cien transacciones cerradas con satisfacción. Tu empresa demuestra consistencia en sus operaciones.', reason: 'Se otorga al superar las 100 ventas registradas.', accent: 'from-amber-400 to-yellow-500' },
   { sales: 500, label: '500 ventas', desc: 'Medio millar de ventas. Tu empresa se posiciona como un proveedor confiable y constante en el mercado.', reason: 'Se otorga al superar las 500 ventas registradas.', accent: 'from-amber-500 to-orange-500' },
@@ -47,36 +47,4 @@ export function getShowRecognitions(slug) {
   } catch {
     return true;
   }
-}
-
-export function setShowRecognitions(slug, visible) {
-  try {
-    if (typeof slug === 'string' && slug) {
-      localStorage.setItem(`agrosync_show_recognitions_${slug}`, visible ? '1' : '0');
-    }
-  } catch {}
-}
-
-export function getHiddenRecognitions(slug) {
-  try {
-    const v = typeof slug === 'string' && slug ? localStorage.getItem(`agrosync_hidden_recs_${slug}`) : null;
-    return v ? JSON.parse(v) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function setHiddenRecognitions(slug, hidden) {
-  try {
-    if (typeof slug === 'string' && slug) {
-      localStorage.setItem(`agrosync_hidden_recs_${slug}`, JSON.stringify(hidden));
-    }
-  } catch {}
-}
-
-export function toggleRecognition(slug, kind) {
-  const hidden = getHiddenRecognitions(slug);
-  const next = hidden.includes(kind) ? hidden.filter((k) => k !== kind) : [...hidden, kind];
-  setHiddenRecognitions(slug, next);
-  return next;
 }

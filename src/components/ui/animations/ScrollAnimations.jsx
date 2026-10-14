@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef } from 'react';
-import { motion, useAnimation, useInView, useScroll, useTransform } from 'motion/react';
+import { motion, useAnimation, useInView } from 'motion/react';
 
 export function ScrollReveal({ children, className = '', delay = 0, direction = 'up' }) {
   const ref = useRef(null);
@@ -37,17 +37,3 @@ export function ScrollReveal({ children, className = '', delay = 0, direction = 
   );
 }
 
-export function Parallax({ children, className = '', speed = 0.5 }) {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-  const y = useTransform(scrollYProgress, [0, 1], [0, -200 * speed]);
-
-  return (
-    <motion.div ref={ref} style={{ y }} className={className}>
-      {children}
-    </motion.div>
-  );
-}
