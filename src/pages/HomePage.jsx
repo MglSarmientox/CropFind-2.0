@@ -14,16 +14,11 @@ import Footer from '../components/layout/Footer';
 import {
   ArrowRight,
   Bell,
-  Calendar,
   CheckCircle2,
-  ChevronRight,
   Coffee,
-  MapPin,
-  Package,
   Sparkles,
   TrendingUp,
   Truck,
-  Wheat,
 } from 'lucide-react';
 
 // ── CALCULADORA DE LOGÍSTICA Y FLETES B2B ─────────────────────
@@ -191,119 +186,6 @@ function LogisticsCalculatorSection() {
   );
 }
 
-// ── CALENDARIO & RADAR DE COSECHAS COLOMBIANAS ────────────────
-const HARVEST_SEASONS = [
-  {
-    crop: 'Café Especial',
-    region: 'Huila, Nariño, Antioquia, Eje Cafetero',
-    status: 'Cosecha Principal en curso',
-    months: 'Octubre - Enero',
-    volume: 'Alto volumen disponible',
-    badgeColor: 'bg-green-100 text-green-800',
-    tile: 'bg-green-100 text-green-700',
-    icon: Coffee,
-  },
-  {
-    crop: 'Cacao Criollo Fino',
-    region: 'Santander, Arauca, Huila',
-    status: 'Época pico de fermentación',
-    months: 'Noviembre - Febrero',
-    volume: 'Lotes certificados en secado',
-    badgeColor: 'bg-earth-100 text-earth-700',
-    tile: 'bg-earth-100 text-earth-700',
-    icon: Wheat,
-  },
-  {
-    crop: 'Aguacate Hass',
-    region: 'Antioquia, Caldas, Tolima',
-    status: 'Ventana exportadora abierta',
-    months: 'Septiembre - Diciembre',
-    volume: 'Calibres 14 al 24 listos',
-    badgeColor: 'bg-yellow-100 text-yellow-800',
-    tile: 'bg-yellow-100 text-yellow-700',
-    icon: Package,
-  },
-];
-
-function AgroHarvestCalendarSection() {
-  const navigate = useNavigate();
-
-  return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-green-50 via-lime-50 to-emerald-100/70 py-20 border-t border-green-100/60" aria-labelledby="harvest-title">
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(#86ce96_0.7px,transparent_0.7px)] [background-size:26px_26px] opacity-[0.15]" aria-hidden="true" />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-green-50 px-3.5 py-1 text-xs font-bold text-green-800">
-              <Calendar className="h-3.5 w-3.5 text-green-600" />
-              <span>Calendario Agrícola Nacional</span>
-            </div>
-            <h2 id="harvest-title" className="mt-3 font-display text-2xl sm:text-3xl font-bold text-green-950">
-              Radar de Cosechas & Disponibilidad de Lotes
-            </h2>
-            <p className="mt-1 text-xs sm:text-sm text-stone-500">
-              Anticípate a los ciclos de producción y asegura contratos a término con productores del país.
-            </p>
-          </div>
-
-          <button
-            onClick={() => navigate('/empresas')}
-            className="inline-flex items-center gap-1 text-xs font-bold text-green-700 hover:text-green-800"
-          >
-            Ver catálogo por sectores <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {HARVEST_SEASONS.map((item, index) => {
-            const Icon = item.icon;
-            return (
-              <motion.div
-                key={item.crop}
-                initial={{ opacity: 0, y: 15 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.08 }}
-                className="rounded-2xl border border-green-100 bg-white/75 p-6 transition-all hover:border-green-300 hover:bg-white hover:shadow-lg"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${item.tile}`}>
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${item.badgeColor}`}>
-                    {item.months}
-                  </span>
-                </div>
-
-                <h3 className="mt-4 font-bold text-lg text-green-950">{item.crop}</h3>
-                <p className="mt-1 text-xs text-stone-600 font-semibold">{item.status}</p>
-
-                <div className="mt-4 space-y-2 border-t border-stone-200/80 pt-3 text-xs text-stone-500">
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-stone-400 shrink-0" />
-                    <span className="truncate">{item.region}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-green-600 shrink-0" />
-                    <span className="text-stone-700 font-medium">{item.volume}</span>
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => navigate('/empresas')}
-                  className="mt-5 w-full rounded-xl bg-white border border-stone-200 py-2.5 text-center text-xs font-bold text-green-900 transition hover:bg-green-50 hover:text-green-800 hover:border-green-200"
-                >
-                  Explorar Lotes Disponibles
-                </button>
-              </motion.div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // ── CTA BANNER ───────────────────────────────────────────────
 // Vive en components/home/CtaBanner.jsx y se adapta a la sesión del usuario.
 
@@ -370,7 +252,6 @@ export default function HomePage() {
       <ScrollReveal direction="right" delay={3}><CompanyLogoCarousel /></ScrollReveal>
       <SocialProof />
       <SeasonBanner />
-      <AgroHarvestCalendarSection />
       <ScrollReveal direction="up" delay={4}><LogisticsCalculatorSection /></ScrollReveal>
       <CropFindUpdatesSection />
       <CtaBanner />
