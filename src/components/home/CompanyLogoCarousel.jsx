@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useAnimate, useReducedMotion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import { companies } from '../../data/mockData';
 import SafeImage from '../ui/SafeImage';
 import { COPIES, useInfiniteCarousel } from '../../hooks/useInfiniteCarousel';
@@ -10,12 +10,13 @@ const TOTAL = companies.length;
 
 const loopItems = Array.from({ length: COPIES }, () => companies).flat();
 
-// Pósters apaisados verticales: menos columnas que el carrusel de sectores porque
-// cada tarjeta lleva logo, nombre, ubicación y metadatos.
+// Mismo reparto que el carrusel de sectores ("Todo el campo, en un solo lugar"):
+// las tarjetas de empresa van al mismo tamaño, no más grandes.
 function perViewFor(width) {
-  if (width >= 1280) return 4;
-  if (width >= 1024) return 3;
-  if (width >= 640) return 2;
+  if (width >= 1280) return 6;
+  if (width >= 1024) return 5;
+  if (width >= 768) return 3;
+  if (width >= 560) return 2;
   return 1;
 }
 
@@ -29,7 +30,7 @@ const cardVariants = {
 };
 
 export default function CompanyLogoCarousel() {
-  const [perView, setPerView] = useState(3);
+  const [perView, setPerView] = useState(5);
   const navigate = useNavigate();
   const { index, snap, width, next, prev, trackProps } =
     useInfiniteCarousel({ total: TOTAL, perView, autoplay: true, autoplayMs: 3200, autoplayDirection: 1 });
@@ -63,21 +64,24 @@ export default function CompanyLogoCarousel() {
     <section
       id="empresas-carousel"
       aria-labelledby="companies-carousel-title"
-      className="relative overflow-hidden bg-gradient-to-b from-yellow-50 via-amber-50 to-orange-100/60 py-12 sm:py-16"
+      className="relative overflow-hidden bg-gradient-to-b from-green-950 via-stone-950 to-stone-900 py-16 sm:py-20 border-t border-white/5"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_25%,rgba(155,163,152,0.10)_0%,transparent_58%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_80%,rgba(198,157,108,0.10)_0%,transparent_55%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_25%,rgba(155,163,152,0.06)_0%,transparent_58%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_80%,rgba(198,157,108,0.06)_0%,transparent_55%)]" />
 
       <div className="relative mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
-        <div className="mb-7 flex flex-col gap-5 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-8 flex flex-col gap-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
           <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-semibold text-yellow-300 backdrop-blur-md">
+              Comunidad B2B
+            </span>
             <h2
               id="companies-carousel-title"
-              className="font-display text-2xl font-bold tracking-[-0.02em] text-agro-950 sm:text-3xl"
+              className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-4xl"
             >
               Empresas que hacen parte de CropFind
             </h2>
-            <p className="mt-1.5 max-w-lg text-sm text-agro-600">
+            <p className="mt-1.5 max-w-lg text-sm text-stone-300">
               Productores, exportadores y proveedores que ya publican su catálogo con nosotros.
             </p>
           </div>
@@ -85,25 +89,25 @@ export default function CompanyLogoCarousel() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate('/empresas')}
-              className="group inline-flex flex-shrink-0 items-center gap-2 rounded-xl bg-agro-800 px-5 py-3 text-sm font-semibold text-agro-50 transition-colors hover:bg-agro-700"
+              className="group inline-flex flex-shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-yellow-400 to-amber-400 px-6 py-2.5 text-xs sm:text-sm font-bold text-green-950 shadow-lg shadow-black/20 transition-all hover:from-yellow-300 hover:to-amber-300 active:scale-95"
             >
-              Ver todas las empresas
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              <span>Ver todas las empresas</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={2} />
             </button>
             <div className="flex items-center gap-2">
               <button
                 onClick={prev}
                 aria-label="Empresa anterior"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-agro-200 bg-white text-agro-500 transition-all hover:border-agro-800 hover:bg-agro-800 hover:text-agro-50 active:scale-95"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-stone-200 shadow-sm backdrop-blur-md transition-all hover:bg-white/20 hover:text-white active:scale-95"
               >
-                <ChevronLeft className="h-5 w-5" />
+                <ChevronLeft className="h-5 w-5" strokeWidth={1.75} />
               </button>
               <button
                 onClick={next}
                 aria-label="Empresa siguiente"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-agro-200 bg-white text-agro-500 transition-all hover:border-agro-800 hover:bg-agro-800 hover:text-agro-50 active:scale-95"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-stone-200 shadow-sm backdrop-blur-md transition-all hover:bg-white/20 hover:text-white active:scale-95"
               >
-                <ChevronRight className="h-5 w-5" />
+                <ChevronRight className="h-5 w-5" strokeWidth={1.75} />
               </button>
             </div>
           </div>
@@ -136,7 +140,7 @@ export default function CompanyLogoCarousel() {
                   transition={{ y: { duration: 0.25, ease: 'easeOut' }, scale: { duration: 0.15 } }}
                   viewport={{ once: true, amount: 0.15 }}
                   onClick={() => navigate(`/empresa/${company.slug}`)}
-                  className="group relative aspect-[2/3] w-full cursor-pointer overflow-hidden rounded-2xl bg-stone-900 shadow-lg shadow-stone-900/25 ring-1 ring-black/5"
+                  className="group relative aspect-[2/3] w-full cursor-pointer overflow-hidden rounded-3xl bg-stone-900 shadow-xl shadow-black/40 border border-white/10"
                 >
                   <SafeImage
                     src={company.logo}
@@ -145,57 +149,33 @@ export default function CompanyLogoCarousel() {
                     height={900}
                     loading="lazy"
                     decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.07]"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.08]"
                     fallback="Logo"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/10" />
-                  <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/45 to-transparent" />
+                  <div className="absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/10" />
 
                   {/* Sector */}
-                  <span className="absolute left-2.5 top-2.5 rounded-md bg-black/55 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white ring-1 ring-white/20 backdrop-blur-sm">
+                  <span className="absolute left-3.5 top-3.5 rounded-full bg-black/50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white border border-white/15 backdrop-blur-md">
                     {company.sector}
                   </span>
 
-                  {/* Logo */}
-                  <div className="absolute right-2.5 top-2.5 flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border border-white/30 bg-white/90 p-1 shadow-md shadow-black/20">
-                    <SafeImage
-                      src={company.logo}
-                      alt={`Logo ${company.name}`}
-                      width={48}
-                      height={48}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-contain"
-                      fallback="Logo"
-                    />
-                  </div>
-
                   {/* Ficha del póster */}
-                  <div className="absolute inset-x-0 bottom-0 p-4">
-                    <h3 className="font-display text-base font-bold leading-tight text-white drop-shadow-sm sm:text-lg">
-                      {company.name}
+                  <div className="absolute inset-x-0 bottom-0 p-5">
+                    <h3 className="flex items-center gap-1.5 font-display text-base font-bold leading-tight text-white drop-shadow-sm sm:text-lg">
+                      <span className="line-clamp-2">{company.name}</span>
+                      {company.verified && (
+                        <BadgeCheck className="h-4 w-4 flex-shrink-0 text-lime-300" strokeWidth={2} />
+                      )}
                     </h3>
-                    <p className="mt-1 flex items-center gap-1.5 text-[11px] text-white/75">
-                      <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
+                    <p className="mt-1 flex items-center gap-1.5 text-xs leading-snug text-stone-300">
+                      <MapPin className="h-3.5 w-3.5 flex-shrink-0 text-stone-400" strokeWidth={1.75} />
                       <span className="truncate">{company.location}</span>
                     </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      {company.verified && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/50 bg-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
-                          Verificada
-                        </span>
-                      )}
-                      <span className="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-md">
-                        {company.stats?.products ?? 0} productos
-                      </span>
-                    </div>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); navigate(`/empresa/${company.slug}`); }}
-                      className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-500 px-3 py-2 text-[11px] font-bold text-white shadow-lg shadow-emerald-500/30 transition-all duration-300 hover:from-emerald-400 hover:to-lime-400 active:scale-[0.99]"
-                    >
+                    <span className="mt-3.5 inline-flex translate-y-1 items-center gap-1.5 text-xs font-semibold text-lime-300 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                       Ver tienda
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
+                      <ArrowUpRight className="w-4 h-4" strokeWidth={2} />
+                    </span>
                   </div>
                 </motion.article>
               </div>
