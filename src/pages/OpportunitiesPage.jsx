@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Info, Plus, Sprout, Gavel } from 'lucide-react';
+import { toast } from 'sonner';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useOpportunities } from '../context/OpportunityContext';
 import OpportunityCard from '../components/home/OpportunityCard';
 import OpportunityDetailModal from '../components/ui/OpportunityDetailModal';
 import PublishOpportunityModal from '../components/ui/PublishOpportunityModal';
+import PublishAuctionModal from '../components/ui/PublishAuctionModal';
 import OpportunityAccessModal from '../components/ui/OpportunityAccessModal';
 import PageHero from '../components/layout/PageHero';
 import AuctionLotCard from '../components/auctions/AuctionLotCard';
@@ -45,7 +47,7 @@ const TABS = [
     caution: null,
     info: {
       title: 'Cómo funciona la subasta',
-      text: 'Solo empresas verificadas pueden publicar lotes y pujar. El anticipo, la tolerancia de calidad y la penalidad por incumplimiento quedan pactados en los términos de cada lote.',
+      text: 'Solo empresas verificadas pueden publicar lotes y pujar. Cada lote incluye ficha técnica (variedad y puntaje de calidad), logística (empaque, términos de entrega y cobertura de envío), disponibilidad de inspección y garantías de participación. El anticipo, la tolerancia de calidad y la penalidad por incumplimiento quedan pactados en los términos de cada lote.',
     },
   },
 ];
@@ -56,6 +58,7 @@ export default function OpportunitiesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [selected, setSelected] = useState(null);
   const [publishing, setPublishing] = useState(false);
+  const [publishingLot, setPublishingLot] = useState(false);
   const [accessReason, setAccessReason] = useState(null);
   const [query, setQuery] = useState('');
 
@@ -86,6 +89,19 @@ export default function OpportunitiesPage() {
     setSelected(opp);
   }, []); // Solo al montar
 
+  // Auto-abrir subasta desde URL (?subasta=ID) - solo una vez al montar
+  useEffect(() => {
+    const lotId = searchParams.get('subasta');
+    if (!lotId) return;
+    const lot = lots.find((l) => String(l.id) === String(lotId));
+    if (!lot) return;
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', 'subastas');
+    next.delete('subasta');
+    setSearchParams(next, { replace: true });
+    setSelectedLot(lot);
+  }, []); // Solo al montar
+
   // Reloj de 1 s para las cuentas regresivas, activo solo en la pestaña de subastas.
   useEffect(() => {
     if (tab !== 'subastas') return undefined;
@@ -107,6 +123,50 @@ export default function OpportunitiesPage() {
     setSelectedLot((prev) =>
       prev && prev.id === lotId ? { ...prev, currentBid: amount, bids: prev.bids + 1 } : prev
     );
+  };
+
+  const handlePublishAuction = (form) => {
+    const mountedAt = Date.now();
+    const unitLabel = form.unit === 'Toneladas' ? 'Ton' : form.unit;
+    const volumeNum = Number(form.volume) || 0;
+    const weightKg = Number(form.weightKg) || (form.unit === 'Toneladas' ? volumeNum * 1000 : volumeNum);
+    const lot = {
+      id: Date.now(),
+      crop: form.crop.trim(),
+      category: form.category,
+      companyId: user?.id ?? 'mine',
+      companyName: user?.empresa,
+      region: form.region.trim(),
+      description: form.description.trim(),
+      variety: form.variety.trim(),
+      cupScore: form.cupScore.trim(),
+      volume: `${volumeNum.toLocaleString('es-CO')} ${unitLabel}`,
+      weightKg,
+      harvestWindow: form.harvestWindow.trim(),
+      unit: 'kg',
+      basePrice: Number(form.basePrice) || 0,
+      currentBid: null,
+      minIncrement: Number(form.minIncrement) || 0,
+      bids: 0,
+      depositPercent: Number(form.depositPercent) || 0,
+      participationGuarantee: form.participationGuarantee.trim(),
+      qualityTolerance: form.qualityTolerance.trim(),
+      packaging: form.packaging.trim(),
+      deliveryTerms: form.deliveryTerms.trim(),
+      inspection: form.inspection.trim(),
+      shipping: form.shipping,
+      penalty: form.penalty.trim(),
+      certifications: form.certifications,
+      attachmentName: form.attachmentName || '',
+      bidHistory: [],
+      status: 'en_vivo',
+      closesInHours: Number(form.closesInHours) || 72,
+      image: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=900&q=80',
+    };
+    setLots((prev) => [{ ...lot, ...lotSchedule(lot, mountedAt) }, ...prev]);
+    toast.success(`Lote "${lot.crop}" publicado por $${lot.basePrice.toLocaleString('es-CO')}.`);
+    setTab('subastas');
+    return { ok: true, lot };
   };
 
   const normalize = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -146,7 +206,11 @@ export default function OpportunitiesPage() {
       setAccessReason('pending');
       return;
     }
-    setPublishing(true);
+    if (tab === 'subastas') {
+      setPublishingLot(true);
+    } else {
+      setPublishing(true);
+    }
   };
 
   return (
@@ -174,7 +238,7 @@ export default function OpportunitiesPage() {
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-green-500 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-green-900/30 transition-all hover:bg-green-400 active:scale-95 sm:text-sm"
           >
             <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">Publicar oportunidad</span>
+            <span className="hidden sm:inline">{tab === 'subastas' ? 'Publicar subasta' : 'Publicar oportunidad'}</span>
             <span className="sm:hidden">Publicar</span>
           </button>
         }
@@ -253,6 +317,12 @@ export default function OpportunitiesPage() {
         }}
         companyName={user?.empresa}
         verified={user?.verified}
+      />
+      <PublishAuctionModal
+        open={publishingLot}
+        onClose={() => setPublishingLot(false)}
+        onPublish={handlePublishAuction}
+        company={{ name: user?.empresa, verified: user?.verified }}
       />
       <OpportunityAccessModal
         reason={accessReason}
