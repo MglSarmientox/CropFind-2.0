@@ -8,7 +8,7 @@ import { motion } from 'motion/react';
 import { useFollow } from '../../context/FollowContext';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
-import { Cart } from 'reicon-react';
+
 import NotificationsPanel from '../ui/NotificationsPanel';
 import CartDrawer from '../cart/CartDrawer';
 import GlobalSearch from '../search/GlobalSearch';
@@ -30,7 +30,7 @@ export default function Header() {
   const [notifOpen, setNotifOpen] = useState(false);
   const { notifications, unreadCount: notifUnread, markAllRead } = useFollow();
   const { user, openAuth, logout } = useAuth();
-  const { count: cartCount, open: cartOpen, setOpen: setCartOpen } = useCart();
+  const { open: cartOpen, setOpen: setCartOpen } = useCart();
   const location = useLocation();
 
   useEffect(() => {
@@ -62,12 +62,9 @@ export default function Header() {
   const isActive = (to) =>
     to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
 
-  const isEmpresa = user?.tipo === 'empresa';
-  const isMarket = location.pathname.startsWith('/empresas');
-
   const visibleLinks = navLinks.filter((l) => {
     if (l.to === '/mi-local') return !!user;
-    if (l.to === '/oportunidades') return isEmpresa;
+    if (l.to === '/oportunidades') return !!user; // Mostrar a todos los usuarios logueados
     return true;
   });
 
@@ -131,22 +128,6 @@ export default function Header() {
                   aria-label="Buscar"
                 >
                   <Search className="w-4 h-4" strokeWidth={1.75} />
-                </button>
-              )}
-
-              {/* Carrito */}
-              {!isMarket && (
-                <button
-                  onClick={() => setCartOpen(true)}
-                  className="relative p-2 rounded-full text-stone-300 hover:text-white hover:bg-white/[0.08] transition-all"
-                  aria-label="Abrir carrito"
-                >
-                  <Cart size={19} />
-                  {cartCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-amber-300 text-green-950 text-[10px] font-black flex items-center justify-center shadow-sm">
-                      {cartCount}
-                    </span>
-                  )}
                 </button>
               )}
 
@@ -216,20 +197,6 @@ export default function Header() {
 
             {/* MOBILE ACTIONS */}
             <div className="flex lg:hidden items-center gap-1.5">
-              {!isMarket && (
-                <button
-                  onClick={() => setCartOpen(true)}
-                  className="relative p-2 rounded-full text-stone-300 hover:text-white transition-all"
-                  aria-label="Abrir carrito"
-                >
-                  <Cart size={20} />
-                  {cartCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-amber-300 text-green-950 text-[10px] font-black flex items-center justify-center">
-                      {cartCount}
-                    </span>
-                  )}
-                </button>
-              )}
               {user && (
                 <button
                   onClick={handleNotifClick}
@@ -293,7 +260,7 @@ export default function Header() {
       {/* ── MOBILE DRAWER BACKDROP ── */}
       <motion.div
         onClick={() => setDrawerOpen(false)}
-        className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
+        className="fixed inset-0 z-40 bg-black/50 lg:hidden"
         initial={false}
         animate={{ opacity: drawerOpen ? 1 : 0 }}
         transition={{ duration: 0.3 }}
