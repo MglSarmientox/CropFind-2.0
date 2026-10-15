@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronLeft, ChevronRight, MapPin
 import { companies } from '../../data/mockData';
 import SafeImage from '../ui/SafeImage';
 import { COPIES, useInfiniteCarousel } from '../../hooks/useInfiniteCarousel';
+import { useInViewport } from '../../hooks/useInViewport';
 
 const TOTAL = companies.length;
 
@@ -32,8 +33,9 @@ const cardVariants = {
 export default function CompanyLogoCarousel() {
   const [perView, setPerView] = useState(5);
   const navigate = useNavigate();
+  const [sectionRef, inView] = useInViewport({ rootMargin: '150px' });
   const { index, snap, width, next, prev, trackProps } =
-    useInfiniteCarousel({ total: TOTAL, perView, autoplay: true, autoplayMs: 3200, autoplayDirection: 1 });
+    useInfiniteCarousel({ total: TOTAL, perView, autoplay: inView, autoplayMs: 3200, autoplayDirection: 1 });
 
   useEffect(() => {
     const measure = () => setPerView(perViewFor(window.innerWidth));
@@ -63,8 +65,9 @@ export default function CompanyLogoCarousel() {
   return (
     <section
       id="empresas-carousel"
+      ref={sectionRef}
       aria-labelledby="companies-carousel-title"
-      className="relative overflow-hidden bg-gradient-to-b from-green-950 via-stone-950 to-stone-900 py-16 sm:py-20 border-t border-white/5"
+      className="relative w-full overflow-hidden border-t border-green-900/10 bg-green-50/80 py-16 sm:py-20"
     >
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_25%,rgba(155,163,152,0.06)_0%,transparent_58%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_80%,rgba(198,157,108,0.06)_0%,transparent_55%)]" />
@@ -72,16 +75,16 @@ export default function CompanyLogoCarousel() {
       <div className="relative mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col gap-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-semibold text-yellow-300 backdrop-blur-md">
+            <span className="inline-flex items-center gap-2 rounded-full border border-green-200 bg-white/70 px-3.5 py-1 text-xs font-semibold text-green-800">
               Comunidad B2B
             </span>
             <h2
               id="companies-carousel-title"
-              className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-4xl"
+              className="mt-3 font-display text-2xl font-bold tracking-tight text-green-950 sm:text-3xl lg:text-4xl"
             >
               Empresas que hacen parte de CropFind
             </h2>
-            <p className="mt-1.5 max-w-lg text-sm text-stone-300">
+            <p className="mt-1.5 max-w-lg text-sm text-stone-600">
               Productores, exportadores y proveedores que ya publican su catálogo con nosotros.
             </p>
           </div>
@@ -98,14 +101,14 @@ export default function CompanyLogoCarousel() {
               <button
                 onClick={prev}
                 aria-label="Empresa anterior"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-stone-200 shadow-sm backdrop-blur-md transition-all hover:bg-white/20 hover:text-white active:scale-95"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-green-900/15 bg-white/70 text-green-800 shadow-sm transition-all hover:bg-white hover:text-green-950 active:scale-95"
               >
                 <ChevronLeft className="h-5 w-5" strokeWidth={1.75} />
               </button>
               <button
                 onClick={next}
                 aria-label="Empresa siguiente"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-stone-200 shadow-sm backdrop-blur-md transition-all hover:bg-white/20 hover:text-white active:scale-95"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-green-900/15 bg-white/70 text-green-800 shadow-sm transition-all hover:bg-white hover:text-green-950 active:scale-95"
               >
                 <ChevronRight className="h-5 w-5" strokeWidth={1.75} />
               </button>
@@ -156,7 +159,7 @@ export default function CompanyLogoCarousel() {
                   <div className="absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/10" />
 
                   {/* Sector */}
-                  <span className="absolute left-3.5 top-3.5 rounded-full bg-black/50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white border border-white/15 backdrop-blur-md">
+                  <span className="absolute left-3.5 top-3.5 rounded-full bg-black/50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white border border-white/15">
                     {company.sector}
                   </span>
 

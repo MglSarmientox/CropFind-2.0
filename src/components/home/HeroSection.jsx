@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
+import { useInViewport } from '../../hooks/useInViewport';
 import {
   ArrowLeftRight,
   ArrowUpRight,
@@ -86,16 +87,17 @@ export default function HeroSection() {
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
   const pointerStart = useRef(null);
+  const [sectionRef, inView] = useInViewport({ rootMargin: '0px' });
 
   const logical = ((active % TOTAL) + TOTAL) % TOTAL;
   const nextLogical = (logical + 1) % TOTAL;
   const nextSlide = slides[nextLogical];
 
   useEffect(() => {
-    if (paused || prefersReducedMotion) return;
+    if (paused || prefersReducedMotion || !inView) return;
     const id = setInterval(() => setActive((a) => a + 1), AUTOPLAY_MS);
     return () => clearInterval(id);
-  }, [paused, prefersReducedMotion]);
+  }, [paused, prefersReducedMotion, inView]);
 
   const goTo = (i) => setActive(i);
   const next = () => setActive((a) => a + 1);
@@ -120,6 +122,7 @@ export default function HeroSection() {
 
   return (
     <section
+      ref={sectionRef}
       className="relative w-full min-h-[92vh] lg:min-h-screen flex flex-col justify-between overflow-hidden bg-stone-950 pt-[calc(var(--header-h)_+_2rem)] sm:pt-[calc(var(--header-h)_+_2.5rem)] pb-10"
       aria-roledescription="carrusel"
       aria-label="Presentación CropFind"
@@ -185,7 +188,7 @@ export default function HeroSection() {
           {/* COLUMNA IZQUIERDA: Textos editoriales y CTAs tipo píldora */}
           <div className="lg:col-span-7 xl:col-span-8">
             {/* Eyebrow badge en glassmorphism */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-4 py-1.5 text-xs font-semibold text-green-50 shadow-sm backdrop-blur-md">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-semibold text-green-50 shadow-sm backdrop-blur-sm">
               <Sparkles className="h-3.5 w-3.5 animate-pulse text-yellow-300" strokeWidth={1.75} />
               <span>
                 {slides[logical].kind === 'hero' ? (
@@ -240,7 +243,7 @@ export default function HeroSection() {
                 <button
                   type="button"
                   onClick={() => setHowOpen(true)}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-md transition-all hover:bg-white/20 hover:border-white/30 active:scale-[0.98]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-xs sm:text-sm font-semibold text-white transition-all hover:bg-white/20 hover:border-white/30 active:scale-[0.98]"
                 >
                   <HelpCircle className="h-4 w-4 text-stone-300" strokeWidth={1.75} />
                   <span>Cómo funciona CropFind</span>
@@ -251,7 +254,7 @@ export default function HeroSection() {
 
           {/* COLUMNA DERECHA: WIDGET FLOTANTE DE CRISTAL (CARRUSEL 1 - PREVISUALIZACIÓN RÁPIDA) */}
           <div className="lg:col-span-5 xl:col-span-4">
-            <div className="relative rounded-3xl border border-white/15 bg-white/[0.08] backdrop-blur-2xl p-5 sm:p-6 shadow-2xl shadow-black/60 text-white">
+            <div className="relative rounded-3xl border border-white/15 bg-white/10 backdrop-blur-md p-5 sm:p-6 shadow-2xl shadow-black/60 text-white">
               {/* Barra superior del widget: Contador e indicador */}
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <div className="flex items-center gap-2">
@@ -339,7 +342,7 @@ export default function HeroSection() {
                     type="button"
                     onClick={prev}
                     aria-label="Diapositiva anterior"
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-stone-200 backdrop-blur-md transition-all hover:bg-white/25 hover:text-white active:scale-95"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-stone-200 transition-all hover:bg-white/25 hover:text-white active:scale-95"
                   >
                     <ChevronLeft className="h-4 w-4" strokeWidth={2} />
                   </button>
@@ -347,7 +350,7 @@ export default function HeroSection() {
                     type="button"
                     onClick={next}
                     aria-label="Diapositiva siguiente"
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-stone-200 backdrop-blur-md transition-all hover:bg-white/25 hover:text-white active:scale-95"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-stone-200 transition-all hover:bg-white/25 hover:text-white active:scale-95"
                   >
                     <ChevronRight className="h-4 w-4" strokeWidth={2} />
                   </button>
@@ -360,7 +363,7 @@ export default function HeroSection() {
 
       {/* ── CAPA 4: DOCK FLOTANTE DE PROPUESTAS DE VALOR (6 PILARES EN GLASSMORPHISM) ── */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-2">
-        <div className="rounded-2xl sm:rounded-full border border-white/10 bg-white/[0.06] backdrop-blur-xl p-2 sm:p-2.5 shadow-2xl shadow-black/40">
+        <div className="rounded-2xl sm:rounded-full border border-white/10 bg-white/10 p-2 sm:p-2.5 shadow-2xl shadow-black/40">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5">
             {valueProps.map(({ icon: Icon, title, tile }) => (
               <div

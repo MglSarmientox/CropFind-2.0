@@ -35,7 +35,9 @@ export function useInfiniteCarousel({
   // Suelta el modo "salto" después de que el navegador pinte el nuevo índice,
   // para que el reapunte del bucle no se vea.
   const releaseSnap = useCallback(() => {
-    requestAnimationFrame(() => requestAnimationFrame(() => setSnap(false)));
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => setSnap(false));
+    });
   }, []);
 
   // Bloquea la entrada mientras la pista se desliza: sin esto, un clic en pleno

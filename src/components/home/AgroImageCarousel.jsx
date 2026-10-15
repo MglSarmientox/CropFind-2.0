@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useAnimate, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { COPIES, useInfiniteCarousel } from '../../hooks/useInfiniteCarousel';
+import { useInViewport } from '../../hooks/useInViewport';
 
 const agroImages = [
   {
@@ -88,8 +89,9 @@ const cardVariants = {
 
 export default function AgroImageCarousel() {
   const [perView, setPerView] = useState(5);
+  const [sectionRef, inView] = useInViewport({ rootMargin: '150px' });
   const { index, snap, width, next, prev, goTo, trackProps } =
-    useInfiniteCarousel({ total: TOTAL, perView, autoplay: true, autoplayMs: 3200, autoplayDirection: 1 });
+    useInfiniteCarousel({ total: TOTAL, perView, autoplay: inView, autoplayMs: 3200, autoplayDirection: 1 });
 
   useEffect(() => {
     const measure = () => setPerView(perViewFor(window.innerWidth));
@@ -119,8 +121,9 @@ export default function AgroImageCarousel() {
   return (
     <section
       id="agro-carousel"
+      ref={sectionRef}
       aria-labelledby="agro-carousel-title"
-      className="relative overflow-hidden bg-gradient-to-b from-stone-900 via-stone-900 to-green-950 py-16 sm:py-20 border-t border-white/5"
+      className="relative w-full overflow-hidden border-t border-green-900/10 bg-green-50/80 py-16 sm:py-20"
     >
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_20%,rgba(155,163,152,0.08)_0%,transparent_60%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_80%,rgba(198,157,108,0.08)_0%,transparent_60%)]" />
@@ -129,17 +132,17 @@ export default function AgroImageCarousel() {
         {/* Encabezado */}
         <div className="mb-8 flex flex-col gap-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-semibold text-lime-300 backdrop-blur-md">
+            <span className="inline-flex items-center gap-2 rounded-full border border-green-200 bg-white/70 px-3.5 py-1 text-xs font-semibold text-green-800">
               <Sparkles className="h-3.5 w-3.5" />
               Sectores Estratégicos
             </span>
             <h2
               id="agro-carousel-title"
-              className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-4xl"
+              className="mt-3 font-display text-2xl font-bold tracking-tight text-green-950 sm:text-3xl lg:text-4xl"
             >
               Todo el campo, en un solo lugar
             </h2>
-            <p className="mt-1.5 max-w-lg text-sm text-stone-300">
+            <p className="mt-1.5 max-w-lg text-sm text-stone-600">
               Ocho sectores que mueven la agroindustria colombiana, de la finca a la exportación.
             </p>
           </div>
@@ -147,14 +150,14 @@ export default function AgroImageCarousel() {
           <div className="flex items-center gap-2">
             <button
               onClick={prev}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-stone-200 shadow-sm backdrop-blur-md transition-all hover:bg-white/20 hover:text-white active:scale-95"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-green-900/15 bg-white/70 text-green-800 shadow-sm transition-all hover:bg-white hover:text-green-950 active:scale-95"
               aria-label="Sector anterior"
             >
               <ChevronLeft className="w-5 h-5" strokeWidth={1.75} />
             </button>
             <button
               onClick={next}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-stone-200 shadow-sm backdrop-blur-md transition-all hover:bg-white/20 hover:text-white active:scale-95"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-green-900/15 bg-white/70 text-green-800 shadow-sm transition-all hover:bg-white hover:text-green-950 active:scale-95"
               aria-label="Sector siguiente"
             >
               <ChevronRight className="w-5 h-5" strokeWidth={1.75} />
@@ -207,7 +210,7 @@ export default function AgroImageCarousel() {
                   <div className="absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/10" />
 
                   {/* Etiqueta de sector en píldora de cristal */}
-                  <span className="absolute left-3.5 top-3.5 rounded-full bg-black/50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white border border-white/15 backdrop-blur-md">
+                  <span className="absolute left-3.5 top-3.5 rounded-full bg-black/50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white border border-white/15">
                     {item.sector}
                   </span>
 

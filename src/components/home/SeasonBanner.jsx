@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Calendar, ChevronLeft, ChevronRight, Clock3, MapPin, TrendingUp } from 'lucide-react';
 import SafeImage from '../ui/SafeImage';
+import { useInViewport } from '../../hooks/useInViewport';
 
 // Apariciones de "Cosecha del mes". Cuando el calendario se conecte a datos
 // reales, este arreglo debe salir de la misma fuente que HARVEST_SEASONS.
@@ -66,21 +67,27 @@ export default function SeasonBanner() {
   const navigate = useNavigate();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [sectionRef, inView] = useInViewport({ rootMargin: '200px' });
 
   const total = HARVEST_SEASONS.length;
   const season = HARVEST_SEASONS[index];
 
-  // Avance automático; se detiene al pasar el cursor o enfocar el carrusel.
+  // Avance automático; se detiene al pasar el cursor o enfocar el carrusel, y
+  // solo corre mientras la sección está en pantalla.
   useEffect(() => {
-    if (paused) return;
+    if (paused || !inView) return;
     const id = setInterval(() => setIndex((i) => (i + 1) % total), AUTOPLAY_MS);
-    return () => clearInterval(id);
-  }, [paused, total]);
+    return () => window.clearInterval(id);
+  }, [paused, inView, total]);
 
   const goTo = (next) => setIndex(((next % total) + total) % total);
 
   return (
-    <section aria-labelledby="season-title" className="relative bg-white pb-12 pt-12 sm:pb-16 sm:pt-16">
+    <section
+      ref={sectionRef}
+      aria-labelledby="season-title"
+      className="relative w-full overflow-hidden border-t border-green-900/10 bg-green-50/75 py-12 sm:py-16"
+    >
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
         {/* Encabezado de la sección */}
         <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -149,7 +156,7 @@ export default function SeasonBanner() {
                 <div className="pointer-events-none absolute -right-10 -top-16 h-64 w-64 rounded-full bg-amber-300/15 blur-3xl" />
 
                 <div className="relative max-w-xl">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-lime-300/30 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-lime-200 backdrop-blur-md">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-lime-300/30 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-lime-200">
                     <Calendar className="h-3.5 w-3.5" />
                     Cosecha del mes · {season.month}
                   </span>
@@ -163,11 +170,11 @@ export default function SeasonBanner() {
                   <p className="mt-3 max-w-md text-sm leading-relaxed text-stone-300">{season.description}</p>
 
                   <div className="mt-6 flex flex-wrap gap-2.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-xs font-semibold text-stone-200 backdrop-blur-md">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-xs font-semibold text-stone-200">
                       <Clock3 className="h-3.5 w-3.5 text-lime-300" />
                       {season.window}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-xs font-semibold text-stone-200 backdrop-blur-md">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-xs font-semibold text-stone-200">
                       <TrendingUp className="h-3.5 w-3.5 text-lime-300" />
                       {season.volume}
                     </span>
@@ -212,14 +219,14 @@ export default function SeasonBanner() {
               <button
                 onClick={() => goTo(index - 1)}
                 aria-label="Cosecha anterior"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-stone-200 backdrop-blur-md transition-colors hover:bg-white/[0.15] hover:text-white"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-stone-200 transition-colors hover:bg-white/[0.15] hover:text-white"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <button
                 onClick={() => goTo(index + 1)}
                 aria-label="Siguiente cosecha"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-stone-200 backdrop-blur-md transition-colors hover:bg-white/[0.15] hover:text-white"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-stone-200 transition-colors hover:bg-white/[0.15] hover:text-white"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
