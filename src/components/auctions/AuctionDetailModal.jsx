@@ -1,5 +1,24 @@
 import { useState } from 'react';
-import { AlertTriangle, Calendar, Clock3, Gavel, Layers, MapPin, ShieldCheck, Sprout, Wallet, X } from 'lucide-react';
+import {
+  AlertTriangle,
+  Award,
+  BadgeCheck,
+  Calendar,
+  Clock3,
+  Gavel,
+  Globe,
+  History,
+  Layers,
+  MapPin,
+  Package,
+  SearchCheck,
+  ShieldCheck,
+  Sprout,
+  Tag,
+  Truck,
+  Wallet,
+  X,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
 import SafeImage from '../ui/SafeImage';
@@ -10,9 +29,17 @@ import {
   formatCountdown,
   lotDeadline,
   lotStatus,
+  perKg,
   LOT_STATUS_LABEL,
   LOT_STATUS_STYLE,
 } from '../../utils/auction';
+
+function formatAgo(minutesAgo) {
+  if (minutesAgo < 1) return 'hace unos segundos';
+  if (minutesAgo < 60) return `hace ${minutesAgo} min`;
+  const hours = Math.floor(minutesAgo / 60);
+  return `hace ${hours} h`;
+}
 
 export default function AuctionDetailModal({ lot, company, now, onClose, onBid }) {
   const { user, openAuth } = useAuth();
@@ -58,7 +85,7 @@ export default function AuctionDetailModal({ lot, company, now, onClose, onBid }
 
   return (
     <div
-      className="fixed inset-0 z-[160] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[160] flex items-center justify-center bg-black/60 p-4 animate-fade-in"
       onClick={onClose}
     >
       <div
@@ -109,8 +136,110 @@ export default function AuctionDetailModal({ lot, company, now, onClose, onBid }
         <div className="p-5 sm:p-6">
           <p className="text-sm leading-relaxed text-stone-500">{lot.description}</p>
 
+          {/* Certificaciones del lote */}
+          {lot.certifications?.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {lot.certifications.map((cert) => (
+                <span
+                  key={cert}
+                  className="inline-flex items-center gap-1 rounded-full border border-green-200 bg-green-50 px-2.5 py-1 text-[10px] font-bold text-green-800"
+                >
+                  <BadgeCheck className="h-3 w-3" />
+                  {cert}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Ficha técnica y de producto */}
+          <div className="mt-5 rounded-2xl border border-stone-100 bg-stone-50/60 p-4">
+            <h3 className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+              Ficha técnica del producto
+            </h3>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {lot.variety && (
+                <div className="flex items-start gap-2.5">
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-green-100">
+                    <Tag className="h-4 w-4 text-green-700" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wide text-stone-400">Variedad / genética</div>
+                    <div className="text-sm font-semibold text-stone-800">{lot.variety}</div>
+                  </div>
+                </div>
+              )}
+              {lot.cupScore && (
+                <div className="flex items-start gap-2.5">
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-amber-100">
+                    <Award className="h-4 w-4 text-amber-700" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wide text-stone-400">Puntaje de taza / calidad</div>
+                    <div className="text-sm font-semibold text-stone-800">{lot.cupScore}</div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Logística y empaque */}
+          <div className="mt-4 rounded-2xl border border-stone-100 bg-white p-4">
+            <h3 className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+              Logística, empaque y entrega
+            </h3>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {lot.packaging && (
+                <div className="flex items-start gap-2.5">
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-green-100">
+                    <Package className="h-4 w-4 text-green-700" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wide text-stone-400">Tipo de empaque</div>
+                    <div className="text-sm font-semibold text-stone-800">{lot.packaging}</div>
+                  </div>
+                </div>
+              )}
+              {lot.deliveryTerms && (
+                <div className="flex items-start gap-2.5">
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-green-100">
+                    <MapPin className="h-4 w-4 text-green-700" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wide text-stone-400">Términos de entrega (Incoterm)</div>
+                    <div className="text-sm font-semibold text-stone-800">{lot.deliveryTerms}</div>
+                  </div>
+                </div>
+              )}
+              {lot.inspection && (
+                <div className="flex items-start gap-2.5">
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-blue-100">
+                    <SearchCheck className="h-4 w-4 text-blue-700" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wide text-stone-400">Inspección / muestra</div>
+                    <div className="text-sm font-semibold text-stone-800">{lot.inspection}</div>
+                  </div>
+                </div>
+              )}
+              {lot.shipping && (
+                <div className="flex items-start gap-2.5">
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-blue-100">
+                    <Globe className="h-4 w-4 text-blue-700" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wide text-stone-400">Cobertura de envío</div>
+                    <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-800">
+                      <Truck className="h-3.5 w-3.5 text-blue-600" />
+                      {lot.shipping}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* Ficha del lote */}
-          <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl border border-stone-100 bg-stone-50/60 p-4">
+          <div className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-stone-100 bg-stone-50/60 p-4">
             <div className="flex items-start gap-2.5">
               <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-green-100">
                 <Layers className="h-4 w-4 text-green-700" />
@@ -143,8 +272,8 @@ export default function AuctionDetailModal({ lot, company, now, onClose, onBid }
                 <Gavel className="h-4 w-4 text-amber-700" />
               </div>
               <div>
-                <div className="text-[10px] uppercase tracking-wide text-stone-400">Incremento mínimo</div>
-                <div className="text-sm font-semibold text-stone-800">${formatCop(lot.minIncrement)} /{lot.unit}</div>
+                  <div className="text-[10px] uppercase tracking-wide text-stone-400">Incremento mínimo</div>
+                  <div className="text-sm font-semibold text-stone-800">${formatCop(lot.minIncrement)}</div>
               </div>
             </div>
           </div>
@@ -158,8 +287,12 @@ export default function AuctionDetailModal({ lot, company, now, onClose, onBid }
                 </span>
                 <span className="font-display text-3xl font-extrabold text-green-950">
                   ${formatCop(price)}
-                  <span className="ml-1 text-sm font-semibold text-stone-400">/{lot.unit}</span>
                 </span>
+                {perKg(lot, price) !== null && (
+                  <span className="mt-1 block text-[11px] font-semibold text-stone-500">
+                    ≈ ${formatCop(perKg(lot, price))}/kg · valor total del lote
+                  </span>
+                )}
                 <span className="mt-1 block text-[11px] text-stone-500">
                   Precio base ${formatCop(lot.basePrice)} · {lot.bids} {lot.bids === 1 ? 'puja' : 'pujas'}
                 </span>
@@ -214,12 +347,63 @@ export default function AuctionDetailModal({ lot, company, now, onClose, onBid }
                 {status === 'adjudicada' && (
                   <span className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-800">
                     <ShieldCheck className="h-4 w-4 flex-shrink-0 text-emerald-600" />
-                    Adjudicado a <span className="font-bold">{lot.winner}</span> por ${formatCop(lot.currentBid)}/{lot.unit} {lot.closedAgo}
+                    Adjudicado a <span className="font-bold">{lot.winner}</span> por ${formatCop(lot.currentBid)} {lot.closedAgo}
                   </span>
                 )}
               </p>
             )}
           </div>
+
+          {/* Historial de pujas recientes */}
+          {lot.bidHistory?.length > 0 && (
+            <div className="mt-4 rounded-2xl border border-stone-100 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                  <History className="h-3.5 w-3.5" />
+                  Historial de pujas recientes
+                </h3>
+                <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-600">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
+                  En vivo
+                </span>
+              </div>
+              <ul className="mt-3 space-y-1">
+                {lot.bidHistory.map((bid, index) => (
+                  <li
+                    key={`${bid.bidder}-${bid.minutesAgo}`}
+                    className={`flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-xs ${
+                      index === 0 ? 'bg-green-50 ring-1 ring-green-100' : 'bg-stone-50'
+                    }`}
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span
+                        className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                          index === 0 ? 'bg-green-700 text-white' : 'bg-stone-200 text-stone-600'
+                        }`}
+                      >
+                        {bid.bidder.charAt(0)}
+                      </span>
+                      <span className="truncate font-semibold text-stone-700">{bid.bidder}</span>
+                      {index === 0 && (
+                        <span className="hidden shrink-0 rounded-full bg-green-700 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white sm:inline">
+                          Mejor puja
+                        </span>
+                      )}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2">
+                      <span className="font-display font-extrabold text-green-950">
+                        ${formatCop(bid.amount)}
+                      </span>
+                      <span className="w-16 text-right text-[10px] text-stone-400">{formatAgo(bid.minutesAgo)}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[10px] text-stone-400">
+                Historial ilustrativo para demostrar el nivel de competencia del lote.
+              </p>
+            </div>
+          )}
 
           {/* Términos */}
           <div className="mt-5 rounded-2xl border border-stone-100 p-4">
@@ -236,6 +420,17 @@ export default function AuctionDetailModal({ lot, company, now, onClose, onBid }
                   <div className="text-sm font-semibold text-stone-800">{lot.depositPercent}% del valor de la puja</div>
                 </div>
               </div>
+              {lot.participationGuarantee && (
+                <div className="flex items-start gap-2.5">
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-blue-100">
+                    <ShieldCheck className="h-4 w-4 text-blue-700" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wide text-stone-400">Garantía de participación</div>
+                    <div className="text-sm font-semibold text-stone-800">{lot.participationGuarantee}</div>
+                  </div>
+                </div>
+              )}
               <div className="flex items-start gap-2.5">
                 <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-green-100">
                   <ShieldCheck className="h-4 w-4 text-green-700" />
@@ -255,12 +450,6 @@ export default function AuctionDetailModal({ lot, company, now, onClose, onBid }
                 </div>
               </div>
             </div>
-            {lot.certifications?.length > 0 && (
-              <div className="mt-3 border-t border-stone-100 pt-3">
-                <span className="text-[10px] uppercase tracking-wide text-stone-400">Certificaciones del lote: </span>
-                <span className="text-xs font-semibold text-stone-700">{lot.certifications.join(' · ')}</span>
-              </div>
-            )}
           </div>
 
           <p className="mt-4 rounded-xl border border-dashed border-stone-200 bg-stone-50 px-4 py-2.5 text-center text-[11px] text-stone-400">

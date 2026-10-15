@@ -64,3 +64,26 @@ export function formatCountdown(ms) {
 }
 
 export const formatCop = (value) => new Intl.NumberFormat('es-CO').format(value);
+
+/**
+ * Precio de lote compacto en millones: "$260 M" / "$16,5 M".
+ * Los lotes de subasta se negocian por valor total (desde $1.000.000), así que
+ * en tarjetas conviene abreviar; en el detalle se usa el valor completo.
+ */
+export function formatCopShort(value) {
+  if (!Number.isFinite(value)) return '—';
+  if (Math.abs(value) >= 1e6) {
+    return `$${(value / 1e6).toLocaleString('es-CO', { maximumFractionDigits: 1 })} M`;
+  }
+  return `$${formatCop(value)}`;
+}
+
+/**
+ * Referencia por kilo a partir del valor total del lote. Devuelve null si el
+ * lote no declara peso (`weightKg`), para no inventar una cifra.
+ */
+export function perKg(lot, total) {
+  const value = total ?? lot.currentBid ?? lot.basePrice;
+  if (!lot.weightKg || !value) return null;
+  return Math.round(value / lot.weightKg);
+}

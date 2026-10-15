@@ -4,9 +4,11 @@ import SafeImage from '../ui/SafeImage';
 import VerificationBadge from '../ui/VerificationBadge';
 import {
   formatCop,
+  formatCopShort,
   formatCountdown,
   lotDeadline,
   lotStatus,
+  perKg,
   LOT_CTA_LABEL,
   LOT_STATUS_LABEL,
   LOT_STATUS_STYLE,
@@ -69,7 +71,7 @@ export default function AuctionLotCard({ lot, company, now, onSelect }) {
         </h3>
 
         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-xs font-semibold text-stone-600">{company?.name}</span>
+          <span className="text-xs font-semibold text-stone-600">{company?.name || lot.companyName}</span>
           {company?.verified && <VerificationBadge status="verified" size="xs" />}
         </div>
 
@@ -88,7 +90,7 @@ export default function AuctionLotCard({ lot, company, now, onSelect }) {
           </div>
         </div>
 
-        {/* Puja */}
+        {/* Puja (valor total del lote) */}
         <div className="mt-auto flex items-end justify-between gap-3 rounded-xl border border-stone-100 bg-stone-50 px-3.5 py-2.5 pt-2.5">
           <div className="min-w-0">
             <span className="block text-[10px] font-bold uppercase tracking-wider text-stone-400">
@@ -96,8 +98,12 @@ export default function AuctionLotCard({ lot, company, now, onSelect }) {
             </span>
             <span className="font-display text-lg font-extrabold text-green-950">
               ${formatCop(price)}
-              <span className="ml-0.5 text-[11px] font-semibold text-stone-400">/{lot.unit}</span>
             </span>
+            {perKg(lot) !== null && (
+              <span className="mt-0.5 block text-[10px] font-medium text-stone-400">
+                ≈ ${formatCop(perKg(lot))}/kg
+              </span>
+            )}
           </div>
           <div className="shrink-0 text-right">
             {lot.bids > 0 ? (
@@ -110,7 +116,7 @@ export default function AuctionLotCard({ lot, company, now, onSelect }) {
             )}
             {status !== 'programada' && (
               <span className="mt-1 block text-[10px] text-stone-400">
-                Base ${formatCop(lot.basePrice)}
+                Base ${formatCopShort(lot.basePrice)}
               </span>
             )}
           </div>
