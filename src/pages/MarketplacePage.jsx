@@ -14,12 +14,14 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { buildMonthlyRanking } from '../utils/monthlyRanking';
 import ProductMarketSection from '../components/market/ProductMarketSection';
 import WeeklyDiscounts from '../components/market/WeeklyDiscounts';
+import ProductSection from '../components/market/ProductSection';
+import FloatingCartButton from '../components/cart/FloatingCartButton';
+import FloatingFilterMenuWrapper from '../components/market/FloatingFilterMenu';
 import PriceTicker from '../components/home/PriceTicker';
 import ProductDetailModal from '../components/ui/ProductDetailModal';
 import { useAuth } from '../context/AuthContext';
 import SellSection from '../components/market/SellSection';
-import { AnimatePresence } from 'motion/react';
-import CartButton from '../components/cart/CartButton';
+import { AnimatePresence, motion } from 'motion/react';
 import ThemeToggle from '../components/ui/ThemeToggle';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -700,14 +702,17 @@ function MarketHeroHeader({
   onClearSearch,
   user,
   openAuth,
-  cartScrolled,
   dark,
   onToggleDark,
   productsCount = 36,
   companiesCount = 24,
 }) {
   const [heroCollapsed, setHeroCollapsed] = useState(false);
+  const [searchPanelOpen, setSearchPanelOpen] = useState(false);
   const popularKeywords = ['Café Especial', 'Aguacate Hass', 'Cacao Fino', 'Fertilizantes', 'Frutas', 'Lácteos'];
+
+  // Cierra el panel de búsqueda al hacer click fuera o al cambiar de tab
+  const closeSearchPanel = () => setSearchPanelOpen(false);
 
   return (
     <section className={`relative overflow-hidden bg-gradient-to-b from-[#07170E] via-[#0B2114] to-[#08170D] transition-all duration-300 text-white border-b border-white/5 ${
@@ -732,6 +737,123 @@ function MarketHeroHeader({
         </div>
       )}
 
+      {/* Panel de búsqueda deslizable desde la izquierda (visible solo cuando heroCollapsed) */}
+      {heroCollapsed && (
+        <AnimatePresence>
+          {searchPanelOpen && (
+            <>
+              <motion.div
+                key="search-backdrop"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={closeSearchPanel}
+                className="fixed inset-0 z-[90] bg-black/40 backdrop-blur-sm"
+              />
+              <motion.aside
+                key="search-panel"
+                initial={{ x: '-100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '-100%' }}
+                transition={{ type: 'spring', stiffness: 340, damping: 28 }}
+                className="fixed inset-y-0 left-0 z-[100] w-full max-w-[360px] sm:max-w-[420px] bg-gradient-to-b from-[#07170E] via-[#0B2114] to-[#08170D] border-r border-white/5 shadow-2xl shadow-black/50"
+              >
+                <div className="flex flex-col h-full">
+                  {/* Header del panel */}
+                  <div className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-4">
+                    <h3 className="font-display text-xl font-bold text-white" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                      Buscar
+                    </h3>
+                    <button
+                      onClick={closeSearchPanel}
+                      className="flex-shrink-0 rounded-lg p-2 text-stone-400 transition-colors hover:text-white hover:bg-white/10"
+                      aria-label="Cerrar búsqueda"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+
+                  {/* Buscador */}
+                  <div className="flex-1 overflow-y-auto px-4 py-4">
+                    <div className="relative group">
+                      <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-lime-300 pointer-events-none" strokeWidth={1.75} />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => onSearchChange(e.target.value)}
+                        placeholder={
+                          currentTab === 'productos'
+                            ? 'Buscar café especial, aguacate hass, cacao, fertilizantes...'
+                            : 'Buscar empresas, cooperativas, ubicación o especialidad...'
+                        }
+                        className="w-full rounded-full border border-white/20 bg-white/10 py-3.5 pl-12 pr-11 text-sm text-white placeholder-stone-400 outline-none backdrop-blur-xl shadow-xl transition-all hover:bg-white/15 focus:border-lime-400 focus:bg-stone-900/80 focus:ring-4 focus:ring-lime-400/20"
+                        autoFocus
+                      />
+                      {searchQuery && (
+                        <button
+                          onClick={onClearSearch}
+                          className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-1 text-stone-400 hover:text-white hover:bg-white/20 transition-colors"
+                          aria-label="Limpiar búsqueda"
+                        >
+                          <X className="h-5 w-5" strokeWidth={2} />
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Sugerencias rápidas */}
+                    <div className="mt-6">
+                      <span className="block text-[11px] font-medium text-stone-400 mb-3">Populares:</span>
+                      <div className="flex flex-wrap gap-2">
+                        {popularKeywords.map((kw) => (
+                          <button
+                            key={kw}
+                            onClick={() => {
+                              onSearchChange(kw);
+                              if (currentTab !== 'productos') onTabChange('productos');
+                              closeSearchPanel();
+                            }}
+                            className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-stone-300 transition-all hover:border-lime-400/40 hover:bg-white/10 hover:text-white active:scale-95"
+                          >
+                            {kw}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Historial / sugerencias contextuales */}
+                    <div className="mt-8 pt-6 border-t border-white/10">
+                      <p className="text-xs text-stone-400 mb-3">También puedes buscar por:</p>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {[
+                          { label: 'Categoría', keywords: ['Café', 'Cacao', 'Frutas', 'Hortalizas', 'Lácteos', 'Insumos', 'Maquinaria'] },
+                          { label: 'Región', keywords: ['Huila', 'Antioquia', 'Valle', 'Boyacá', 'Cundinamarca', 'Tolima'] },
+                          { label: 'Certificación', keywords: ['Orgánico', 'Rainforest', 'GlobalG.A.P.', 'Fair Trade', 'ICA'] },
+                        ].map((group) => (
+                          <div key={group.label} className="bg-white/5 rounded-xl p-3">
+                            <p className="text-[11px] font-semibold text-stone-300/80 mb-2">{group.label}</p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {group.keywords.map((kw) => (
+                                <button
+                                  key={kw}
+                                  onClick={() => { onSearchChange(kw); closeSearchPanel(); }}
+                                  className="text-xs text-stone-300 hover:text-lime-300 transition-colors px-2 py-1 rounded bg-white/5 hover:bg-white/10"
+                                >
+                                  {kw}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </motion.aside>
+            </>
+          )}
+        </AnimatePresence>
+      )}
+
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Barra superior de micro-utilidades y botón de ocultar portada */}
         <div className="flex items-center justify-between gap-4 mb-5">
@@ -743,10 +865,22 @@ function MarketHeroHeader({
           </div>
 
           <div className="flex items-center gap-2">
-            <AnimatePresence initial={false}>
-              {!cartScrolled && <CartButton variant="inline" />}
-            </AnimatePresence>
             <ThemeToggle dark={dark} onToggle={onToggleDark} />
+            
+            {/* Botón de búsqueda (visible solo cuando heroCollapsed) */}
+            {heroCollapsed && (
+              <motion.button
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ type: 'spring', stiffness: 340, damping: 28 }}
+                onClick={() => setSearchPanelOpen(true)}
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-stone-300 backdrop-blur-md transition-all hover:bg-white/20 hover:text-white"
+                aria-label="Abrir búsqueda"
+              >
+                <Search className="h-5 w-5" strokeWidth={1.75} />
+              </motion.button>
+            )}
           </div>
         </div>
 
@@ -768,67 +902,69 @@ function MarketHeroHeader({
           </div>
         )}
 
-        {/* Segmented Pill Tabs Dock (Siempre visible) */}
-        <div className={`flex justify-center ${heroCollapsed ? 'mt-1' : 'mt-5'}`}>
-          <div className="inline-flex items-center p-1 rounded-full bg-white/10 backdrop-blur-xl border border-white/15 shadow-2xl shadow-black/30">
-            <button
-              onClick={() => onTabChange('productos')}
-              className={`flex items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition-all active:scale-95 ${
-                currentTab === 'productos'
-                  ? 'bg-agro-700 text-white shadow-lg shadow-agro-900/40 ring-1 ring-lime-400/30'
-                  : 'text-stone-300 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              <Package className="w-3.5 sm:w-4 h-3.5 sm:h-4" strokeWidth={1.75} />
-              <span>Productos</span>
-              <span className={`text-[10px] sm:text-[11px] px-1.5 py-0.2 rounded-full ${currentTab === 'productos' ? 'bg-white/20 text-white' : 'bg-white/10 text-stone-400'}`}>
-                {productsCount}
-              </span>
-            </button>
-
-            <button
-              onClick={() => onTabChange('empresas')}
-              className={`flex items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition-all active:scale-95 ${
-                currentTab === 'empresas'
-                  ? 'bg-agro-700 text-white shadow-lg shadow-agro-900/40 ring-1 ring-lime-400/30'
-                  : 'text-stone-300 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              <Building2 className="w-3.5 sm:w-4 h-3.5 sm:h-4" strokeWidth={1.75} />
-              <span>Directorio</span>
-              <span className={`text-[10px] sm:text-[11px] px-1.5 py-0.2 rounded-full ${currentTab === 'empresas' ? 'bg-white/20 text-white' : 'bg-white/10 text-stone-400'}`}>
-                {companiesCount}
-              </span>
-            </button>
-
-            <button
-              onClick={() => {
-                if (user) {
-                  onTabChange('vender');
-                } else {
-                  openAuth?.('login');
-                }
-              }}
-              className={`flex items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition-all active:scale-95 ${
-                currentTab === 'vender'
-                  ? 'bg-agro-700 text-white shadow-lg shadow-agro-900/40 ring-1 ring-lime-400/30'
-                  : 'text-amber-300 hover:text-amber-200 hover:bg-white/10'
-              }`}
-            >
-              <Tag className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-amber-300" strokeWidth={1.75} />
-              <span>Vender</span>
-              {!user && (
-                <span className="text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30">
-                  Pro
+        {/* Segmented Pill Tabs Dock (SOLO cuando NO está colapsado) */}
+        {!heroCollapsed && (
+          <div className="flex justify-center mt-5">
+            <div className="inline-flex items-center p-1 rounded-full bg-white/10 backdrop-blur-xl border border-white/15 shadow-2xl shadow-black/30">
+              <button
+                onClick={() => onTabChange('productos')}
+                className={`flex items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition-all active:scale-95 ${
+                  currentTab === 'productos'
+                    ? 'bg-agro-700 text-white shadow-lg shadow-agro-900/40 ring-1 ring-lime-400/30'
+                    : 'text-stone-300 hover:text-white hover:bg-white/10'
+                }`}
+              >
+                <Package className="w-3.5 sm:w-4 h-3.5 sm:h-4" strokeWidth={1.75} />
+                <span>Productos</span>
+                <span className={`text-[10px] sm:text-[11px] px-1.5 py-0.2 rounded-full ${currentTab === 'productos' ? 'bg-white/20 text-white' : 'bg-white/10 text-stone-400'}`}>
+                  {productsCount}
                 </span>
-              )}
-            </button>
-          </div>
-        </div>
+              </button>
 
-        {/* Buscador flotante en cápsula */}
-        {currentTab !== 'vender' && (
-          <div className={`max-w-2xl mx-auto ${heroCollapsed ? 'mt-3.5' : 'mt-5'}`}>
+              <button
+                onClick={() => onTabChange('empresas')}
+                className={`flex items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition-all active:scale-95 ${
+                  currentTab === 'empresas'
+                    ? 'bg-agro-700 text-white shadow-lg shadow-agro-900/40 ring-1 ring-lime-400/30'
+                    : 'text-stone-300 hover:text-white hover:bg-white/10'
+                }`}
+              >
+                <Building2 className="w-3.5 sm:w-4 h-3.5 sm:h-4" strokeWidth={1.75} />
+                <span>Directorio</span>
+                <span className={`text-[10px] sm:text-[11px] px-1.5 py-0.2 rounded-full ${currentTab === 'empresas' ? 'bg-white/20 text-white' : 'bg-white/10 text-stone-400'}`}>
+                  {companiesCount}
+                </span>
+              </button>
+
+              <button
+                onClick={() => {
+                  if (user) {
+                    onTabChange('vender');
+                  } else {
+                    openAuth?.('login');
+                  }
+                }}
+                className={`flex items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition-all active:scale-95 ${
+                  currentTab === 'vender'
+                    ? 'bg-agro-700 text-white shadow-lg shadow-agro-900/40 ring-1 ring-lime-400/30'
+                    : 'text-amber-300 hover:text-amber-200 hover:bg-white/10'
+                }`}
+              >
+                <Tag className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-amber-300" strokeWidth={1.75} />
+                <span>Vender</span>
+                {!user && (
+                  <span className="text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30">
+                    Pro
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Buscador flotante en cápsula (SOLO cuando NO está colapsado) */}
+        {!heroCollapsed && currentTab !== 'vender' && (
+          <div className="max-w-2xl mx-auto mt-5">
             <div className="relative group">
               <Search className="absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 h-4 sm:h-5 w-4 sm:w-5 text-lime-300 pointer-events-none transition-colors group-focus-within:text-lime-400" strokeWidth={1.75} />
               <input
@@ -854,27 +990,25 @@ function MarketHeroHeader({
             </div>
 
             {/* Sugerencias rápidas (solo en vista expandida) */}
-            {!heroCollapsed && (
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-xs text-stone-300/70">
-                <span className="text-[11px] font-medium text-stone-400 mr-1">Populares:</span>
-                {popularKeywords.map((kw) => (
-                  <button
-                    key={kw}
-                    onClick={() => {
-                      onSearchChange(kw);
-                      if (currentTab !== 'productos') onTabChange('productos');
-                    }}
-                    className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] text-stone-300 transition-all hover:border-lime-400/40 hover:bg-white/10 hover:text-white active:scale-95"
-                  >
-                    {kw}
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-xs text-stone-300/70">
+              <span className="text-[11px] font-medium text-stone-400 mr-1">Populares:</span>
+              {popularKeywords.map((kw) => (
+                <button
+                  key={kw}
+                  onClick={() => {
+                    onSearchChange(kw);
+                    if (currentTab !== 'productos') onTabChange('productos');
+                  }}
+                  className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] text-stone-300 transition-all hover:border-lime-400/40 hover:bg-white/10 hover:text-white active:scale-95"
+                >
+                  {kw}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
-        {/* Flecha de colapso — siempre visible, debajo de populares */}
+        {/* Flecha de colapso — siempre visible */}
         <div className="flex justify-center mt-5">
           <button
             type="button"
@@ -936,6 +1070,7 @@ export default function MarketplacePage() {
   const [discountProduct, setDiscountProduct] = useState(null);
   const [dark, setDark] = useState(false);
   const [cartScrolled, setCartScrolled] = useState(false);
+  const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const currentTab = activeTab === 'vender' && !user ? 'empresas' : activeTab;
 
   // Top 20 del ranking mensual (solo verificadas)
@@ -967,7 +1102,9 @@ export default function MarketplacePage() {
   }, [searchParams]);
 
   useEffect(() => {
-    const onScroll = () => setCartScrolled(window.scrollY > 240);
+    const onScroll = () => {
+      setCartScrolled(window.scrollY > 240);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -1001,13 +1138,24 @@ export default function MarketplacePage() {
         cartScrolled={cartScrolled}
         dark={dark}
         onToggleDark={() => setDark((v) => !v)}
-        productsCount={36}
+        productsCount={45}
         companiesCount={companies.length}
       />
 
-      <AnimatePresence>
-        {cartScrolled && <CartButton variant="floating" />}
-      </AnimatePresence>
+      {/* Botón flotante carrito (derecha) y menú filtros (izquierda) */}
+      <FloatingCartButton />
+      <FloatingFilterMenuWrapper
+        isOpen={filterMenuOpen}
+        onToggle={() => setFilterMenuOpen((v) => !v)}
+        category={productCategory}
+        onCategoryChange={setProductCategory}
+        sort={sortBy}
+        onSortChange={setSortBy}
+        hasActiveFilters={
+          productCategory !== 'Todos' ||
+          sortBy !== 'recomendados'
+        }
+      />
 
       {/* Tablero de precios */}
       <PriceTicker />
@@ -1025,8 +1173,44 @@ export default function MarketplacePage() {
             onSortChange={setSortBy}
           />
 
-          {/* ══ DESCUENTOS DE LA SEMANA (abajo de los productos) ═════════════ */}
+          {/* ══ DESCUENTOS DE LA SEMANA ══════════════════════════════════════════ */}
           <WeeklyDiscounts onSelect={setDiscountProduct} />
+
+          {/* ══ NUEVOS PRODUCTOS ═══════════════════════════════════════════════════ */}
+          <ProductSection
+            title="Nuevos productos"
+            subtitle="Lo último en llegar al catálogo"
+            filterFn={(p) => p.id >= 23}
+            linkHref="/empresas?tab=productos&sort=newest"
+            linkText="Ver novedades"
+          />
+
+          {/* ══ TENDENCIAS Y MÁS VENDIDOS ════════════════════════════════════════════ */}
+          <ProductSection
+            title="Tendencias y más vendidos"
+            subtitle="Productos con mayor rotación este mes"
+            filterFn={(p) => p.featured}
+            linkHref="/empresas?tab=productos&sort=popular"
+            linkText="Ver ranking"
+          />
+
+          {/* ══ LISTOS PARA EXPORTAR ═════════════════════════════════════════════════════ */}
+          <ProductSection
+            title="Listos para exportar"
+            subtitle="Con certificación y logística internacional"
+            filterFn={(p) => (p.tags || []).some((t) => t.toLowerCase().includes('export'))}
+            linkHref="/empresas?tab=productos&tag=exportacion"
+            linkText="Ver catálogo exportación"
+          />
+
+          {/* ══ ORGÁNICOS Y SOSTENIBLES ════════════════════════════════════════════════════ */}
+          <ProductSection
+            title="Orgánicos y sostenibles"
+            subtitle="Certificados orgánicos, biodinámicos y ecológicos"
+            filterFn={(p) => (p.tags || []).some((t) => ['orgánico', 'orgánica', 'sostenible', 'ecológico'].includes(t.toLowerCase()))}
+            linkHref="/empresas?tab=productos&tag=organico"
+            linkText="Ver productos eco"
+          />
         </>
       ) : (
         <>
