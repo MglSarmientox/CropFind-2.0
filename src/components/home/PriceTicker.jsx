@@ -73,7 +73,7 @@ export default function PriceTicker() {
 
   return (
     <div
-      className="ticker-root border-y border-agro-200/70 bg-agro-50/60"
+      className="ticker-root w-full border-y border-green-900/10 bg-green-50/85"
       aria-label="Tablero de precios del agro"
     >
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2 sm:px-6 lg:px-8">

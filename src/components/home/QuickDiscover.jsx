@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowRight, Search, Sparkles, TrendingUp } from 'lucide-react';
+import { ArrowRight, Search, TrendingUp } from 'lucide-react';
 import { categories } from '../../data/mockData';
 
 // Búsquedas que hoy son tendencia en el mercado. Al hacer clic se lanza la
@@ -32,20 +32,19 @@ export default function QuickDiscover() {
   };
 
   return (
-    <section aria-labelledby="discover-title" className="relative overflow-hidden bg-white py-12 sm:py-16">
+    <section
+      aria-labelledby="discover-title"
+      className="relative w-full overflow-hidden border-t border-green-900/10 bg-green-50/80 py-12 sm:py-16"
+    >
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_100%_0%,rgba(134,206,150,0.14)_0%,transparent_55%)]" />
 
       <div className="relative mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
           {/* Copy */}
           <div className="lg:col-span-5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-green-200 bg-green-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-green-800">
-              <Sparkles className="h-3.5 w-3.5" />
-              Explorador rápido
-            </span>
             <h2
               id="discover-title"
-              className="mt-3 font-display text-2xl font-bold tracking-[-0.02em] text-green-950 sm:text-3xl"
+              className="font-display text-2xl font-bold tracking-[-0.02em] text-green-950 sm:text-3xl"
             >
               Encuentra lo que tu negocio necesita
             </h2>

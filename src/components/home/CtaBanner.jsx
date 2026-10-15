@@ -37,7 +37,7 @@ export default function CtaBanner() {
     <section
       id="cta"
       aria-labelledby="cta-title"
-      className="relative overflow-hidden bg-gradient-to-br from-green-950 via-emerald-950 to-green-900 py-16 sm:py-20"
+      className="relative w-full overflow-hidden bg-gradient-to-br from-green-950 via-emerald-950 to-green-900 py-16 sm:py-20"
     >
       {/* Textura + luces de ambiente */}
       <div className="absolute inset-0 bg-[radial-gradient(#86ce96_0.7px,transparent_0.7px)] [background-size:26px_26px] opacity-[0.08]" />
@@ -48,7 +48,7 @@ export default function CtaBanner() {
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
           {/* Mensaje */}
           <div className="lg:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-lime-300/30 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-lime-200 backdrop-blur-md">
+            <span className="inline-flex items-center gap-2 rounded-full border border-lime-300/30 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-lime-200">
               <Sparkles className="h-3.5 w-3.5" />
               {isLogged ? 'Sesión activa' : 'Empieza gratis'}
             </span>
@@ -72,7 +72,7 @@ export default function CtaBanner() {
               {benefits.map(({ icon: Icon, text }) => (
                 <div
                   key={text}
-                  className="flex items-start gap-2.5 rounded-2xl border border-white/10 bg-white/[0.05] p-3.5 backdrop-blur-md"
+                  className="flex items-start gap-2.5 rounded-2xl border border-white/10 bg-white/10 p-3.5"
                 >
                   <Icon className="mt-0.5 h-4 w-4 flex-shrink-0 text-lime-300" />
                   <span className="text-xs leading-snug text-stone-200">{text}</span>
@@ -88,7 +88,7 @@ export default function CtaBanner() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.5, ease: 'easeOut' }}
-              className="rounded-3xl border border-white/15 bg-white/[0.07] p-6 shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-8"
+              className="rounded-3xl border border-white/15 bg-white/10 p-6 shadow-2xl shadow-black/30 sm:p-8"
             >
               <h3 className="font-display text-xl font-bold text-white">
                 {isLogged ? '¿Qué quieres hacer ahora?' : 'Crea tu cuenta gratis'}

@@ -36,7 +36,7 @@ export default function SocialProof() {
   return (
     <section
       aria-labelledby="social-proof-title"
-      className="relative overflow-hidden border-y border-agro-200/70 bg-agro-50/60 py-12 sm:py-16"
+      className="relative w-full overflow-hidden border-t border-green-900/10 bg-emerald-50/75 py-12 sm:py-16"
     >
       <div className="absolute inset-0 bg-[radial-gradient(#9ba398_0.7px,transparent_0.7px)] [background-size:26px_26px] opacity-[0.12]" />
 

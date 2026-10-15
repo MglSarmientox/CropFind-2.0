@@ -75,12 +75,12 @@ export default function HowItWorksModal({ open, onClose }) {
         type="button"
         aria-label="Cerrar"
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-stone-950/70 backdrop-blur-sm"
+        className="absolute inset-0 cursor-default bg-stone-950/70"
       />
 
       <div className="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-agro-200/70 bg-gradient-to-b from-stone-50 to-agro-50 shadow-2xl shadow-black/40">
         {/* Encabezado del banner */}
-        <div className="flex items-start justify-between gap-4 border-b border-agro-200/60 bg-white/70 px-6 py-5 backdrop-blur sm:px-8">
+        <div className="flex items-start justify-between gap-4 border-b border-agro-200/60 bg-white/70 px-6 py-5 sm:px-8">
           <div>
             <span className="inline-flex items-center rounded-full border border-agro-200 bg-agro-100/70 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-green-800">
               Cómo funciona
