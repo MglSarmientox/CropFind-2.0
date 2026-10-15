@@ -386,6 +386,47 @@ body {
   animation: pulse-accent 2s ease-in-out infinite;
 }
 
+/* ─────────────────────────────────────────────────────────────
+     FONDO AGRO — hojas que caen suavemente sobre el inicio.
+     El elemento exterior cae (leaf-drift) y el SVG interior
+     se mece (leaf-sway); al ser elementos distintos, las dos
+     transformaciones se componen sin pisarse.
+     ───────────────────────────────────────────────────────────── */
+@keyframes leaf-drift {
+  0% { transform: translate3d(0, -14vh, 0) rotate(0deg); }
+  100% { transform: translate3d(var(--leaf-drift, 60px), 114vh, 0) rotate(300deg); }
+}
+
+@keyframes leaf-sway {
+  0%, 100% { transform: translateX(-8px) rotate(-14deg); }
+  50% { transform: translateX(8px) rotate(14deg); }
+}
+
+.leaf-fall {
+  position: absolute;
+  top: 0;
+  will-change: transform;
+  animation: leaf-drift var(--leaf-duration, 20s) linear infinite;
+  animation-delay: var(--leaf-delay, 0s);
+}
+
+.leaf-sway {
+  display: block;
+  animation: leaf-sway var(--leaf-sway-duration, 4s) ease-in-out infinite;
+}
+
+/* Pausa las hojas cuando la pestaña queda en segundo plano (menos GPU en reposo). */
+.leaf-paused .leaf-fall,
+.leaf-paused .leaf-sway {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf-fall {
+    display: none;
+  }
+}
+
 /* Infinite carousel marquee */
 @keyframes marquee {
   from { transform: translateX(0); }
