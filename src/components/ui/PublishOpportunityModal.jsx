@@ -144,7 +144,7 @@ export default function PublishOpportunityModal({ open, onClose, onPublish, comp
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[170] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm" onClick={handleClose}>
+    <div className="fixed inset-0 z-[170] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60" onClick={handleClose}>
       <div
         className="bg-white w-full sm:rounded-3xl shadow-2xl max-w-6xl max-h-[96vh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}

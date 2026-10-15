@@ -39,7 +39,7 @@ export default function OpportunityDetailModal({ opp, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[160] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose}>
+    <div className="fixed inset-0 z-[160] flex items-center justify-center p-4 bg-black/60 animate-fade-in" onClick={onClose}>
       <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto animate-scale-in" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="relative bg-gradient-to-r from-green-900 via-green-800 to-emerald-900 px-6 py-6">

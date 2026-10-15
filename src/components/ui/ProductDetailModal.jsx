@@ -74,7 +74,7 @@ export default function ProductDetailModal({ product, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose}>
+    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 animate-fade-in" onClick={onClose}>
       <div className="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto animate-scale-in" onClick={(e) => e.stopPropagation()}>
         {/* ── IMAGEN + NAV INTEGRADO ── */}
         <div className="relative h-48 sm:h-56 bg-stone-100 overflow-hidden rounded-t-3xl">
@@ -89,13 +89,13 @@ export default function ProductDetailModal({ product, onClose }) {
           {/* Nav integrado en la imagen - gradiente suave */}
           <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-black/60 via-black/20 to-transparent px-4 pt-3 pb-8">
             <div className="flex items-center justify-between">
-              <button onClick={onClose} className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white hover:bg-white/30 transition-colors" aria-label="Cerrar">
+              <button onClick={onClose} className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-white hover:bg-white/30 transition-colors" aria-label="Cerrar">
                 <X className="w-4 h-4" />
               </button>
               <span className="flex-1 text-center text-white text-xs font-semibold drop-shadow-lg">
                 {product.category}
               </span>
-              <span className={`px-2.5 py-1 rounded-full text-[10px] font-semibold border backdrop-blur-md ${availabilityColor[product.availability] || 'text-stone-600 bg-white/80 border-stone-200'}`}>
+              <span className={`px-2.5 py-1 rounded-full text-[10px] font-semibold border ${availabilityColor[product.availability] || 'text-stone-600 bg-white/80 border-stone-200'}`}>
                 {product.availability}
               </span>
             </div>

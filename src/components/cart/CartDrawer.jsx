@@ -39,7 +39,7 @@ export default function CartDrawer({ open, onClose }) {
   return (
     <div className="fixed inset-0 z-[200]">
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-fade-in"
+        className="absolute inset-0 bg-black/50 animate-fade-in"
         onClick={onClose}
       />
       <aside className="absolute top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col animate-slide-in-right">

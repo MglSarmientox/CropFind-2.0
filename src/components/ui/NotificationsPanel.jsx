@@ -29,10 +29,10 @@ export default function NotificationsPanel({ open, notifications, onClose, onMar
   return createPortal(
     <>
       {/* Backdrop: cierra al tocar cualquier pantalla */}
-      <div className="fixed inset-0 z-[45] bg-green-950/25 backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
+      <div className="fixed inset-0 z-[45] bg-green-950/25" onClick={onClose} aria-hidden="true" />
 
       <div
-        className="fixed z-[46] inset-x-3 bottom-0 sm:mx-auto sm:max-w-md flex flex-col max-h-[80vh] overflow-hidden rounded-t-3xl border border-white/10 bg-green-950/95 shadow-2xl shadow-green-950/40 backdrop-blur-xl animate-fade-in-up
+        className="fixed z-[46] inset-x-3 bottom-0 sm:mx-auto sm:max-w-md flex flex-col max-h-[80vh] overflow-hidden rounded-t-3xl border border-white/10 bg-green-950/95 shadow-2xl shadow-green-950/40 animate-fade-in-up
                    lg:inset-x-auto lg:right-4 lg:top-[calc(var(--header-h)_+_0.5rem)] lg:bottom-auto lg:w-96 lg:max-h-[70vh] lg:rounded-3xl lg:animate-scale-in lg:origin-top-right"
         role="dialog"
         aria-label="Notificaciones"

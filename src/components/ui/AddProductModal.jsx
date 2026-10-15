@@ -164,7 +164,7 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
   };
 
   return (
-    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose}>
+    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 animate-fade-in" onClick={onClose}>
       <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto animate-scale-in" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className={`sticky top-0 z-10 px-5 py-4 flex items-center justify-between ${isEditing ? 'bg-stone-800' : 'bg-green-700'}`}>
