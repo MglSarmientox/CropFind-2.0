@@ -1,23 +1,21 @@
 import { ScrollReveal } from '../components/ui/animations/ScrollAnimations';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'motion/react';
 import HeroSection from '../components/home/HeroSection';
+import AgroBackdrop from '../components/home/AgroBackdrop';
 import PriceTicker from '../components/home/PriceTicker';
 import QuickDiscover from '../components/home/QuickDiscover';
 import SocialProof from '../components/home/SocialProof';
 import SeasonBanner from '../components/home/SeasonBanner';
+import AuctionSpotlight from '../components/home/AuctionSpotlight';
 import AgroImageCarousel from '../components/home/AgroImageCarousel';
 import CompanyLogoCarousel from '../components/home/CompanyLogoCarousel';
 import CtaBanner from '../components/home/CtaBanner';
 import Footer from '../components/layout/Footer';
 import {
   ArrowRight,
-  Bell,
   CheckCircle2,
-  Coffee,
   Sparkles,
-  TrendingUp,
   Truck,
 } from 'lucide-react';
 
@@ -51,7 +49,7 @@ function LogisticsCalculatorSection() {
   const finalCost = isRefrigerated ? Math.round(baseCost * 1.25) : baseCost;
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-earth-50 via-stone-50 to-green-50 py-20">
+    <section className="relative w-full overflow-hidden border-t border-green-900/10 bg-gradient-to-br from-earth-50/85 via-stone-50/80 to-green-50/85 py-20">
       {/* Fondo cálido con texturas */}
       <div className="absolute inset-0 bg-[radial-gradient(#d0a271_0.75px,transparent_0.75px)] [background-size:24px_24px] opacity-20" />
       <div className="absolute -top-32 right-0 h-96 w-96 rounded-full bg-yellow-300/40 blur-[120px]" />
@@ -189,62 +187,10 @@ function LogisticsCalculatorSection() {
 // ── CTA BANNER ───────────────────────────────────────────────
 // Vive en components/home/CtaBanner.jsx y se adapta a la sesión del usuario.
 
-const cropfindUpdates = [
-  { date: 'Hoy', title: 'Nueva empresa del sector café se registró en CropFind', text: 'CafeSur Colombia ya tiene tienda y productos disponibles para compradores.', icon: Coffee, color: 'bg-earth-100 text-earth-700', action: 'Ver empresa', path: '/empresa/cafesur-colombia' },
-  { date: 'Ayer', title: 'Más proveedores verificados en frutas y hortalizas', text: 'Nuevas empresas se suman al directorio comercial agroindustrial.', icon: Bell, color: 'bg-green-100 text-green-700', action: 'Explorar frutas', path: '/empresas?sector=Frutas' },
-  { date: 'Esta semana', title: 'Mejoramos la búsqueda del CropFind Market', text: 'Encuentra empresas por sector, ciudad y productos con mayor facilidad.', icon: TrendingUp, color: 'bg-yellow-100 text-yellow-700', action: 'Ir al Market', path: '/empresas' },
-];
-
-function CropFindUpdatesSection() {
-  const navigate = useNavigate();
-  return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-amber-50 via-orange-50 to-earth-100/70 py-16 sm:py-20" aria-labelledby="cropfind-updates-title">
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(#d9b180_0.7px,transparent_0.7px)] [background-size:26px_26px] opacity-20" aria-hidden="true" />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
-          className="mb-8"
-        >
-          <h2 id="cropfind-updates-title" className="text-2xl font-bold text-green-950 sm:text-3xl" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Últimas novedades</h2>
-          <p className="mt-1 text-sm text-stone-500">Lo nuevo que está ocurriendo dentro de nuestra comunidad.</p>
-        </motion.div>
-        <div className="grid gap-4 md:grid-cols-3">
-          {cropfindUpdates.map(({ date, title, text, icon: Icon, color, action, path }, i) => (
-            <motion.article
-              key={title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.5, ease: 'easeOut', delay: i * 0.08 }}
-              className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition-colors hover:border-green-300 hover:shadow-md"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${color}`}><Icon className="h-5 w-5" /></div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400">{date}</span>
-              </div>
-              <h3 className="mt-4 font-bold leading-snug text-green-950">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-stone-500">{text}</p>
-              <motion.button
-                onClick={() => navigate(path)}
-                whileHover={{ x: 3 }}
-                className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-green-700"
-              >
-                {action}<ArrowRight className="h-3.5 w-3.5" />
-              </motion.button>
-            </motion.article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function HomePage() {
   return (
-    <main>
+    <main className="relative">
+      <AgroBackdrop />
       <HeroSection />
       <ScrollReveal direction="up"><PriceTicker /></ScrollReveal>
       <QuickDiscover />
@@ -252,8 +198,8 @@ export default function HomePage() {
       <ScrollReveal direction="right" delay={3}><CompanyLogoCarousel /></ScrollReveal>
       <SocialProof />
       <SeasonBanner />
+      <ScrollReveal direction="up" delay={3}><AuctionSpotlight /></ScrollReveal>
       <ScrollReveal direction="up" delay={4}><LogisticsCalculatorSection /></ScrollReveal>
-      <CropFindUpdatesSection />
       <CtaBanner />
       <ScrollReveal direction="up" delay={12}><Footer /></ScrollReveal>
     </main>
