@@ -2,10 +2,10 @@ import { useState, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  MapPin, Package, ShieldCheck, Phone, Search, Mail, Star, Award, Users,
-  ChevronRight, Globe, Calendar, Building2, Tag, Heart, Eye,
+  MapPin, Package, ShieldCheck, Phone, Search, Mail, Star, Users,
+  Globe, Calendar, Building2, Tag, Heart, Eye,
   X, Clock, Trophy,
-  ArrowRight, Truck, CheckCircle2,
+  ArrowRight, Truck, CheckCircle2, TrendingUp, Sprout, Handshake, FlaskConical,
 } from 'lucide-react';
 import { useFollow } from '../context/FollowContext';
 import { useAuth } from '../context/AuthContext';
@@ -13,8 +13,16 @@ import { companies, products } from '../data/mockData';
 import VerificationBadge from '../components/ui/VerificationBadge';
 import FeaturedBadge from '../components/ui/FeaturedBadge';
 import RecognitionsGrid from '../components/ui/RecognitionsGrid';
+import OperationalCapacity from '../components/store/OperationalCapacity';
+import CertificationsPanel from '../components/store/CertificationsPanel';
+import PriceTransparencyPanel from '../components/store/PriceTransparencyPanel';
+import ReputationPanel from '../components/store/ReputationPanel';
+import LogisticsPanel from '../components/store/LogisticsPanel';
+import SampleRequestModal from '../components/store/SampleRequestModal';
+import SampleRequestsPanel from '../components/store/SampleRequestsPanel';
 import { buildRecognitions, getShowRecognitions } from '../utils/recognitions';
 import { buildMonthlyRanking, buildProductMonthlyRanking } from '../utils/monthlyRanking';
+import { buildCompanyProfile, buildSeedSampleRequests, SAMPLE_STATUS_FLOW } from '../data/companyProfile';
 import ProductDetailModal from '../components/ui/ProductDetailModal';
 import SafeImage from '../components/ui/SafeImage';
 
@@ -23,74 +31,114 @@ const normalize = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036
 
 const tabs = [
   { id: 'catalog', label: 'Productos' },
-  { id: 'about', label: 'Acerca de la Empresa' },
-  { id: 'certifications', label: 'Certificaciones y Contacto' },
+  { id: 'about', label: 'Nosotros' },
+  { id: 'certifications', label: 'Certificaciones' },
+  { id: 'transparency', label: 'Transparencia' },
+  { id: 'samples', label: 'Muestras' },
+  { id: 'reputation', label: 'Reputación' },
+  { id: 'logistics', label: 'Logística' },
   { id: 'recognitions', label: 'Reconocimientos' },
 ];
 
-// ── ABOUT TAB ──────────────────────────────────────────────
-function AboutTab({ company }) {
+const BADGE_STYLES = {
+  green: 'bg-green-50 text-green-700 border-green-200',
+  amber: 'bg-amber-50 text-amber-700 border-amber-200',
+  emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  blue: 'bg-blue-50 text-blue-700 border-blue-200',
+};
+const BADGE_ICONS = { shield: ShieldCheck, trending: TrendingUp, sprout: Sprout, globe: Globe };
+
+function ProfileStatusBadge({ badge }) {
+  const Icon = BADGE_ICONS[badge.icon] || ShieldCheck;
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      {/* Main description */}
-      <div className="lg:col-span-2 space-y-6">
-        <div className="bg-white rounded-2xl border border-stone-100 p-6 shadow-sm">
-          <h3 className="font-bold text-stone-800 text-base mb-3 flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-green-600" />
-            Nuestra Historia
-          </h3>
-          <p className="text-stone-600 text-sm leading-relaxed">{company.about}</p>
-        </div>
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${BADGE_STYLES[badge.tone] || BADGE_STYLES.green}`}>
+      <Icon className="h-3.5 w-3.5" />
+      {badge.label}
+    </span>
+  );
+}
 
-        {/* Key info grid */}
-        <div className="grid grid-cols-2 gap-4">
-          {[
-            { icon: Calendar, label: 'Fundada en', value: company.founded },
-            { icon: Users, label: 'Empleados', value: company.employees },
-            { icon: MapPin, label: 'Ubicación', value: company.location },
-            { icon: Tag, label: 'Sector', value: company.sector },
-          ].map(({ icon: Icon, label, value }) => (
-            <div key={label} className="bg-white rounded-xl border border-stone-100 p-4 shadow-sm flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-green-50 flex items-center justify-center flex-shrink-0">
-                <Icon className="w-4.5 h-4.5 text-green-600" />
-              </div>
-              <div>
-                <div className="text-stone-400 text-[10px] uppercase tracking-wide font-medium">{label}</div>
-                <div className="text-stone-800 font-semibold text-sm">{value}</div>
-              </div>
-            </div>
-          ))}
-        </div>
+function SectionTitle({ icon: Icon, title, subtitle }) {
+  return (
+    <div className="mb-4 flex items-center gap-2">
+      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-green-50 text-green-700">
+        <Icon className="h-4.5 w-4.5" />
       </div>
+      <div>
+        <h3 className="text-base font-bold text-stone-800">{title}</h3>
+        {subtitle && <p className="text-xs text-stone-400">{subtitle}</p>}
+      </div>
+    </div>
+  );
+}
 
-      {/* Stats sidebar */}
-      <div className="space-y-4">
-        <div className="bg-gradient-to-br from-green-700 to-green-900 rounded-2xl p-5 text-white shadow-lg">
-          <h4 className="font-semibold text-green-100 text-sm mb-4">Estadísticas del Local</h4>
-          <div className="space-y-4">
-            <div>
-              <div className="text-3xl font-bold" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{company.stats.rating}</div>
-              <div className="flex items-center gap-1 mt-0.5">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className={`w-3.5 h-3.5 ${i < Math.floor(company.stats.rating) ? 'text-amber-300 fill-amber-300' : 'text-green-600'}`} />
-                ))}
-                <span className="text-green-300 text-xs ml-1">Calificación</span>
+// ── ABOUT TAB ──────────────────────────────────────────────
+function AboutTab({ company, profile }) {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Main description */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-white rounded-2xl border border-stone-100 p-6 shadow-sm">
+            <SectionTitle icon={Building2} title="Sobre Nosotros" subtitle="Historia y quiénes somos." />
+            <p className="text-stone-600 text-sm leading-relaxed">{company.about}</p>
+            <p className="mt-3 text-stone-500 text-sm leading-relaxed">{company.description}</p>
+          </div>
+
+          {/* Key info grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            {[
+              { icon: Handshake, label: 'Representante legal', value: profile.representative },
+              { icon: Calendar, label: 'Fundada en', value: company.founded },
+              { icon: Trophy, label: 'Antigüedad', value: `${profile.yearsActive} años` },
+              { icon: MapPin, label: 'Ubicación', value: `${profile.city}${profile.department ? `, ${profile.department}` : ''}` },
+              { icon: Users, label: 'Empleados', value: company.employees },
+              { icon: Tag, label: 'Sector', value: company.sector },
+            ].map(({ icon: Icon, label, value }) => (
+              <div key={label} className="bg-white rounded-xl border border-stone-100 p-4 shadow-sm flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-green-50 flex items-center justify-center flex-shrink-0">
+                  <Icon className="w-4.5 h-4.5 text-green-600" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-stone-400 text-[10px] uppercase tracking-wide font-medium">{label}</div>
+                  <div className="text-stone-800 font-semibold text-sm truncate">{value}</div>
+                </div>
               </div>
-            </div>
-            <div className="border-t border-green-600/40 pt-4 grid grid-cols-2 gap-4">
+            ))}
+          </div>
+        </div>
+
+        {/* Stats sidebar */}
+        <div className="space-y-4">
+          <div className="bg-gradient-to-br from-green-700 to-green-900 rounded-2xl p-5 text-white shadow-lg">
+            <h4 className="font-semibold text-green-100 text-sm mb-4">Estadísticas del Local</h4>
+            <div className="space-y-4">
               <div>
-                <div className="text-2xl font-bold">{company.stats.products}</div>
-                <div className="text-green-300 text-xs">Productos</div>
+                <div className="text-3xl font-bold" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{company.stats.rating}</div>
+                <div className="flex items-center gap-1 mt-0.5">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className={`w-3.5 h-3.5 ${i < Math.floor(company.stats.rating) ? 'text-amber-300 fill-amber-300' : 'text-green-600'}`} />
+                  ))}
+                  <span className="text-green-300 text-xs ml-1">Calificación</span>
+                </div>
               </div>
-              <div>
-                <div className="text-2xl font-bold">{company.stats.sales}</div>
-                <div className="text-green-300 text-xs">Ventas</div>
+              <div className="border-t border-green-600/40 pt-4 grid grid-cols-2 gap-4">
+                <div>
+                  <div className="text-2xl font-bold">{company.stats.products}</div>
+                  <div className="text-green-300 text-xs">Productos</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-bold">{company.stats.sales}</div>
+                  <div className="text-green-300 text-xs">Ventas</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-
       </div>
+
+      {/* Módulo 1: Capacidad Operativa */}
+      <OperationalCapacity metrics={profile.capacity} />
     </div>
   );
 }
@@ -541,35 +589,16 @@ function CatalogTab({ companyProducts }) {
 }
 
 // ── CERTIFICATIONS TAB ─────────────────────────────────────
-function CertificationsTab({ company }) {
+function CertificationsTab({ company, profile }) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* Certifications */}
-      <div className="bg-white rounded-2xl border border-stone-100 p-6 shadow-sm">
-        <h3 className="font-bold text-stone-800 text-base mb-4 flex items-center gap-2">
-          <Award className="w-5 h-5 text-green-600" />
-          Certificaciones
-        </h3>
-        <div className="space-y-3">
-          {company.certifications.map((cert) => (
-            <div key={cert} className="flex items-center gap-3 p-3 rounded-xl bg-green-50 border border-green-100">
-              <div className="w-8 h-8 rounded-lg bg-green-600 flex items-center justify-center flex-shrink-0">
-                <ShieldCheck className="w-4 h-4 text-white" strokeWidth={2.5} />
-              </div>
-              <span className="font-semibold text-green-800 text-sm">{cert}</span>
-              <ChevronRight className="w-4 h-4 text-green-400 ml-auto" />
-            </div>
-          ))}
-        </div>
-      </div>
+    <div className="space-y-6">
+      {/* Módulo 2: Certificaciones e Inocuidad */}
+      <CertificationsPanel companyName={company.name} certifications={profile.certifications} />
 
       {/* Contact info */}
       <div className="bg-white rounded-2xl border border-stone-100 p-6 shadow-sm">
-        <h3 className="font-bold text-stone-800 text-base mb-4 flex items-center gap-2">
-          <Phone className="w-5 h-5 text-green-600" />
-          Información de Contacto
-        </h3>
-        <div className="space-y-4">
+        <SectionTitle icon={Phone} title="Información de Contacto" subtitle="Canales comerciales de la empresa." />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="flex items-center gap-3 p-3 rounded-xl hover:bg-stone-50 transition-colors cursor-pointer">
             <div className="w-9 h-9 rounded-lg bg-green-100 flex items-center justify-center">
               <Mail className="w-4.5 h-4.5 text-green-700" />
@@ -640,7 +669,15 @@ export default function StorePage() {
   const { slug } = useParams();
   const { isFollowing, toggleFollow } = useFollow();
   const { user, openAuth } = useAuth();
+
+  const company = useMemo(() => companies.find((c) => c.slug === slug || String(c.id) === slug), [slug]);
+  const companyProducts = useMemo(() => (company ? products.filter((p) => p.companyId === company.id) : []), [company]);
+  const profile = useMemo(() => buildCompanyProfile(company, companyProducts), [company, companyProducts]);
+
   const [activeTab, setActiveTab] = useState('catalog');
+  const [sampleOpen, setSampleOpen] = useState(false);
+  const [sampleView, setSampleView] = useState('comprador');
+  const [sampleRequests, setSampleRequests] = useState(() => (company ? buildSeedSampleRequests(company, companyProducts) : []));
 
   // Empresas entre las mejores del mes → insignia "Destacada del mes".
   const topIds = useMemo(() => new Set(buildMonthlyRanking(companies).slice(0, 6).map((r) => r.company.id)), []);
@@ -648,15 +685,32 @@ export default function StorePage() {
   // Ranking mensual de productos: todas las empresas compiten cada mes.
   const productRanking = useMemo(() => buildProductMonthlyRanking(products, new Date(), companies), []);
 
-  const company = companies.find(c => c.slug === slug || String(c.id) === slug);
-  const companyProducts = company ? products.filter((p) => p.companyId === company.id) : [];
-
   // Productos de esta empresa que ganaron el ranking mensual → "destacados del mes".
   const featuredCompanyProducts = company
     ? productRanking.filter((r) => r.product.companyId === company.id).map((r) => r.product)
     : [];
   const featuredProductIds = new Set(featuredCompanyProducts.map((p) => p.id));
   const hasFeaturedProducts = featuredProductIds.size > 0;
+
+  const handleSampleSubmit = (req) => {
+    setSampleRequests((prev) => [{ id: `req-${Date.now()}`, status: 'pendiente', date: 'Ahora', ...req }, ...prev]);
+    setSampleView('comprador');
+    setActiveTab('samples');
+  };
+
+  const advanceSample = (id) => {
+    setSampleRequests((prev) => prev.map((r) => {
+      if (r.id !== id) return r;
+      const idx = SAMPLE_STATUS_FLOW.findIndex((s) => s.id === r.status);
+      const next = SAMPLE_STATUS_FLOW[Math.min(idx + 1, SAMPLE_STATUS_FLOW.length - 1)];
+      return { ...r, status: next.id };
+    }));
+  };
+
+  const openSample = () => {
+    if (!user) { openAuth('login'); return; }
+    setSampleOpen(true);
+  };
 
   if (!company) {
     return (
@@ -725,20 +779,35 @@ export default function StorePage() {
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 text-sm text-stone-500 mb-4">
+                {/* Badges de estatus */}
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {profile.statusBadges.map((badge) => (
+                    <ProfileStatusBadge key={badge.id} badge={badge} />
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4 text-sm text-stone-500 mb-1">
                   <span className="flex items-center gap-1.5">
                     <Tag className="w-4 h-4 text-green-500" />
                     {company.sector}
                   </span>
                   <span className="flex items-center gap-1.5">
                     <MapPin className="w-4 h-4 text-amber-500" />
-                    {company.location}
+                    {profile.city}{profile.department ? `, ${profile.department}` : ''}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <Trophy className="w-4 h-4 text-yellow-500" />
+                    {profile.yearsActive} años de trayectoria
                   </span>
                   <span className="flex items-center gap-1.5">
                     <Package className="w-4 h-4 text-blue-500" />
                     {company.stats.products} productos
                   </span>
                 </div>
+                <p className="text-xs text-stone-400 mb-4">
+                  Representante legal: <b className="font-semibold text-stone-600">{profile.representative}</b>
+                  {' · '}Razón social: <b className="font-semibold text-stone-600">{profile.legalName}</b>
+                </p>
 
                 <p className="text-stone-500 text-sm leading-relaxed line-clamp-2 mb-4 max-w-2xl">
                   {company.description}
@@ -748,6 +817,7 @@ export default function StorePage() {
                 <div className="flex flex-wrap gap-3">
                   <button
                     onClick={() => toggleFollow(company.name, company.slug)}
+                    aria-pressed={isFollowing(company.slug)}
                     className={`flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-sm transition-all border-2 ${
                       isFollowing(company.slug)
                         ? 'border-green-100 bg-green-50 text-green-700 hover:bg-green-100'
@@ -755,16 +825,23 @@ export default function StorePage() {
                     }`}
                   >
                     <Heart className={`w-4 h-4 ${isFollowing(company.slug) ? 'fill-current' : ''}`} />
-                    {isFollowing(company.slug) ? 'Siguiendo' : 'Seguir'}
+                    {isFollowing(company.slug) ? 'Siguiendo' : 'Seguir Tienda'}
                   </button>
+
                   <button
-                    onClick={() => {
-                      if (!user) { openAuth('login'); return; }
-                    }}
+                    onClick={() => { if (!user) { openAuth('login'); return; } }}
                     className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-green-700 hover:bg-green-600 text-white font-semibold text-sm transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg shadow-green-900/20"
                   >
-                    <Package className="w-4 h-4" />
-                    Contactar
+                    <Handshake className="w-4 h-4" />
+                    Contactar / Cotizar
+                  </button>
+
+                  <button
+                    onClick={openSample}
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-semibold text-sm transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg shadow-amber-900/20"
+                  >
+                    <FlaskConical className="w-4 h-4" />
+                    Solicitar Muestra
                   </button>
 
                   {company.whatsapp && (
@@ -775,7 +852,7 @@ export default function StorePage() {
                       className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20B555] text-white font-semibold text-sm transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg shadow-green-900/20"
                     >
                       <Phone className="w-4 h-4" />
-                      WhatsApp Empresarial
+                      WhatsApp
                     </a>
                   )}
 
@@ -812,13 +889,36 @@ export default function StorePage() {
 
           {/* Tab content */}
           <div className="p-5 sm:p-6">
-            {activeTab === 'about' && <AboutTab company={company} />}
+            {activeTab === 'about' && <AboutTab company={company} profile={profile} />}
             {activeTab === 'catalog' && <CatalogTab companyProducts={companyProducts} />}
-            {activeTab === 'certifications' && <CertificationsTab company={company} />}
+            {activeTab === 'certifications' && <CertificationsTab company={company} profile={profile} />}
+            {activeTab === 'transparency' && <PriceTransparencyPanel transparency={profile.transparency} />}
+            {activeTab === 'samples' && (
+              <SampleRequestsPanel
+                requests={sampleRequests}
+                view={sampleView}
+                onViewChange={setSampleView}
+                onAdvance={advanceSample}
+                onRequest={openSample}
+                canRequest
+              />
+            )}
+            {activeTab === 'reputation' && <ReputationPanel reputation={profile.reputation} />}
+            {activeTab === 'logistics' && <LogisticsPanel logistics={profile.logistics} />}
             {activeTab === 'recognitions' && showRecognitions && <RecognitionsTab company={company} />}
           </div>
         </div>
       </div>
+
+      {sampleOpen && (
+        <SampleRequestModal
+          company={company}
+          products={companyProducts}
+          samples={profile.samples}
+          onSubmit={handleSampleSubmit}
+          onClose={() => setSampleOpen(false)}
+        />
+      )}
     </main>
   );
 }
