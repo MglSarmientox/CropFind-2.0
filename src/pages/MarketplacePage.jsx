@@ -2,10 +2,10 @@ import { useMemo, useState, useEffect, memo } from 'react';
 import { createPortal } from 'react-dom';
 import {
   X, MapPin, ShieldCheck, Trophy, Star,
-  ChevronRight, ChevronDown, ChevronUp, Store, Building2, ListOrdered,
+  ChevronRight, Store, Building2, ListOrdered,
   Crown, Medal, Award, Tag,
   Grid3X3, List,
-  Package, Search, Sparkles, CheckCircle2,
+  Package, Search,
 } from 'lucide-react';
 import { companies, products } from '../data/mockData';
 import VerificationBadge from '../components/ui/VerificationBadge';
@@ -15,13 +15,12 @@ import { buildMonthlyRanking } from '../utils/monthlyRanking';
 import ProductMarketSection from '../components/market/ProductMarketSection';
 import WeeklyDiscounts from '../components/market/WeeklyDiscounts';
 import ProductSection from '../components/market/ProductSection';
-import FloatingCartButton from '../components/cart/FloatingCartButton';
+import CartButton from '../components/cart/CartButton';
 import FloatingFilterMenuWrapper from '../components/market/FloatingFilterMenu';
 import PriceTicker from '../components/home/PriceTicker';
 import ProductDetailModal from '../components/ui/ProductDetailModal';
 import { useAuth } from '../context/AuthContext';
 import SellSection from '../components/market/SellSection';
-import { AnimatePresence, motion } from 'motion/react';
 import ThemeToggle from '../components/ui/ThemeToggle';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -77,7 +76,7 @@ const PodiumCard = memo(function PodiumCard({ row }) {
 
   return (
     <div
-      className={`group relative flex h-full cursor-pointer flex-col items-center rounded-[2rem] border bg-white/80 dark:bg-stone-900/80 backdrop-blur-xl p-6 sm:p-7 pt-9 shadow-lg transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl ${cfg.cardClass} ${cfg.lift}`}
+      className={`group relative flex h-full cursor-pointer flex-col items-center rounded-[2rem] border bg-white/80 dark:bg-stone-900/80 p-6 sm:p-7 pt-9 shadow-lg transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl ${cfg.cardClass} ${cfg.lift}`}
       style={{ order: cfg.order }}
       onClick={() => navigate(`/empresa/${c.slug}`)}
     >
@@ -193,7 +192,7 @@ const LocalStoreCard = memo(function LocalStoreCard({ company }) {
   return (
     <div
       onClick={() => navigate(`/empresa/${company.slug}`)}
-      className="group relative flex cursor-pointer items-start gap-4 rounded-2xl border border-stone-200/70 bg-white/80 p-5 shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-green-300/60 hover:shadow-lg dark:border-white/10 dark:bg-stone-900/80"
+      className="group relative flex cursor-pointer items-start gap-4 rounded-2xl border border-stone-200/70 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-green-300/60 hover:shadow-lg dark:border-white/10 dark:bg-stone-900"
     >
       {/* Logo */}
       <div
@@ -310,7 +309,7 @@ const CompanyDirectoryCard = memo(function CompanyDirectoryCard({ company }) {
   return (
     <div
       onClick={() => navigate(`/empresa/${company.slug}`)}
-      className="group relative cursor-pointer overflow-hidden rounded-[2rem] border border-stone-200/80 bg-white/80 dark:border-white/10 dark:bg-stone-900/80 shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-green-300/60 hover:shadow-2xl"
+      className="group relative cursor-pointer overflow-hidden rounded-[2rem] border border-stone-200/80 bg-white dark:border-white/10 dark:bg-stone-900 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-green-300/60 hover:shadow-2xl"
     >
       {/* Cover con degradado atmosférico */}
       <div className={`h-28 bg-gradient-to-r ${company.coverColor} relative rounded-t-[2rem] overflow-hidden`}>
@@ -409,7 +408,7 @@ const CompanyListRow = memo(function CompanyListRow({ company }) {
   return (
     <div
       onClick={() => navigate(`/empresa/${company.slug}`)}
-      className="group flex cursor-pointer items-center gap-5 rounded-2xl border border-stone-200/70 bg-white/80 p-5 shadow-sm backdrop-blur-xl transition-all duration-300 hover:border-green-300/60 hover:shadow-lg dark:border-white/10 dark:bg-stone-900/80"
+      className="group flex cursor-pointer items-center gap-5 rounded-2xl border border-stone-200/70 bg-white p-5 shadow-sm transition-all duration-300 hover:border-green-300/60 hover:shadow-lg dark:border-white/10 dark:bg-stone-900"
     >
       <div
         className="w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center text-2xl flex-shrink-0 bg-white shadow-sm"
@@ -707,349 +706,129 @@ function MarketHeroHeader({
   productsCount = 36,
   companiesCount = 24,
 }) {
-  const [heroCollapsed, setHeroCollapsed] = useState(false);
-  const [searchPanelOpen, setSearchPanelOpen] = useState(false);
-  const popularKeywords = ['Café Especial', 'Aguacate Hass', 'Cacao Fino', 'Fertilizantes', 'Frutas', 'Lácteos'];
+  const tabs = [
+    { id: 'productos', label: 'Productos', icon: Package, count: productsCount },
+    { id: 'empresas', label: 'Empresas', icon: Building2, count: companiesCount },
+    { id: 'vender', label: 'Vender', icon: Tag, pro: !user },
+  ];
 
-  // Cierra el panel de búsqueda al hacer click fuera o al cambiar de tab
-  const closeSearchPanel = () => setSearchPanelOpen(false);
+  const handleTab = (id) => {
+    if (id === 'vender' && !user) {
+      openAuth?.('login');
+      return;
+    }
+    onTabChange(id);
+  };
+
+  // Palabra y título que cambian según la pestaña activa
+  const ghostWord = currentTab === 'empresas' ? 'Empresas' : currentTab === 'vender' ? 'Vender' : 'Mercado';
+  const heading =
+    currentTab === 'empresas'
+      ? { main: 'Directorio de', accent: 'Empresas' }
+      : currentTab === 'vender'
+        ? { main: 'Vende en', accent: 'CropFind' }
+        : { main: 'Mercado Digital', accent: 'Agroindustrial' };
 
   return (
-    <section className={`relative overflow-hidden bg-gradient-to-b from-[#07170E] via-[#0B2114] to-[#08170D] transition-all duration-300 text-white border-b border-white/5 ${
-      heroCollapsed
-        ? 'pt-[calc(var(--header-h)_+_1.25rem)] pb-4 sm:pt-[calc(var(--header-h)_+_1.5rem)] sm:pb-5'
-        : 'pt-[calc(var(--header-h)_+_1.75rem)] pb-7 sm:pt-[calc(var(--header-h)_+_2.25rem)] sm:pb-9'
-    }`}>
-      {/* Luces y auras atmosféricas de fondo */}
+    <section className="relative overflow-hidden border-b border-white/5 bg-gradient-to-b from-[#07170E] via-[#0B2114] to-[#08170D] pt-[calc(var(--header-h)_+_1.25rem)] pb-5 text-white sm:pt-[calc(var(--header-h)_+_1.5rem)] sm:pb-6">
+      {/* Luces atmosféricas con gradientes radiales */}
       <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute -top-36 left-1/2 -translate-x-1/2 h-[34rem] w-[46rem] rounded-full bg-gradient-to-b from-green-500/20 via-emerald-600/10 to-transparent blur-[120px]" />
-        <div className="absolute top-1/4 -right-36 h-[24rem] w-[24rem] rounded-full bg-amber-400/10 blur-[100px]" />
-        <div className="absolute bottom-0 -left-20 h-[26rem] w-[26rem] rounded-full bg-lime-400/10 blur-[110px]" />
-        <div className="absolute inset-0 opacity-[0.04] bg-[radial-gradient(circle,rgba(255,255,255,0.8)_1px,transparent_1px)] [background-size:24px_24px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_-10%,rgba(34,197,94,0.22),transparent_55%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_88%_25%,rgba(212,160,74,0.14),transparent_45%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_8%_100%,rgba(144,192,70,0.14),transparent_45%)]" />
       </div>
 
-      {/* Tipografía monumental fantasma de fondo (solo en vista expandida) */}
-      {!heroCollapsed && (
-        <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center select-none overflow-hidden opacity-[0.03] dark:opacity-[0.05]" aria-hidden="true">
-          <span className="text-[12vw] font-black tracking-tight whitespace-nowrap text-white font-display">
-            MERCADO AGRO
-          </span>
-        </div>
-      )}
-
-      {/* Panel de búsqueda deslizable desde la izquierda (visible solo cuando heroCollapsed) */}
-      {heroCollapsed && (
-        <AnimatePresence>
-          {searchPanelOpen && (
-            <>
-              <motion.div
-                key="search-backdrop"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={closeSearchPanel}
-                className="fixed inset-0 z-[90] bg-black/40 backdrop-blur-sm"
-              />
-              <motion.aside
-                key="search-panel"
-                initial={{ x: '-100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '-100%' }}
-                transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-                className="fixed inset-y-0 left-0 z-[100] w-full max-w-[360px] sm:max-w-[420px] bg-gradient-to-b from-[#07170E] via-[#0B2114] to-[#08170D] border-r border-white/5 shadow-2xl shadow-black/50"
-              >
-                <div className="flex flex-col h-full">
-                  {/* Header del panel */}
-                  <div className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-4">
-                    <h3 className="font-display text-xl font-bold text-white" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                      Buscar
-                    </h3>
-                    <button
-                      onClick={closeSearchPanel}
-                      className="flex-shrink-0 rounded-lg p-2 text-stone-400 transition-colors hover:text-white hover:bg-white/10"
-                      aria-label="Cerrar búsqueda"
-                    >
-                      <X className="h-5 w-5" />
-                    </button>
-                  </div>
-
-                  {/* Buscador */}
-                  <div className="flex-1 overflow-y-auto px-4 py-4">
-                    <div className="relative group">
-                      <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-lime-300 pointer-events-none" strokeWidth={1.75} />
-                      <input
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => onSearchChange(e.target.value)}
-                        placeholder={
-                          currentTab === 'productos'
-                            ? 'Buscar café especial, aguacate hass, cacao, fertilizantes...'
-                            : 'Buscar empresas, cooperativas, ubicación o especialidad...'
-                        }
-                        className="w-full rounded-full border border-white/20 bg-white/10 py-3.5 pl-12 pr-11 text-sm text-white placeholder-stone-400 outline-none backdrop-blur-xl shadow-xl transition-all hover:bg-white/15 focus:border-lime-400 focus:bg-stone-900/80 focus:ring-4 focus:ring-lime-400/20"
-                        autoFocus
-                      />
-                      {searchQuery && (
-                        <button
-                          onClick={onClearSearch}
-                          className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-1 text-stone-400 hover:text-white hover:bg-white/20 transition-colors"
-                          aria-label="Limpiar búsqueda"
-                        >
-                          <X className="h-5 w-5" strokeWidth={2} />
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Sugerencias rápidas */}
-                    <div className="mt-6">
-                      <span className="block text-[11px] font-medium text-stone-400 mb-3">Populares:</span>
-                      <div className="flex flex-wrap gap-2">
-                        {popularKeywords.map((kw) => (
-                          <button
-                            key={kw}
-                            onClick={() => {
-                              onSearchChange(kw);
-                              if (currentTab !== 'productos') onTabChange('productos');
-                              closeSearchPanel();
-                            }}
-                            className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-stone-300 transition-all hover:border-lime-400/40 hover:bg-white/10 hover:text-white active:scale-95"
-                          >
-                            {kw}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Historial / sugerencias contextuales */}
-                    <div className="mt-8 pt-6 border-t border-white/10">
-                      <p className="text-xs text-stone-400 mb-3">También puedes buscar por:</p>
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        {[
-                          { label: 'Categoría', keywords: ['Café', 'Cacao', 'Frutas', 'Hortalizas', 'Lácteos', 'Insumos', 'Maquinaria'] },
-                          { label: 'Región', keywords: ['Huila', 'Antioquia', 'Valle', 'Boyacá', 'Cundinamarca', 'Tolima'] },
-                          { label: 'Certificación', keywords: ['Orgánico', 'Rainforest', 'GlobalG.A.P.', 'Fair Trade', 'ICA'] },
-                        ].map((group) => (
-                          <div key={group.label} className="bg-white/5 rounded-xl p-3">
-                            <p className="text-[11px] font-semibold text-stone-300/80 mb-2">{group.label}</p>
-                            <div className="flex flex-wrap gap-1.5">
-                              {group.keywords.map((kw) => (
-                                <button
-                                  key={kw}
-                                  onClick={() => { onSearchChange(kw); closeSearchPanel(); }}
-                                  className="text-xs text-stone-300 hover:text-lime-300 transition-colors px-2 py-1 rounded bg-white/5 hover:bg-white/10"
-                                >
-                                  {kw}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </motion.aside>
-            </>
-          )}
-        </AnimatePresence>
-      )}
+      {/* Palabra monumental de fondo, según la pestaña (Mercado / Empresas / Vender) */}
+      <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 select-none items-center justify-center overflow-hidden opacity-[0.04]" aria-hidden="true">
+        <span key={ghostWord} className="animate-fade-in whitespace-nowrap font-display text-[16vw] font-black tracking-tight text-white sm:text-[12vw]">
+          {ghostWord}
+        </span>
+      </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Barra superior de micro-utilidades y botón de ocultar portada */}
-        <div className="flex items-center justify-between gap-4 mb-5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-lime-300 backdrop-blur-md shadow-sm">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" strokeWidth={1.75} />
-            <span className="hidden sm:inline">Mercado Digital Mayorista</span>
-            <span className="sm:hidden">Mercado B2B</span>
-            <span className="h-1.5 w-1.5 rounded-full bg-lime-400 animate-pulse" />
-          </div>
+        {/* Título moderado */}
+        <div className="mb-4 text-center">
+          <h1
+            key={heading.accent}
+            className="animate-fade-in font-display text-xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl"
+            style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+          >
+            {heading.main}{' '}
+            <span className="bg-gradient-to-r from-lime-300 via-emerald-200 to-amber-300 bg-clip-text text-transparent">
+              {heading.accent}
+            </span>
+          </h1>
+        </div>
 
-          <div className="flex items-center gap-2">
-            <ThemeToggle dark={dark} onToggle={onToggleDark} />
-            
-            {/* Botón de búsqueda (visible solo cuando heroCollapsed) */}
-            {heroCollapsed && (
-              <motion.button
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-                onClick={() => setSearchPanelOpen(true)}
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-stone-300 backdrop-blur-md transition-all hover:bg-white/20 hover:text-white"
-                aria-label="Abrir búsqueda"
+        {/* Barra organizada: buscador (izq) · pestañas (centro) · tema y carrito (der) */}
+        <div className="flex flex-col gap-2.5 rounded-2xl border border-white/10 bg-white/[0.05] p-2 shadow-xl backdrop-blur-md sm:p-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-4">
+          {/* Buscador — pegado a la izquierda */}
+          <div className="relative w-full lg:max-w-md lg:justify-self-start">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-lime-300" strokeWidth={1.75} />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder={
+                currentTab === 'productos'
+                  ? 'Buscar café, aguacate, insumos...'
+                  : currentTab === 'empresas'
+                    ? 'Buscar empresas, cooperativas...'
+                    : 'Buscar...'
+              }
+              className="w-full rounded-xl border border-white/15 bg-white/10 py-3 pl-10 pr-9 text-xs text-white placeholder-stone-400 outline-none transition-all hover:bg-white/15 focus:border-lime-400 focus:bg-stone-900/70 focus:ring-2 focus:ring-lime-400/20 sm:text-sm"
+            />
+            {searchQuery && (
+              <button
+                onClick={onClearSearch}
+                aria-label="Limpiar búsqueda"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-stone-400 transition-colors hover:bg-white/15 hover:text-white"
               >
-                <Search className="h-5 w-5" strokeWidth={1.75} />
-              </motion.button>
+                <X className="h-4 w-4" strokeWidth={2} />
+              </button>
             )}
           </div>
+
+          {/* En móvil: pestañas + acciones en una fila. En desktop se integran al grid */}
+          <div className="flex items-center justify-between gap-2 lg:contents">
+            <div className="inline-flex items-center gap-0.5 rounded-xl border border-white/10 bg-white/[0.06] p-0.5" role="tablist" aria-label="Vistas del mercado">
+              {tabs.map(({ id, label, icon: Icon, count, pro }) => {
+                const active = currentTab === id;
+                return (
+                  <button
+                    key={id}
+                    onClick={() => handleTab(id)}
+                    role="tab"
+                    aria-selected={active}
+                    className={`flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] font-bold transition-all sm:px-4 sm:text-xs ${
+                      active
+                        ? 'bg-agro-700 text-white shadow-md shadow-agro-900/40'
+                        : 'text-stone-300 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    <span>{label}</span>
+                    {count != null && (
+                      <span className={`hidden rounded-full px-1.5 text-[10px] sm:inline ${active ? 'bg-white/20' : 'bg-white/10 text-stone-400'}`}>
+                        {count}
+                      </span>
+                    )}
+                    {pro && (
+                      <span className="hidden rounded-full border border-amber-400/30 bg-amber-400/20 px-1.5 text-[9px] text-amber-200 sm:inline">
+                        Pro
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-shrink-0 items-center gap-1.5 lg:justify-self-end">
+              <ThemeToggle dark={dark} onToggle={onToggleDark} />
+              <CartButton variant="inline" />
+            </div>
+          </div>
         </div>
-
-        {/* Título principal (solo cuando no está colapsado) */}
-        {!heroCollapsed && (
-          <div className="text-center max-w-3xl mx-auto animate-fade-in">
-            <h1
-              className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight"
-              style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
-            >
-              Mercado Digital{' '}
-              <span className="bg-gradient-to-r from-lime-300 via-emerald-200 to-amber-300 bg-clip-text text-transparent">
-                Agroindustrial
-              </span>
-            </h1>
-            <p className="mt-2 text-xs sm:text-sm text-stone-300/80 max-w-xl mx-auto font-normal leading-relaxed">
-              Abastecimiento directo y transparente del campo a tu empresa. Cotiza cosechas frescas y conecta con productores verificados.
-            </p>
-          </div>
-        )}
-
-        {/* Segmented Pill Tabs Dock (SOLO cuando NO está colapsado) */}
-        {!heroCollapsed && (
-          <div className="flex justify-center mt-5">
-            <div className="inline-flex items-center p-1 rounded-full bg-white/10 backdrop-blur-xl border border-white/15 shadow-2xl shadow-black/30">
-              <button
-                onClick={() => onTabChange('productos')}
-                className={`flex items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition-all active:scale-95 ${
-                  currentTab === 'productos'
-                    ? 'bg-agro-700 text-white shadow-lg shadow-agro-900/40 ring-1 ring-lime-400/30'
-                    : 'text-stone-300 hover:text-white hover:bg-white/10'
-                }`}
-              >
-                <Package className="w-3.5 sm:w-4 h-3.5 sm:h-4" strokeWidth={1.75} />
-                <span>Productos</span>
-                <span className={`text-[10px] sm:text-[11px] px-1.5 py-0.2 rounded-full ${currentTab === 'productos' ? 'bg-white/20 text-white' : 'bg-white/10 text-stone-400'}`}>
-                  {productsCount}
-                </span>
-              </button>
-
-              <button
-                onClick={() => onTabChange('empresas')}
-                className={`flex items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition-all active:scale-95 ${
-                  currentTab === 'empresas'
-                    ? 'bg-agro-700 text-white shadow-lg shadow-agro-900/40 ring-1 ring-lime-400/30'
-                    : 'text-stone-300 hover:text-white hover:bg-white/10'
-                }`}
-              >
-                <Building2 className="w-3.5 sm:w-4 h-3.5 sm:h-4" strokeWidth={1.75} />
-                <span>Directorio</span>
-                <span className={`text-[10px] sm:text-[11px] px-1.5 py-0.2 rounded-full ${currentTab === 'empresas' ? 'bg-white/20 text-white' : 'bg-white/10 text-stone-400'}`}>
-                  {companiesCount}
-                </span>
-              </button>
-
-              <button
-                onClick={() => {
-                  if (user) {
-                    onTabChange('vender');
-                  } else {
-                    openAuth?.('login');
-                  }
-                }}
-                className={`flex items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition-all active:scale-95 ${
-                  currentTab === 'vender'
-                    ? 'bg-agro-700 text-white shadow-lg shadow-agro-900/40 ring-1 ring-lime-400/30'
-                    : 'text-amber-300 hover:text-amber-200 hover:bg-white/10'
-                }`}
-              >
-                <Tag className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-amber-300" strokeWidth={1.75} />
-                <span>Vender</span>
-                {!user && (
-                  <span className="text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30">
-                    Pro
-                  </span>
-                )}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Buscador flotante en cápsula (SOLO cuando NO está colapsado) */}
-        {!heroCollapsed && currentTab !== 'vender' && (
-          <div className="max-w-2xl mx-auto mt-5">
-            <div className="relative group">
-              <Search className="absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 h-4 sm:h-5 w-4 sm:w-5 text-lime-300 pointer-events-none transition-colors group-focus-within:text-lime-400" strokeWidth={1.75} />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder={
-                  currentTab === 'productos'
-                    ? 'Buscar café especial, aguacate hass, cacao, fertilizantes...'
-                    : 'Buscar empresas, cooperativas, ubicación o especialidad...'
-                }
-                className="w-full rounded-full border border-white/20 bg-white/10 py-3 sm:py-3.5 pl-11 sm:pl-13 pr-11 text-xs sm:text-sm text-white placeholder-stone-400 outline-none backdrop-blur-xl shadow-2xl transition-all hover:bg-white/15 focus:border-lime-400 focus:bg-stone-900/80 focus:ring-4 focus:ring-lime-400/20"
-              />
-              {searchQuery && (
-                <button
-                  onClick={onClearSearch}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-stone-400 hover:text-white hover:bg-white/20 transition-colors"
-                  aria-label="Limpiar búsqueda"
-                >
-                  <X className="h-4 w-4" strokeWidth={2} />
-                </button>
-              )}
-            </div>
-
-            {/* Sugerencias rápidas (solo en vista expandida) */}
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-xs text-stone-300/70">
-              <span className="text-[11px] font-medium text-stone-400 mr-1">Populares:</span>
-              {popularKeywords.map((kw) => (
-                <button
-                  key={kw}
-                  onClick={() => {
-                    onSearchChange(kw);
-                    if (currentTab !== 'productos') onTabChange('productos');
-                  }}
-                  className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] text-stone-300 transition-all hover:border-lime-400/40 hover:bg-white/10 hover:text-white active:scale-95"
-                >
-                  {kw}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Flecha de colapso — siempre visible */}
-        <div className="flex justify-center mt-5">
-          <button
-            type="button"
-            onClick={() => setHeroCollapsed((prev) => !prev)}
-            className="group flex flex-col items-center gap-1 text-stone-400 hover:text-white transition-colors"
-            title={heroCollapsed ? 'Expandir portada' : 'Ocultar portada'}
-            aria-label={heroCollapsed ? 'Expandir portada' : 'Ocultar portada'}
-          >
-            <span className="text-[10px] font-medium tracking-wide uppercase opacity-60 group-hover:opacity-100 transition-opacity">
-              {heroCollapsed ? 'Expandir' : 'Ocultar portada'}
-            </span>
-            <div className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/8 group-hover:bg-white/20 group-hover:border-white/30 transition-all shadow-sm backdrop-blur-md">
-              {heroCollapsed
-                ? <ChevronDown className="w-4 h-4 text-lime-300" strokeWidth={2} />
-                : <ChevronUp className="w-4 h-4 text-stone-300 group-hover:text-white" strokeWidth={2} />
-              }
-            </div>
-          </button>
-        </div>
-
-        {/* Micro-puntos de valor (solo en vista expandida) */}
-        {!heroCollapsed && (
-          <div className="mt-7 pt-5 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
-            <div className="flex items-center gap-2 text-stone-300 text-xs">
-              <CheckCircle2 className="w-4 h-4 text-lime-400 flex-shrink-0" strokeWidth={1.75} />
-              <span>Productores Verificados</span>
-            </div>
-            <div className="flex items-center gap-2 text-stone-300 text-xs">
-              <CheckCircle2 className="w-4 h-4 text-lime-400 flex-shrink-0" strokeWidth={1.75} />
-              <span>Cotización Directa</span>
-            </div>
-            <div className="flex items-center gap-2 text-stone-300 text-xs">
-              <CheckCircle2 className="w-4 h-4 text-lime-400 flex-shrink-0" strokeWidth={1.75} />
-              <span>Precios Mayoristas</span>
-            </div>
-            <div className="flex items-center gap-2 text-stone-300 text-xs">
-              <CheckCircle2 className="w-4 h-4 text-lime-400 flex-shrink-0" strokeWidth={1.75} />
-              <span>Cobertura Nacional</span>
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );
@@ -1069,7 +848,6 @@ export default function MarketplacePage() {
   const [sortBy, setSortBy] = useState('recomendados');
   const [discountProduct, setDiscountProduct] = useState(null);
   const [dark, setDark] = useState(false);
-  const [cartScrolled, setCartScrolled] = useState(false);
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const currentTab = activeTab === 'vender' && !user ? 'empresas' : activeTab;
 
@@ -1101,15 +879,6 @@ export default function MarketplacePage() {
     }
   }, [searchParams]);
 
-  useEffect(() => {
-    const onScroll = () => {
-      setCartScrolled(window.scrollY > 240);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
   const handleSectorSelect = (sector) => {
     setActiveSector(sector);
     // Scroll suave al directorio
@@ -1120,12 +889,8 @@ export default function MarketplacePage() {
 
   return (
 <main className={`relative min-h-screen transition-colors duration-300 ${dark ? 'mercado-dark' : ''}`}>
-      {/* Fondo ambiente (capa fija tras el contenido) */}
-      <div className="market-bg pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
-        <div className="market-blob absolute -left-40 -top-48 h-[34rem] w-[34rem] rounded-full bg-green-200/50 blur-3xl" />
-        <div className="market-blob absolute -right-48 top-1/4 h-[38rem] w-[38rem] rounded-full bg-amber-100/70 blur-3xl" />
-        <div className="market-blob absolute -bottom-56 left-1/4 h-[32rem] w-[32rem] rounded-full bg-emerald-100/60 blur-3xl" />
-      </div>
+      {/* Fondo estático (sin blur ni capas animadas: mejor rendimiento al hacer scroll) */}
+      <div className="market-bg pointer-events-none fixed inset-0 -z-10" aria-hidden="true" />
 
       <MarketHeroHeader
         currentTab={currentTab}
@@ -1135,15 +900,13 @@ export default function MarketplacePage() {
         onClearSearch={() => setSearchQuery('')}
         user={user}
         openAuth={openAuth}
-        cartScrolled={cartScrolled}
         dark={dark}
         onToggleDark={() => setDark((v) => !v)}
         productsCount={45}
         companiesCount={companies.length}
       />
 
-      {/* Botón flotante carrito (derecha) y menú filtros (izquierda) */}
-      <FloatingCartButton />
+      {/* Menú flotante de filtros (izquierda) */}
       <FloatingFilterMenuWrapper
         isOpen={filterMenuOpen}
         onToggle={() => setFilterMenuOpen((v) => !v)}

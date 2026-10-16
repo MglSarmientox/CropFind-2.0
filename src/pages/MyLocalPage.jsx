@@ -4,7 +4,9 @@ import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
+  ArrowDownLeft,
   ArrowRight,
+  ArrowUpRight,
   Check,
   Clock3,
   Eye,
@@ -14,24 +16,27 @@ import {
   Layers,
   MapPin,
   Menu,
-  MessageSquare,
   Package,
   Plus,
-  Send,
+  Receipt,
   Settings2,
   Share2,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
   Store,
+  TrendingUp,
+  Truck,
   Upload,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useFollow } from '../context/FollowContext';
 import { companies } from '../data/mockData';
+import { buildTransactions, deliveryStatusMeta } from '../data/companyProfile';
 import SafeImage from '../components/ui/SafeImage';
 import VerificationBadge from '../components/ui/VerificationBadge';
+import TransactionsPanel from '../components/store/TransactionsPanel';
 
 const DOCUMENT_TYPES = [
   'Cámara de Comercio (Vigente)',
@@ -80,30 +85,16 @@ const MOCK_PRODUCTS = [
   },
 ];
 
-const MOCK_QUOTES = [
-  {
-    id: 'quote-1',
-    company: 'Distribuidora Andina de Alimentos',
-    buyer: 'Carlos Echeverri',
-    product: 'Café Especial Geisha Huila',
-    quantity: '500 kg',
-    date: 'Hace 2 horas',
-    status: 'Pendiente',
-    location: 'Medellín, Antioquia',
-    message: 'Requerimos muestra física y cotización para entrega mensual en bodega Guayabal.',
-  },
-  {
-    id: 'quote-2',
-    company: 'Chocolates Finos de Colombia S.A.S.',
-    buyer: 'Valeria Gómez',
-    product: 'Cacao Criollo en Grano Fermentado',
-    quantity: '2.000 kg',
-    date: 'Ayer',
-    status: 'En negociación',
-    location: 'Bogotá D.C.',
-    message: 'Interesados en lote con perfil de fermentación superior al 85%. Condiciones de pago a 30 días.',
-  },
-];
+const formatMoney = (n) => `$${Math.round(n).toLocaleString('es-CO')}`;
+
+// Catálogo del local con precios numéricos para el generador de transacciones.
+const TX_PRODUCTS = MOCK_PRODUCTS.map((p) => ({
+  id: p.id,
+  name: p.name,
+  category: p.category,
+  unit: p.unit,
+  price: Number(String(p.price).replace(/[^0-9]/g, '')) || 18000,
+}));
 
 function loadDocuments(userId) {
   try {
@@ -216,79 +207,6 @@ function ProductsPanel({ navigate }) {
               </div>
             </div>
           </motion.article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-// ─────────────────────────────────────────────
-// Pestaña: Cotizaciones & Negociaciones B2B
-// ─────────────────────────────────────────────
-function QuotesPanel() {
-  return (
-    <section>
-      <SectionHeading
-        eyebrow="Relaciones Comerciales"
-        title="Cotizaciones y Solicitudes B2B"
-        description="Atiende requerimientos de compra enviados directamente por empresas del agro."
-        icon={MessageSquare}
-      />
-
-      <div className="space-y-4">
-        {MOCK_QUOTES.map((quote, idx) => (
-          <motion.div
-            key={quote.id}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.05, duration: 0.3 }}
-            className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-emerald-200 hover:shadow-md sm:p-6"
-          >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex items-start gap-3.5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800 font-bold text-base">
-                  {quote.company.charAt(0)}
-                </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-bold text-stone-900">{quote.company}</h3>
-                    <span className="text-xs text-stone-400">· {quote.buyer}</span>
-                    <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                      quote.status === 'Pendiente' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'
-                    }`}>
-                      {quote.status}
-                    </span>
-                  </div>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-stone-500">
-                    <MapPin className="h-3 w-3" /> {quote.location} · <Clock3 className="h-3 w-3 ml-1" /> {quote.date}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => toast.success(`Abriendo chat con ${quote.company}`)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-600"
-                >
-                  <Send className="h-3.5 w-3.5" /> Responder Cotización
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-4 rounded-xl bg-stone-50 p-4 border border-stone-100">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-stone-700">
-                  Producto solicitado: <span className="text-emerald-800 font-bold">{quote.product}</span>
-                </span>
-                <span className="rounded-md bg-stone-200/80 px-2 py-0.5 font-bold text-stone-700">
-                  Volumen: {quote.quantity}
-                </span>
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-stone-600 italic">
-                "{quote.message}"
-              </p>
-            </div>
-          </motion.div>
         ))}
       </div>
     </section>
@@ -434,7 +352,7 @@ function DocumentsPanel({ user, documents, onSave }) {
                   ? 'Hemos recibido tus documentos. Nuestro equipo de cumplimiento normativo los está revisando en un plazo estimado de 24 a 48 horas.'
                   : needsCorrection
                     ? documents.correctionNote || 'Por favor vuelve a cargar los documentos señalados para continuar.'
-                    : 'Carga los certificados de tu empresa para desbloquear ventas B2B, generar cotizaciones con firma y activar la logística integrada.'}
+                    : 'Carga los certificados de tu empresa para desbloquear ventas B2B, emitir facturas y activar la logística integrada.'}
             </p>
           </div>
         </div>
@@ -607,7 +525,7 @@ function SettingsPanel({ user, onSave }) {
 // ─────────────────────────────────────────────
 // COMPONENTE PRINCIPAL
 // ─────────────────────────────────────────────
-const SECTIONS = ['overview', 'products', 'quotes', 'following', 'documents', 'settings'];
+const SECTIONS = ['overview', 'products', 'transactions', 'following', 'documents', 'settings'];
 
 // Resuelve la pestaña activa a partir de la URL (?utility=documentacion o ?tab=).
 const sectionFromParams = (params) => {
@@ -660,6 +578,25 @@ export default function MyLocalPage() {
     [followedSlugs],
   );
 
+  // Compras y ventas demo del local (facturas + estado de entrega).
+  const transactions = useMemo(
+    () => buildTransactions(
+      { id: user?.id ?? 0, name: user?.empresa || 'Mi Local', location: user?.location || 'Colombia' },
+      TX_PRODUCTS,
+    ),
+    [user?.id, user?.empresa, user?.location],
+  );
+
+  const recentMovements = useMemo(
+    () => [...transactions.sales, ...transactions.purchases].sort((a, b) => a.daysAgo - b.daysAgo).slice(0, 4),
+    [transactions],
+  );
+
+  const monthSalesTotal = useMemo(
+    () => transactions.sales.reduce((sum, tx) => sum + tx.total, 0),
+    [transactions],
+  );
+
   const saveDocuments = (next) => {
     try {
       localStorage.setItem(`agrosync_docs_${user.id}`, JSON.stringify(next));
@@ -700,7 +637,7 @@ export default function MyLocalPage() {
           </span>
           <h1 className="mt-5 font-display text-2xl font-bold text-stone-900">Tu Local en CropFind</h1>
           <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-stone-500">
-            Inicia sesión o regístrate para gestionar tu catálogo agroindustrial, consultar cotizaciones y verificar tu empresa.
+            Inicia sesión o regístrate para gestionar tu catálogo agroindustrial, revisar tus compras y ventas y verificar tu empresa.
           </p>
           <button
             onClick={() => openAuth('login')}
@@ -716,7 +653,7 @@ export default function MyLocalPage() {
   const tabs = [
     { id: 'overview', label: 'Resumen', icon: Layers },
     { id: 'products', label: 'Mis Productos', icon: Package, badge: MOCK_PRODUCTS.length },
-    { id: 'quotes', label: 'Cotizaciones B2B', icon: MessageSquare, badge: MOCK_QUOTES.length },
+    { id: 'transactions', label: 'Compras y Ventas', icon: Receipt },
     { id: 'following', label: 'Red Comercial', icon: Heart, badge: followedCompanies.length },
     { id: 'documents', label: 'Verificación', icon: FileCheck2 },
     { id: 'settings', label: 'Configuración', icon: Settings2 },
@@ -747,7 +684,7 @@ export default function MyLocalPage() {
                 {user.empresa || 'Mi Local Agroindustrial'}
               </h1>
               <p className="mt-2 text-sm sm:text-base leading-relaxed text-stone-300">
-                Gestiona tu catálogo de productos, monitorea las solicitudes de compra y acelera tus acuerdos comerciales.
+                Gestiona tu catálogo de productos, monitorea tus compras y ventas y acelera tus acuerdos comerciales.
               </p>
 
               {/* Chips de estado */}
@@ -854,14 +791,14 @@ export default function MyLocalPage() {
                       className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">Cotizaciones B2B</span>
+                        <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">Ventas del Mes</span>
                         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                          <MessageSquare className="h-4 w-4" />
+                          <TrendingUp className="h-4 w-4" />
                         </span>
                       </div>
                       <div className="mt-3 flex items-baseline gap-2">
-                        <span className="font-display text-3xl font-extrabold text-stone-900">{MOCK_QUOTES.length}</span>
-                        <span className="text-xs font-semibold text-stone-500">2 pendientes</span>
+                        <span className="font-display text-3xl font-extrabold text-stone-900">{formatMoney(monthSalesTotal)}</span>
+                        <span className="text-xs font-semibold text-stone-500">{transactions.sales.length} facturas</span>
                       </div>
                     </motion.div>
 
@@ -925,7 +862,7 @@ export default function MyLocalPage() {
                     </div>
                   )}
 
-                  {/* Secciones rápidas: Productos Recientes + Cotizaciones */}
+                  {/* Secciones rápidas: Productos Recientes + Movimientos */}
                   <div className="grid gap-8 lg:grid-cols-2">
                     {/* Productos */}
                     <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
@@ -961,15 +898,15 @@ export default function MyLocalPage() {
                       </div>
                     </div>
 
-                    {/* Solicitudes de Cotización */}
+                    {/* Movimientos recientes (compras y ventas) */}
                     <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
                       <div className="flex items-center justify-between mb-5">
                         <div>
-                          <h3 className="font-display text-lg font-bold text-stone-900">Cotizaciones Recientes</h3>
-                          <p className="text-xs text-stone-500">Solicitudes B2B por responder</p>
+                          <h3 className="font-display text-lg font-bold text-stone-900">Movimientos Recientes</h3>
+                          <p className="text-xs text-stone-500">Últimas compras y ventas con su factura</p>
                         </div>
                         <button
-                          onClick={() => selectSection('quotes')}
+                          onClick={() => selectSection('transactions')}
                           className="text-xs font-bold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1"
                         >
                           Ver todas <ArrowRight className="h-3.5 w-3.5" />
@@ -977,20 +914,31 @@ export default function MyLocalPage() {
                       </div>
 
                       <div className="space-y-3">
-                        {MOCK_QUOTES.map((q) => (
-                          <div
-                            key={q.id}
-                            className="rounded-2xl border border-stone-100 p-3.5 transition hover:border-emerald-200 hover:bg-emerald-50/30"
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="font-bold text-xs text-stone-900">{q.company}</span>
-                              <span className="text-[10px] text-stone-400">{q.date}</span>
-                            </div>
-                            <p className="mt-1 text-xs text-stone-600">
-                              Interés en: <b className="text-emerald-800">{q.product}</b> ({q.quantity})
-                            </p>
-                          </div>
-                        ))}
+                        {recentMovements.map((tx) => {
+                          const meta = deliveryStatusMeta(tx.status);
+                          const sale = tx.kind === 'venta';
+                          return (
+                            <button
+                              key={tx.id}
+                              onClick={() => selectSection('transactions')}
+                              className="flex w-full items-center gap-3.5 rounded-2xl border border-stone-100 p-3.5 text-left transition hover:border-emerald-200 hover:bg-emerald-50/30"
+                            >
+                              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${sale ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+                                {sale ? <ArrowUpRight className="h-5 w-5" /> : <ArrowDownLeft className="h-5 w-5" />}
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="font-bold text-xs text-stone-900">{tx.invoice} · {sale ? 'Venta' : 'Compra'}</span>
+                                  <span className="font-bold text-xs text-stone-900">{formatMoney(tx.total)}</span>
+                                </div>
+                                <p className="mt-0.5 truncate text-xs text-stone-500">{tx.counterparty}</p>
+                              </div>
+                              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-bold text-stone-600">
+                                <Truck className="h-3 w-3" /> {meta.short}
+                              </span>
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
@@ -998,7 +946,7 @@ export default function MyLocalPage() {
               )}
 
               {activeSection === 'products' && <ProductsPanel navigate={navigate} />}
-              {activeSection === 'quotes' && <QuotesPanel />}
+              {activeSection === 'transactions' && <TransactionsPanel transactions={transactions} />}
               {activeSection === 'following' && (
                 <FollowingPanel
                   followedCompanies={followedCompanies}
