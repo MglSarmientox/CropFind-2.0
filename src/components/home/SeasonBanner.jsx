@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Calendar, ChevronLeft, ChevronRight, Clock3, MapPin, TrendingUp } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Clock3, MapPin, TrendingUp } from 'lucide-react';
 import SafeImage from '../ui/SafeImage';
 import { useInViewport } from '../../hooks/useInViewport';
 
@@ -90,34 +90,32 @@ export default function SeasonBanner() {
     >
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
         {/* Encabezado de la sección */}
-        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-10">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full bg-green-50 px-3.5 py-1 text-xs font-bold text-green-800">
-              <Calendar className="h-3.5 w-3.5 text-green-600" />
-              Calendario agrícola nacional
-            </span>
             <h2
               id="season-title"
-              className="mt-3 font-display text-2xl font-bold text-green-950 sm:text-3xl"
+              className="bg-gradient-to-br from-green-950 via-green-900 to-green-700 bg-clip-text font-display text-[2.5rem] font-black leading-[1.02] tracking-[-0.03em] text-transparent sm:text-5xl lg:text-6xl"
               style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
             >
               Cosechas
             </h2>
-            <p className="mt-2 text-xs leading-relaxed text-stone-500 sm:text-sm">
-              Descubre qué se está cosechando ahora mismo y asegura lotes de origen único antes de que cierre la ventana de compra.
+            <span className="mt-3 block h-1.5 w-16 rounded-full bg-gradient-to-r from-yellow-400 to-yellow-500 sm:w-20" />
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-stone-600 sm:text-base">
+              Cada mes el campo colombiano abre una ventana distinta: café de altura, cacao fino, aguacate de exportación. Anticípate a la temporada y asegura los mejores lotes antes de que se agoten.
             </p>
           </div>
 
           <button
             onClick={() => navigate(HARVEST_LINK)}
-            className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-green-700 transition-colors hover:text-green-800"
+            className="group inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-green-900/15 bg-white/70 px-4 py-2 text-sm font-bold text-green-800 shadow-sm backdrop-blur-sm transition-all hover:border-yellow-400/70 hover:bg-white hover:text-green-900"
           >
-            Ver todas las cosechas <ChevronRight className="h-4 w-4" />
+            Ver todas las cosechas
+            <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </button>
         </div>
 
         <div
-          className="relative min-h-[460px] overflow-hidden rounded-[2rem] bg-green-950 shadow-xl shadow-green-950/20 sm:min-h-[500px] lg:min-h-[540px]"
+          className="relative min-h-[480px] overflow-hidden rounded-[2rem] bg-green-950 shadow-2xl shadow-green-950/30 sm:min-h-[520px] lg:min-h-[560px]"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocusCapture={() => setPaused(true)}
@@ -148,47 +146,49 @@ export default function SeasonBanner() {
                 className="absolute inset-0 h-full w-full object-cover"
                 fallback="Cosecha del mes"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-green-950 via-green-950/85 to-green-950/20 lg:via-green-950/60" />
+              <div className="absolute inset-0 bg-gradient-to-r from-green-950 via-green-950/85 to-green-950/30 lg:via-green-950/60" />
               <div className="absolute inset-0 bg-gradient-to-t from-green-950 via-green-950/10 to-transparent" />
 
+              {/* Mes gigante de fondo, como marca de agua */}
+              <div className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 select-none lg:block">
+                <span className="font-display text-[7rem] font-black uppercase leading-none tracking-tighter text-white/[0.07] xl:text-[9rem]">
+                  {season.month}
+                </span>
+              </div>
+
               <div className="relative flex h-full flex-col justify-center p-7 pb-28 sm:p-10 sm:pb-32 lg:p-14 lg:pb-36">
-                <div className="pointer-events-none absolute -left-16 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-lime-400/15 blur-3xl" />
-                <div className="pointer-events-none absolute -right-10 -top-16 h-64 w-64 rounded-full bg-amber-300/15 blur-3xl" />
+                <div className="pointer-events-none absolute -left-16 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-yellow-400/15 blur-3xl" />
+                <div className="pointer-events-none absolute -right-10 -top-16 h-64 w-64 rounded-full bg-green-400/15 blur-3xl" />
 
                 <div className="relative max-w-xl">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-lime-300/30 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-lime-200">
-                    <Calendar className="h-3.5 w-3.5" />
-                    Cosecha del mes · {season.month}
-                  </span>
-
-                  <h3
-                    className="mt-4 font-display text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-4xl lg:text-5xl"
-                  >
+                  <h3 className="font-display text-4xl font-black leading-[1.05] tracking-[-0.02em] text-white sm:text-5xl lg:text-6xl">
                     {season.crop}
                   </h3>
-                  <p className="mt-2 text-sm font-semibold text-lime-200">{season.tagline}</p>
-                  <p className="mt-3 max-w-md text-sm leading-relaxed text-stone-300">{season.description}</p>
+                  <p className="mt-3 text-base font-bold text-yellow-300">{season.tagline}</p>
+                  <p className="mt-3 max-w-md text-sm leading-relaxed text-stone-200">{season.description}</p>
 
-                  <div className="mt-6 flex flex-wrap gap-2.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-xs font-semibold text-stone-200">
-                      <Clock3 className="h-3.5 w-3.5 text-lime-300" />
-                      {season.window}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-xs font-semibold text-stone-200">
-                      <TrendingUp className="h-3.5 w-3.5 text-lime-300" />
-                      {season.volume}
-                    </span>
-                    <span className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-xs font-semibold text-stone-200 backdrop-blur-md sm:inline-flex">
-                      <MapPin className="h-3.5 w-3.5 text-lime-300" />
-                      {season.regions}
-                    </span>
-                  </div>
+                  <dl className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-semibold text-stone-200">
+                    <div className="flex items-center gap-2">
+                      <Clock3 className="h-4 w-4 text-yellow-300" />
+                      <span>{season.window}</span>
+                    </div>
+                    <span className="hidden h-4 w-px bg-white/20 sm:block" />
+                    <div className="flex items-center gap-2">
+                      <TrendingUp className="h-4 w-4 text-yellow-300" />
+                      <span>{season.volume}</span>
+                    </div>
+                    <span className="hidden h-4 w-px bg-white/20 sm:block" />
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 text-yellow-300" />
+                      <span>{season.regions}</span>
+                    </div>
+                  </dl>
 
                   <motion.button
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => navigate(HARVEST_LINK)}
-                    className="mt-7 inline-flex items-center gap-2 rounded-xl bg-lime-400 px-6 py-3 text-sm font-bold text-green-950 shadow-lg shadow-lime-400/25 transition-colors hover:bg-lime-300"
+                    className="mt-7 inline-flex items-center gap-2 rounded-xl bg-yellow-400 px-6 py-3 text-sm font-bold text-green-950 shadow-lg shadow-yellow-400/30 transition-colors hover:bg-yellow-300"
                   >
                     Ver cosecha
                     <ArrowRight className="h-4 w-4" />
@@ -209,7 +209,7 @@ export default function SeasonBanner() {
                   aria-selected={i === index}
                   role="tab"
                   className={`h-2 rounded-full transition-all duration-300 ${
-                    i === index ? 'w-8 bg-lime-300' : 'w-2 bg-white/40 hover:bg-white/70'
+                    i === index ? 'w-8 bg-yellow-400' : 'w-2 bg-white/40 hover:bg-white/70'
                   }`}
                 />
               ))}
@@ -219,14 +219,14 @@ export default function SeasonBanner() {
               <button
                 onClick={() => goTo(index - 1)}
                 aria-label="Cosecha anterior"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-stone-200 transition-colors hover:bg-white/[0.15] hover:text-white"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-stone-200 backdrop-blur-md transition-colors hover:border-yellow-400/60 hover:bg-white/[0.15] hover:text-white"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <button
                 onClick={() => goTo(index + 1)}
                 aria-label="Siguiente cosecha"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-stone-200 transition-colors hover:bg-white/[0.15] hover:text-white"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-stone-200 backdrop-blur-md transition-colors hover:border-yellow-400/60 hover:bg-white/[0.15] hover:text-white"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>

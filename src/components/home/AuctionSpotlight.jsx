@@ -5,11 +5,9 @@ import {
   ArrowRight,
   Clock3,
   Flame,
-  Gavel,
   Layers,
   MapPin,
   Sprout,
-  TrendingUp,
 } from 'lucide-react';
 import { companies, auctionLots } from '../../data/mockData';
 import SafeImage from '../ui/SafeImage';
@@ -97,44 +95,36 @@ export default function AuctionSpotlight() {
     >
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
         {/* Encabezado */}
-        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-10">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-green-200 bg-white/70 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-green-800">
-              <Gavel className="h-3.5 w-3.5 text-green-600" />
-              Subastas en vivo
-            </span>
             <h2
               id="subastas-title"
-              className="mt-3 font-display text-2xl font-bold text-green-950 sm:text-3xl"
+              className="bg-gradient-to-br from-green-950 via-green-900 to-green-700 bg-clip-text font-display text-[2.5rem] font-black leading-[1.02] tracking-[-0.03em] text-transparent sm:text-5xl lg:text-6xl"
               style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
             >
               Subastas
             </h2>
-            <p className="mt-2 text-xs leading-relaxed text-stone-500 sm:text-sm">
-              Puja por la próxima producción de productores verificados y asegura volumen, origen y precio antes de cosechar.
+            <span className="mt-3 block h-1.5 w-16 rounded-full bg-gradient-to-r from-yellow-400 to-yellow-500 sm:w-20" />
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-stone-600 sm:text-base">
+              Productores verificados ponen su próxima cosecha en juego. Puja a tiempo, gana el lote y asegura volumen, origen y precio antes de que se recolecte.
             </p>
           </div>
 
           <button
             onClick={() => handleAuctionClick('all')}
-            className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-green-700 transition-colors hover:text-green-800"
+            className="group inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-green-900/15 bg-white/70 px-4 py-2 text-sm font-bold text-green-800 shadow-sm backdrop-blur-sm transition-all hover:border-yellow-400/70 hover:bg-white hover:text-green-900"
           >
-            Ver todas las subastas <ArrowRight className="h-4 w-4" />
+            Ver todas las subastas
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </button>
         </div>
 
         {/* Subastas calientes */}
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-2">
-            <Flame className="h-5 w-5 text-orange-500" />
-            <h3 className="font-display text-base font-extrabold text-green-950 sm:text-lg">
-              Subastas calientes en este momento
-            </h3>
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-orange-700 ring-1 ring-orange-100">
-            <TrendingUp className="h-3 w-3" />
-            Las más pujadas
-          </span>
+        <div className="mb-4 flex items-center gap-2">
+          <Flame className="h-5 w-5 text-yellow-500" />
+          <h3 className="font-display text-lg font-black text-green-950 sm:text-xl">
+            Subastas calientes en este momento
+          </h3>
         </div>
 
         {hotLots.length > 0 ? (
@@ -149,8 +139,8 @@ export default function AuctionSpotlight() {
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{ duration: 0.5, ease: 'easeOut', delay: index * 0.08 }}
                   whileHover={{ y: -4 }}
-onClick={() => handleAuctionClick(lot.id)}
-                  className="group flex cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border border-stone-200/80 bg-white shadow-sm transition-all duration-300 hover:border-orange-300/70 hover:shadow-xl hover:shadow-orange-900/5"
+                  onClick={() => handleAuctionClick(lot.id)}
+                  className="group flex cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border border-stone-200/80 bg-white shadow-sm transition-all duration-300 hover:border-yellow-400/70 hover:shadow-xl hover:shadow-green-950/10"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-stone-100">
                     <SafeImage
@@ -158,9 +148,9 @@ onClick={() => handleAuctionClick(lot.id)}
                       alt={lot.crop}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-stone-950/10 to-transparent" />
-                    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-orange-500/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-white backdrop-blur-md">
-                      <Flame className="h-3.5 w-3.5" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-green-950/80 via-green-950/10 to-transparent" />
+                    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-white drop-shadow">
+                      <Flame className="h-3.5 w-3.5 text-yellow-300" />
                       {lot.bids} pujas
                     </span>
                   </div>
@@ -189,21 +179,21 @@ onClick={() => handleAuctionClick(lot.id)}
                       </div>
                     </div>
 
-                    <div className="mt-auto flex items-end justify-between gap-3 rounded-xl border border-stone-100 bg-stone-50/80 px-3.5 py-2.5">
+                    <div className="mt-auto flex items-end justify-between gap-3 rounded-xl bg-green-950 px-3.5 py-2.5">
                       <div className="min-w-0">
-                        <span className="block text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-green-300/80">
                           Puja actual
                         </span>
-                        <span className="font-display text-lg font-extrabold text-green-950">
+                        <span className="font-display text-lg font-extrabold text-yellow-300">
                           ${formatCop(priceOf(lot))}
                         </span>
                         {perKg(lot, priceOf(lot)) !== null && (
-                          <span className="mt-0.5 block text-[10px] font-medium text-stone-400">
+                          <span className="mt-0.5 block text-[10px] font-medium text-green-200/70">
                             ≈ ${formatCop(perKg(lot, priceOf(lot)))}/kg
                           </span>
                         )}
                       </div>
-                      <span className="shrink-0 text-[10px] text-stone-400">
+                      <span className="shrink-0 text-[10px] text-green-200/70">
                         Base ${formatCopShort(lot.basePrice)}
                       </span>
                     </div>
@@ -211,7 +201,7 @@ onClick={() => handleAuctionClick(lot.id)}
                     <button
                       type="button"
                       onClick={() => handleAuctionClick(lot.id)}
-                      className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-green-700 py-2.5 text-sm font-bold text-white shadow-lg shadow-green-900/15 transition-all group-hover:bg-green-600 active:scale-[0.98]"
+                      className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-green-800 py-2.5 text-sm font-bold text-white shadow-lg shadow-green-900/20 transition-all group-hover:bg-green-700 active:scale-[0.98]"
                     >
                       Ver subasta
                       <ArrowRight className="h-4 w-4" />
@@ -228,27 +218,19 @@ onClick={() => handleAuctionClick(lot.id)}
         )}
 
         {/* Última oportunidad */}
-        <div className="mt-10 rounded-3xl border border-orange-200/80 bg-gradient-to-br from-red-50 via-orange-50/70 to-white/60 p-5 shadow-sm sm:p-6">
-          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 text-white shadow-lg shadow-orange-900/20">
-                <Clock3 className="h-5 w-5" />
-              </span>
-              <div>
-                <h3 className="text-sm font-black uppercase tracking-wide text-red-700 sm:text-base">
-                  Última oportunidad para pujar en estas subastas de lotes
-                </h3>
-                <p className="mt-0.5 text-xs text-stone-500">
-                  Cierran en las próximas 5 horas. Asegura tu puja antes de que se adjudiquen.
-                </p>
-              </div>
+        <div className="mt-10 overflow-hidden rounded-3xl border border-earth-200/80 bg-gradient-to-br from-earth-50 via-yellow-50/50 to-stone-50 p-5 shadow-sm sm:p-6">
+          <div className="mb-5 flex items-start gap-3">
+            <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-earth-600 to-yellow-500 text-white shadow-lg shadow-earth-900/20">
+              <Clock3 className="h-5 w-5" />
+            </span>
+            <div>
+              <h3 className="text-base font-black uppercase tracking-wide text-earth-800 sm:text-lg">
+                Última oportunidad para pujar
+              </h3>
+              <p className="mt-0.5 text-xs text-stone-500">
+                Cierran en las próximas 5 horas. Asegura tu puja antes de que se adjudiquen.
+              </p>
             </div>
-            {lastChance.length > 0 && (
-              <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-red-100 px-3 py-1.5 text-[11px] font-bold text-red-700 ring-1 ring-red-200">
-                <Flame className="h-3.5 w-3.5" />
-                {lastChance.length} {lastChance.length === 1 ? 'lote por cerrar' : 'lotes por cerrar'}
-              </span>
-            )}
           </div>
 
           {lastChance.length > 0 ? (
@@ -260,19 +242,16 @@ onClick={() => handleAuctionClick(lot.id)}
                     key={lot.id}
                     whileHover={{ y: -3 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-                    className="flex flex-col rounded-2xl border border-orange-100 bg-white/90 p-4 shadow-sm transition-colors hover:border-orange-300"
+                    className="flex flex-col rounded-2xl border border-earth-100 bg-white p-4 shadow-sm transition-colors hover:border-yellow-400/70"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wide text-orange-600">
-                        {lot.category}
-                      </span>
+                    <div className="flex items-center justify-end">
                       <span className="inline-flex items-center gap-1 text-xs font-black tabular-nums text-red-600">
                         <Clock3 className="h-3.5 w-3.5" />
                         {formatCountdown(lotDeadline(lot, now) - now)}
                       </span>
                     </div>
 
-                    <h4 className="mt-2 font-display text-sm font-extrabold leading-snug text-green-950">
+                    <h4 className="mt-1.5 font-display text-sm font-extrabold leading-snug text-green-950">
                       {lot.crop}
                     </h4>
                     <p className="mt-0.5 truncate text-[11px] text-stone-500">{company?.name}</p>
@@ -287,7 +266,7 @@ onClick={() => handleAuctionClick(lot.id)}
                     <button
                       type="button"
                       onClick={() => handleAuctionClick(lot.id)}
-                      className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-green-700 py-2 text-xs font-bold text-white shadow-lg shadow-green-900/15 transition-all hover:bg-green-600 active:scale-[0.98]"
+                      className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-green-800 py-2 text-xs font-bold text-white shadow-lg shadow-green-900/20 transition-all hover:bg-green-700 active:scale-[0.98]"
                     >
                       Ver subasta
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -297,7 +276,7 @@ onClick={() => handleAuctionClick(lot.id)}
               })}
             </div>
           ) : (
-            <p className="rounded-2xl border border-dashed border-orange-200 bg-white/60 px-4 py-6 text-center text-xs text-stone-400">
+            <p className="rounded-2xl border border-dashed border-earth-200 bg-white/60 px-4 py-6 text-center text-xs text-stone-400">
               Por ahora no hay lotes cerrando en las próximas 5 horas. Vuelve pronto para no perderte la próxima puja.
             </p>
           )}
