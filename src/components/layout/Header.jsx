@@ -1,10 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
-  Menu, X, Bell, Search,
+  Menu, X, Bell, Search, ChevronDown, ChevronUp,
   LogIn, UserPlus, Store, Home, Package, TrendingUp, Newspaper,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { motion } from 'motion/react';
 import { useFollow } from '../../context/FollowContext';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -25,25 +24,52 @@ const navLinks = [
 export default function Header() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
+  const [navCollapsed, setNavCollapsed] = useState(false);
+  const [navPinned, setNavPinned] = useState(false);
+  const lastY = useRef(0);
   const { notifications, unreadCount: notifUnread, markAllRead } = useFollow();
   const { user, openAuth, logout } = useAuth();
   const { open: cartOpen, setOpen: setCartOpen } = useCart();
   const location = useLocation();
+  const isMarket = location.pathname.startsWith('/empresas');
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 20);
+
+      // El header solo se auto-colapsa en el Mercado.
+      if (!isMarket) {
+        setNavCollapsed(false);
+        lastY.current = y;
+        return;
+      }
+
+      if (y <= 16) {
+        // De vuelta al inicio: aparece automáticamente.
+        setNavCollapsed(false);
+        setNavPinned(false);
+      } else if (!navPinned && y > 180 && y > lastY.current) {
+        // Bajando: se oculta dejando logo + flechita.
+        setNavCollapsed(true);
+      }
+
+      lastY.current = y;
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [isMarket, navPinned]);
 
   useEffect(() => {
     setDrawerOpen(false);
-    setSearchOpen(false);
     setNotifOpen(false);
     setCartOpen(false);
+    setNavCollapsed(false);
+    setNavPinned(false);
   }, [location.pathname, setCartOpen]);
 
   const handleNotifClick = () => {
@@ -52,11 +78,6 @@ export default function Header() {
       if (next && notifUnread > 0) markAllRead();
       return next;
     });
-  };
-
-  const closeSearch = () => {
-    setSearchOpen(false);
-    setSearchQuery('');
   };
 
   const isActive = (to) =>
@@ -76,7 +97,9 @@ export default function Header() {
       >
         <div className="max-w-7xl mx-auto pointer-events-auto">
           <div
-            className={`flex items-center justify-between h-[var(--header-capsule)] px-[3%] sm:px-6 rounded-full transition-all duration-500 ${
+            className={`relative flex items-center justify-between h-[var(--header-capsule)] px-[3%] sm:px-6 rounded-full transition-all duration-500 ${
+              navCollapsed ? 'max-w-[232px]' : 'max-w-[1600px]'
+            } ${
               scrolled
                 ? 'bg-green-950/85 backdrop-blur-xl border border-white/15 shadow-2xl shadow-black/50'
                 : 'bg-green-950/65 backdrop-blur-xl border border-white/10 shadow-xl shadow-black/35'
@@ -86,17 +109,17 @@ export default function Header() {
             <Link to="/" onClick={() => window.scrollTo(0, 0)} className="flex items-center gap-2.5 group flex-shrink-0">
               <Logo className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl shadow-lg group-hover:scale-105 transition-transform" />
               <div className="flex flex-col leading-none pt-0.5">
-                <span className="text-stone-50 font-bold text-lg sm:text-xl tracking-tight" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                <span className="text-stone-50 font-bold text-lg sm:text-xl tracking-tight whitespace-nowrap" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                   Crop<span className="text-green-300">Find</span>
                 </span>
-                <span className="text-stone-400 text-[8px] sm:text-[9px] font-medium tracking-[0.18em] uppercase mt-0.5">
+                <span className={`text-stone-400 text-[8px] sm:text-[9px] font-medium tracking-[0.18em] uppercase overflow-hidden whitespace-nowrap transition-all duration-300 ${navCollapsed ? 'max-h-0 opacity-0' : 'max-h-4 mt-0.5 opacity-100'}`}>
                   Ecosistema B2B
                 </span>
               </div>
             </Link>
 
-            {/* NAV LINKS — Desktop */}
-            <nav className="hidden lg:flex items-center gap-1">
+            {/* NAV LINKS — centrados en la barra */}
+            <nav className={`absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-1 lg:flex transition-all duration-300 ease-out ${navCollapsed ? 'max-w-0 opacity-0 pointer-events-none' : 'max-w-[640px] opacity-100'}`}>
               {visibleLinks.map(({ to, label }) => (
                 <Link
                   key={to}
@@ -109,28 +132,16 @@ export default function Header() {
                 >
                   {label}
                   {isActive(to) && (
-                    <motion.span
-                      layoutId="header-active"
-                      className="absolute inset-0 rounded-full bg-white/[0.12] border border-white/15 -z-10 shadow-sm"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                    />
+                    <span className="absolute inset-0 rounded-full bg-white/[0.12] border border-white/15 -z-10 shadow-sm" />
                   )}
                 </Link>
               ))}
             </nav>
 
+            {/* ACCIONES + botón — a la derecha */}
+            <div className={`flex items-center transition-all duration-300 ease-out ${navCollapsed ? 'gap-0' : 'gap-2'}`}>
             {/* RIGHT ACTIONS — Desktop */}
-            <div className="hidden lg:flex items-center gap-2">
-              {user && (
-                <button
-                  onClick={() => setSearchOpen(!searchOpen)}
-                  className="p-2 rounded-full text-stone-300 hover:text-white hover:bg-white/[0.08] transition-all"
-                  aria-label="Buscar"
-                >
-                  <Search className="w-4 h-4" strokeWidth={1.75} />
-                </button>
-              )}
-
+            <div className={`hidden lg:flex items-center gap-2 min-w-0 transition-all duration-300 ease-out ${navCollapsed ? 'max-w-0 opacity-0 pointer-events-none' : 'max-w-[460px] opacity-100'}`}>
               {/* Notificaciones */}
               {user && (
                 <button
@@ -173,30 +184,26 @@ export default function Header() {
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
-                  <motion.button
+                  <button
                     onClick={() => openAuth('login')}
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                    className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-stone-50 text-xs font-semibold shadow-md shadow-emerald-950/30 transition-colors"
+                    className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-stone-50 text-xs font-semibold shadow-md shadow-emerald-950/30 transition-all hover:scale-[1.03] active:scale-[0.97]"
                   >
                     <LogIn className="w-3.5 h-3.5" strokeWidth={1.75} />
                     <span>Iniciar Sesión</span>
-                  </motion.button>
-                  <motion.button
+                  </button>
+                  <button
                     onClick={() => openAuth('register')}
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                    className="flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-white/15 bg-white/[0.06] hover:bg-white/[0.12] text-stone-200 text-xs font-semibold backdrop-blur-md transition-colors"
+                    className="flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-white/15 bg-white/[0.06] hover:bg-white/[0.12] text-stone-200 text-xs font-semibold backdrop-blur-md transition-all hover:scale-[1.03] active:scale-[0.97]"
                   >
                     <UserPlus className="w-3.5 h-3.5" strokeWidth={1.75} />
                     <span>Crear cuenta</span>
-                  </motion.button>
+                  </button>
                 </div>
               )}
             </div>
 
             {/* MOBILE ACTIONS */}
-            <div className="flex lg:hidden items-center gap-1.5">
+            <div className={`flex lg:hidden items-center gap-1.5 min-w-0 transition-all duration-300 ease-out ${navCollapsed ? 'max-w-0 opacity-0 pointer-events-none' : 'max-w-[170px] opacity-100'}`}>
               {user && (
                 <button
                   onClick={handleNotifClick}
@@ -222,57 +229,44 @@ export default function Header() {
                 <Menu className="w-5 h-5" strokeWidth={1.75} />
               </button>
             </div>
-          </div>
 
-          {/* SEARCH BAR — Desktop Flotante */}
-          {user && searchOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -8, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
-              className="relative mt-2.5 max-w-2xl mx-auto"
-            >
-              <div className="relative rounded-2xl bg-green-950/85 backdrop-blur-xl border border-white/15 p-1 shadow-2xl">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" strokeWidth={1.75} />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Buscar productos, empresas, oportunidades..."
-                  className="w-full pl-11 pr-4 py-2.5 rounded-xl bg-white/[0.05] border border-white/5 text-stone-100 placeholder-stone-400 text-xs sm:text-sm focus:outline-none focus:border-green-400/60 focus:ring-1 focus:ring-green-400/20 transition-all"
-                  autoFocus
-                />
-              </div>
-              {searchQuery.trim() && (
-                <div className="absolute top-full left-0 w-full z-40 mt-1.5">
-                  <GlobalSearch
-                    query={searchQuery}
-                    onNavigate={closeSearch}
-                    maxItems={4}
-                  />
-                </div>
-              )}
-            </motion.div>
-          )}
+            {/* Botón ocultar/mostrar la barra (solo Mercado) */}
+            {isMarket && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (navCollapsed) {
+                    setNavCollapsed(false);
+                    setNavPinned(true);
+                  } else {
+                    setNavCollapsed(true);
+                    setNavPinned(false);
+                  }
+                }}
+                aria-label={navCollapsed ? 'Mostrar navegación' : 'Ocultar navegación'}
+                aria-expanded={!navCollapsed}
+                className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.08] text-stone-200 transition-all duration-300 ease-out hover:bg-white/[0.16] hover:text-white"
+              >
+                {navCollapsed
+                  ? <ChevronDown className="w-4 h-4" strokeWidth={2} />
+                  : <ChevronUp className="w-4 h-4" strokeWidth={2} />}
+              </button>
+            )}
+            </div>
+          </div>
         </div>
       </header>
 
       {/* ── MOBILE DRAWER BACKDROP ── */}
-      <motion.div
+      <div
         onClick={() => setDrawerOpen(false)}
-        className="fixed inset-0 z-40 bg-black/50 lg:hidden"
-        initial={false}
-        animate={{ opacity: drawerOpen ? 1 : 0 }}
-        transition={{ duration: 0.3 }}
+        className={`fixed inset-0 z-40 bg-black/50 lg:hidden transition-opacity duration-300 ${drawerOpen ? 'opacity-100' : 'opacity-0'}`}
         style={{ pointerEvents: drawerOpen ? 'auto' : 'none' }}
       />
 
       {/* ── MOBILE DRAWER ── */}
-      <motion.div
-        className="fixed top-0 right-0 h-full w-72 z-50 bg-green-950 border-l border-white/10 lg:hidden flex flex-col"
-        initial={false}
-        animate={{ x: drawerOpen ? 0 : '100%' }}
-        transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+      <div
+        className={`fixed top-0 right-0 h-full w-72 z-50 bg-green-950 border-l border-white/10 lg:hidden flex flex-col transition-transform duration-300 ease-out ${drawerOpen ? 'translate-x-0' : 'translate-x-full'}`}
         style={{ pointerEvents: drawerOpen ? 'auto' : 'none' }}
       >
         {/* Drawer Header */}
@@ -353,14 +347,13 @@ export default function Header() {
             </div>
           ) : (
             <>
-              <motion.button
+              <button
                 onClick={() => openAuth('login')}
-                whileTap={{ scale: 0.98 }}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-green-600 hover:bg-green-500 text-stone-50 font-semibold text-sm transition-colors"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-green-600 hover:bg-green-500 text-stone-50 font-semibold text-sm transition-all active:scale-[0.98]"
               >
                 <LogIn className="w-4 h-4" />
                 Iniciar Sesión
-              </motion.button>
+              </button>
               <button
                 onClick={() => openAuth('register')}
                 className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-white/10 text-stone-300 hover:bg-white/[0.06] font-medium text-sm transition-all"
@@ -370,7 +363,7 @@ export default function Header() {
             </>
           )}
         </div>
-      </motion.div>
+      </div>
 
       <NotificationsPanel
         open={notifOpen}
