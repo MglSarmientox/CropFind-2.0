@@ -16,15 +16,22 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
+        // NOTA: framer-motion/motion NO se aísla en su propio chunk a propósito.
+        // React es CJS y, al cruzar el límite de un chunk manual, rolldown lo
+        // DUPLICA dentro del chunk de motion, y ese chunk termina entrando en la
+        // ruta crítica (se precargaba en index.html). Dejándolo sin manualChunk,
+        // rolldown lo empaqueta en los chunks asíncronos de cada página y deja
+        // motion FUERA de la carga inicial. Verificado: dist/index.html ya no
+        // precarga motion y solo hay una copia de React.
         manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('react-dom') || id.includes('react-router-dom') || id.includes('react/')) {
-              return 'vendor'
-            }
-            if (id.includes('motion')) return 'motion'
-            if (id.includes('supabase')) return 'supabase'
-            if (id.includes('lucide') || id.includes('sonner') || id.includes('clsx') || id.includes('tailwind-merge')) return 'ui'
-            return 'vendor'
+          if (!id.includes('node_modules')) return
+          const p = id.split('\\').join('/')
+          if (p.includes('supabase')) return 'supabase'
+          if (p.includes('lucide-react') || p.includes('reicon') || p.includes('sonner') || p.includes('/clsx/') || p.includes('tailwind-merge')) {
+            return 'ui'
+          }
+          if (p.includes('/react/') || p.includes('/react-dom/') || p.includes('/scheduler/') || p.includes('react-router') || p.includes('react-is')) {
+            return 'react'
           }
         }
       }
