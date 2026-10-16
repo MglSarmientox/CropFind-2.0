@@ -1,9 +1,39 @@
 import { useMemo, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { ArrowRight, Clock3, Newspaper, RefreshCw, WifiOff, X } from 'lucide-react';
 import SafeImage from '../ui/SafeImage';
 import { DEFAULT_CATEGORY, DEFAULT_NEWS_IMAGE } from '../../types/noticias';
 
 const SKELETON_KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+// El resumen que llega desde Supabase es Markdown generado por IA (**negritas**,
+// ### títulos, - listas). react-markdown lo convierte en HTML real; aquí mapeamos
+// cada etiqueta a las clases del proyecto para no depender del plugin de
+// tipografía (@tailwindcss/typography) y conservar el diseño de las tarjetas.
+const md = (Tag, className) => ({ node: _node, ...props }) => <Tag className={className} {...props} />;
+
+const MARKDOWN_COMPONENTS = {
+  p: md('p', 'mb-2 last:mb-0'),
+  strong: md('strong', 'font-bold text-stone-700'),
+  em: md('em', 'italic'),
+  ul: md('ul', 'my-2 list-disc space-y-1 pl-4 marker:text-green-600'),
+  ol: md('ol', 'my-2 list-decimal space-y-1 pl-4 marker:text-green-600'),
+  li: md('li', 'leading-relaxed'),
+  h1: md('h4', 'mt-2 mb-1 font-bold text-stone-800'),
+  h2: md('h4', 'mt-2 mb-1 font-bold text-stone-800'),
+  h3: md('h4', 'mt-2 mb-1 font-bold text-stone-800'),
+  a: md('a', 'font-semibold text-green-700 underline underline-offset-2'),
+  code: md('code', 'rounded bg-stone-100 px-1 py-0.5 text-[0.85em] text-stone-700'),
+  blockquote: md('blockquote', 'my-2 border-l-2 border-green-300 pl-3 italic text-stone-500'),
+};
+
+function NoticiaResumen({ text, className }) {
+  return (
+    <div className={className}>
+      <ReactMarkdown components={MARKDOWN_COMPONENTS}>{text ?? ''}</ReactMarkdown>
+    </div>
+  );
+}
 
 function NoticiasSkeleton() {
   return (
@@ -68,7 +98,7 @@ function NoticiaCard({ noticia, onSelect }) {
           </span>
         </div>
         <h2 className="mt-4 text-xl font-bold leading-snug text-stone-800">{noticia.title}</h2>
-        <p className="mt-2 flex-1 text-sm leading-relaxed text-stone-500">{noticia.summary}</p>
+        <NoticiaResumen className="mt-2 flex-1 text-sm leading-relaxed text-stone-500" text={noticia.summary} />
         <button onClick={() => onSelect(noticia)} className="mt-6 inline-flex items-center gap-1 self-start text-xs font-bold text-green-700">
           Leer noticia <ArrowRight className="h-3.5 w-3.5" />
         </button>
@@ -94,7 +124,7 @@ function NoticiaDestacada({ noticia, onClose }) {
           </button>
           <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">{noticia.category}</span>
           <h2 className="mt-4 pr-8 text-2xl font-black leading-tight text-stone-800">{noticia.title}</h2>
-          <p className="mt-3 text-sm leading-relaxed text-stone-600">{noticia.summary}</p>
+          <NoticiaResumen className="mt-3 text-sm leading-relaxed text-stone-600" text={noticia.summary} />
           <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-stone-400">
             <span className="flex items-center gap-1">
               <Clock3 className="h-3.5 w-3.5" /> {noticia.date}

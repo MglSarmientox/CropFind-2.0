@@ -5,7 +5,7 @@ export const agroNews = [
     title: 'El café colombiano registra un nuevo pico de precio internacional',
     summary: 'La cotización internacional mejora las expectativas de productores y exportadores colombianos.',
     date: 'Hace 2 horas',
-    image: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1200&q=80',
+    image: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=800&q=75',
   },
   {
     id: 'rutas-abastecimiento',
@@ -13,7 +13,7 @@ export const agroNews = [
     title: 'Productores anuncian cambios en las rutas de abastecimiento nacional',
     summary: 'Las organizaciones del sector recomiendan planificar despachos y revisar tiempos de entrega.',
     date: 'Ayer',
-    image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80',
+    image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=75',
   },
   {
     id: 'frutas-exportacion',
@@ -21,7 +21,7 @@ export const agroNews = [
     title: 'La demanda de frutas tropicales abre nuevas oportunidades para Colombia',
     summary: 'Compradores internacionales buscan proveedores confiables de frutas y hortalizas de exportación.',
     date: 'Hace 2 días',
-    image: 'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=1200&q=80',
+    image: 'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=800&q=75',
   },
   {
     id: 'insumos-sostenibles',
@@ -29,7 +29,7 @@ export const agroNews = [
     title: 'Los bioinsumos ganan espacio en los cultivos de producción sostenible',
     summary: 'Cada vez más empresas adoptan fertilizantes y soluciones biológicas para mejorar el rendimiento.',
     date: 'Hace 3 días',
-    image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=1200&q=80',
+    image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=800&q=75',
   },
   {
     id: 'cacao-comercio',
@@ -37,7 +37,7 @@ export const agroNews = [
     title: 'Nuevos compradores buscan cacao colombiano con trazabilidad',
     summary: 'La calidad, el origen y la trazabilidad se convierten en factores decisivos para negociar.',
     date: 'Hace 4 días',
-    image: 'https://images.unsplash.com/photo-1575377427642-087cf684f29d?auto=format&fit=crop&w=1200&q=80',
+    image: 'https://images.unsplash.com/photo-1575377427642-087cf684f29d?auto=format&fit=crop&w=800&q=75',
   },
   {
     id: 'maquinaria-campo',
@@ -45,6 +45,6 @@ export const agroNews = [
     title: 'La maquinaria agrícola conecta productividad con datos del campo',
     summary: 'Nuevas herramientas ayudan a reducir costos y tomar decisiones más precisas en las fincas.',
     date: 'Hace 5 días',
-    image: 'https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=1200&q=80',
+    image: 'https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=800&q=75',
   },
 ];
