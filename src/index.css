@@ -9,220 +9,220 @@
   --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
 
   /* ─────────────────────────────────────────────────────────────
-     PALETA AGRO REFINADA — salvia casi-gris sobre base crema
-     El verde ya no grita: se desaturó hasta quedar en un salvia
-     grisáceo. La base es crema/arena y la arcilla da calidez.
-     Se sobreescriben los nombres por defecto de Tailwind para que
+     PALETA AGRO — verde profundo, hueso y dorado cosecha
+     Base hueso (#F8F7F3), marca verde profundo (#012904) y acento
+     dorado (#FFC300); el marrón cacao aporta calidez. Se
+     sobreescriben los nombres por defecto de Tailwind para que
      todo el front cambie de color sin tocar ningún componente.
      ───────────────────────────────────────────────────────────── */
 
-  /* Escala agro (arena / salvia cálida) — neutro de acento */
-  --color-agro-50:  #f8f7f1;
-  --color-agro-100: #efeee1;
-  --color-agro-200: #dedcc5;
-  --color-agro-300: #c6c3a1;
-  --color-agro-400: #a9a478;
-  --color-agro-500: #8d8759;
-  --color-agro-600: #726d47;
-  --color-agro-700: #5b573a;
-  --color-agro-800: #4b4832;
-  --color-agro-900: #403e2d;
-  --color-agro-950: #232116;
+  /* Escala agro (salvia / oliva) — neutro de acento */
+  --color-agro-50:  #f6f7f0;
+  --color-agro-100: #eaecda;
+  --color-agro-200: #d4d8b8;
+  --color-agro-300: #b6bd8e;
+  --color-agro-400: #97a066;
+  --color-agro-500: #7a8348;
+  --color-agro-600: #5f6736;
+  --color-agro-700: #4b512d;
+  --color-agro-800: #3d4228;
+  --color-agro-900: #343824;
+  --color-agro-950: #1a1c10;
 
   /* Escala earth (marrón cacao) — marrón principal */
-  --color-earth-50:  #faf5ee;
-  --color-earth-100: #f2e5d2;
-  --color-earth-200: #e3c7a2;
-  --color-earth-300: #d0a271;
-  --color-earth-400: #bd8248;
-  --color-earth-500: #a8682f;
-  --color-earth-600: #8d5226;
-  --color-earth-700: #713f21;
-  --color-earth-800: #5c341f;
-  --color-earth-900: #4c2c1c;
-  --color-earth-950: #2a160d;
+  --color-earth-50:  #faf5ef;
+  --color-earth-100: #f2e6d8;
+  --color-earth-200: #e4c9ab;
+  --color-earth-300: #d3a97e;
+  --color-earth-400: #bd8551;
+  --color-earth-500: #a5683a;
+  --color-earth-600: #87522e;
+  --color-earth-700: #6b3f26;
+  --color-earth-800: #533120;
+  --color-earth-900: #3f2619;
+  --color-earth-950: #251510;
 
-  /* Escala stone (crema / arena) — base del sitio */
-  --color-stone-50:  #faf8f4;
-  --color-stone-100: #f4f1ea;
-  --color-stone-200: #e9e4d9;
-  --color-stone-300: #dad3c4;
-  --color-stone-400: #b0a794;
-  --color-stone-500: #7c7466;
-  --color-stone-600: #625b4f;
-  --color-stone-700: #4c473d;
-  --color-stone-800: #38342c;
-  --color-stone-900: #26231d;
-  --color-stone-950: #171512;
+  /* Escala stone (hueso) — base del sitio */
+  --color-stone-50:  #f8f7f3;
+  --color-stone-100: #f1efe8;
+  --color-stone-200: #e4e1d6;
+  --color-stone-300: #cfcbbd;
+  --color-stone-400: #aaa596;
+  --color-stone-500: #858072;
+  --color-stone-600: #676355;
+  --color-stone-700: #504d41;
+  --color-stone-800: #3b392f;
+  --color-stone-900: #272620;
+  --color-stone-950: #151410;
 
-  /* green → verde hoja (marca principal) */
-  --color-green-50:  #f2f7ee;
-  --color-green-100: #e1ecd4;
-  --color-green-200: #c3d9ab;
-  --color-green-300: #9fc07b;
-  --color-green-400: #7ba554;
-  --color-green-500: #5f8b3a;
-  --color-green-600: #496f2c;
-  --color-green-700: #3a5826;
-  --color-green-800: #304722;
-  --color-green-900: #293b1f;
-  --color-green-950: #14200e;
+  /* green → verde profundo (marca principal, anclado en #012904) */
+  --color-green-50:  #f2f7f2;
+  --color-green-100: #e0ede1;
+  --color-green-200: #c0d9c2;
+  --color-green-300: #94bb98;
+  --color-green-400: #669a6d;
+  --color-green-500: #447a4c;
+  --color-green-600: #326038;
+  --color-green-700: #294e2f;
+  --color-green-800: #223f27;
+  --color-green-900: #0b300d;
+  --color-green-950: #012904;
 
   /* emerald → verde bosque (profundidad / éxito) */
-  --color-emerald-50:  #eef4ef;
-  --color-emerald-100: #d3e4d5;
-  --color-emerald-200: #a8c9ad;
-  --color-emerald-300: #79a981;
-  --color-emerald-400: #538a5d;
-  --color-emerald-500: #3c7145;
-  --color-emerald-600: #2e5a36;
-  --color-emerald-700: #27492e;
-  --color-emerald-800: #213c28;
-  --color-emerald-900: #1c3122;
-  --color-emerald-950: #0d1c11;
+  --color-emerald-50:  #eef4f0;
+  --color-emerald-100: #d5e7dc;
+  --color-emerald-200: #adcfba;
+  --color-emerald-300: #7fae90;
+  --color-emerald-400: #589069;
+  --color-emerald-500: #3f7350;
+  --color-emerald-600: #305c40;
+  --color-emerald-700: #274a34;
+  --color-emerald-800: #203c2b;
+  --color-emerald-900: #1a3123;
+  --color-emerald-950: #0c1a13;
 
-  /* lime → verde claro fresco */
-  --color-lime-50:  #f5faec;
-  --color-lime-100: #e6f3d0;
-  --color-lime-200: #cde6a4;
-  --color-lime-300: #aed472;
-  --color-lime-400: #90c046;
-  --color-lime-500: #74a52c;
-  --color-lime-600: #5b8522;
-  --color-lime-700: #47671e;
-  --color-lime-800: #3b531d;
-  --color-lime-900: #33471d;
-  --color-lime-950: #19270c;
+  /* lime → verde lima cosecha (puente verde ↔ dorado) */
+  --color-lime-50:  #f7faec;
+  --color-lime-100: #eef4d2;
+  --color-lime-200: #dce8a6;
+  --color-lime-300: #c5d872;
+  --color-lime-400: #b0c744;
+  --color-lime-500: #94ab2c;
+  --color-lime-600: #728a20;
+  --color-lime-700: #58691d;
+  --color-lime-800: #48541e;
+  --color-lime-900: #3d471d;
+  --color-lime-950: #1f250b;
 
-  /* amber → marrón claro / arena cálida */
-  --color-amber-50:  #fbf7ef;
-  --color-amber-100: #f6ecd9;
-  --color-amber-200: #ecd7ad;
-  --color-amber-300: #e0bb79;
-  --color-amber-400: #d4a04a;
-  --color-amber-500: #c78a2f;
-  --color-amber-600: #ad6f25;
-  --color-amber-700: #8c5423;
-  --color-amber-800: #724424;
-  --color-amber-900: #5f3a22;
-  --color-amber-950: #361d10;
+  /* amber → oro cálido / ocre */
+  --color-amber-50:  #fdf8ee;
+  --color-amber-100: #faedd0;
+  --color-amber-200: #f4d89c;
+  --color-amber-300: #ebb95f;
+  --color-amber-400: #e09b2c;
+  --color-amber-500: #c77f1a;
+  --color-amber-600: #a56316;
+  --color-amber-700: #824b16;
+  --color-amber-800: #6a3e18;
+  --color-amber-900: #573416;
+  --color-amber-950: #301b0a;
 
-  /* yellow → amarillo cosecha (maíz) */
-  --color-yellow-50:  #fdfaeb;
-  --color-yellow-100: #faf0c3;
-  --color-yellow-200: #f5df83;
-  --color-yellow-300: #efc842;
-  --color-yellow-400: #e9b41c;
-  --color-yellow-500: #d29a12;
-  --color-yellow-600: #b07610;
-  --color-yellow-700: #8c5613;
-  --color-yellow-800: #744516;
-  --color-yellow-900: #633a17;
-  --color-yellow-950: #391e08;
+  /* yellow → dorado cosecha (acento, anclado en #FFC300) */
+  --color-yellow-50:  #fffbe8;
+  --color-yellow-100: #fff5c2;
+  --color-yellow-200: #ffe98a;
+  --color-yellow-300: #ffd94d;
+  --color-yellow-400: #ffc300;
+  --color-yellow-500: #e0a800;
+  --color-yellow-600: #b88600;
+  --color-yellow-700: #8f6500;
+  --color-yellow-800: #6b4b00;
+  --color-yellow-900: #4d3600;
+  --color-yellow-950: #2b1e00;
 
-  /* orange → terracota cálida */
+  /* orange → terracota dorada */
   --color-orange-50:  #fdf6ef;
-  --color-orange-100: #f9e8d6;
-  --color-orange-200: #f1cdac;
-  --color-orange-300: #e6ab78;
-  --color-orange-400: #d9884a;
-  --color-orange-500: #cc6f2f;
-  --color-orange-600: #b15726;
-  --color-orange-700: #934222;
-  --color-orange-800: #773721;
-  --color-orange-900: #622f1e;
-  --color-orange-950: #35170e;
+  --color-orange-100: #f9e7d3;
+  --color-orange-200: #f2cba2;
+  --color-orange-300: #e8a86b;
+  --color-orange-400: #d9823a;
+  --color-orange-500: #c26a1f;
+  --color-orange-600: #a35318;
+  --color-orange-700: #833f16;
+  --color-orange-800: #6a3416;
+  --color-orange-900: #572c15;
+  --color-orange-950: #30160a;
 
   /* red → ladrillo */
-  --color-red-50:  #fdf3f2;
-  --color-red-100: #fae6e4;
-  --color-red-200: #f4d0cc;
-  --color-red-300: #e9b3ac;
-  --color-red-400: #d98f86;
-  --color-red-500: #c47065;
-  --color-red-600: #a6554c;
-  --color-red-700: #87443e;
-  --color-red-800: #6d3a36;
-  --color-red-900: #5a332f;
-  --color-red-950: #321917;
+  --color-red-50:  #fdf3f1;
+  --color-red-100: #fae3df;
+  --color-red-200: #f4c9c1;
+  --color-red-300: #e9a69a;
+  --color-red-400: #d97d6c;
+  --color-red-500: #c45a47;
+  --color-red-600: #a84534;
+  --color-red-700: #8a382b;
+  --color-red-800: #713128;
+  --color-red-900: #5f2c25;
+  --color-red-950: #331612;
 
   /* rose → ladrillo rosado */
-  --color-rose-50:  #fdf4f3;
-  --color-rose-100: #fae7e5;
-  --color-rose-200: #f5d4d1;
-  --color-rose-300: #ecbab6;
-  --color-rose-400: #dd968f;
-  --color-rose-500: #c8756d;
-  --color-rose-600: #a85a53;
-  --color-rose-700: #874842;
-  --color-rose-800: #6d3d39;
-  --color-rose-900: #5b3531;
-  --color-rose-950: #331a18;
+  --color-rose-50:  #fdf4f2;
+  --color-rose-100: #fae5e1;
+  --color-rose-200: #f4cdc7;
+  --color-rose-300: #e9aaa1;
+  --color-rose-400: #d98074;
+  --color-rose-500: #c55d50;
+  --color-rose-600: #a84439;
+  --color-rose-700: #8a3830;
+  --color-rose-800: #71322c;
+  --color-rose-900: #5f2d28;
+  --color-rose-950: #331713;
 
-  /* blue → pizarra (información) */
-  --color-blue-50:  #f3f5f7;
-  --color-blue-100: #e5ebf0;
-  --color-blue-200: #ced9e2;
-  --color-blue-300: #abbfce;
-  --color-blue-400: #849eb0;
-  --color-blue-500: #678396;
-  --color-blue-600: #526a7b;
-  --color-blue-700: #445866;
-  --color-blue-800: #3a4a56;
-  --color-blue-900: #323f48;
-  --color-blue-950: #1b242a;
+  /* blue → verde azulado (información) */
+  --color-blue-50:  #eef4f1;
+  --color-blue-100: #d8e7e0;
+  --color-blue-200: #b3cfc3;
+  --color-blue-300: #87b0a0;
+  --color-blue-400: #5f907d;
+  --color-blue-500: #467563;
+  --color-blue-600: #385d50;
+  --color-blue-700: #2f4b41;
+  --color-blue-800: #283d35;
+  --color-blue-900: #22332d;
+  --color-blue-950: #101d19;
 
-  /* sky → cielo apagado */
-  --color-sky-50:  #f2f6f8;
-  --color-sky-100: #e3edf2;
-  --color-sky-200: #cadce6;
-  --color-sky-300: #a7c5d5;
-  --color-sky-400: #80a7bd;
-  --color-sky-500: #638ba4;
-  --color-sky-600: #4e7087;
-  --color-sky-700: #40596e;
-  --color-sky-800: #364a5a;
-  --color-sky-900: #2e3f4b;
-  --color-sky-950: #18222a;
+  /* sky → verde azulado claro */
+  --color-sky-50:  #f0f6f3;
+  --color-sky-100: #dcebe4;
+  --color-sky-200: #bad7c9;
+  --color-sky-300: #90bba8;
+  --color-sky-400: #689c86;
+  --color-sky-500: #4d816c;
+  --color-sky-600: #3d6756;
+  --color-sky-700: #335447;
+  --color-sky-800: #2b453b;
+  --color-sky-900: #253a32;
+  --color-sky-950: #11201b;
 
-  /* teal → verde azulado suave */
-  --color-teal-50:  #f1f6f5;
-  --color-teal-100: #e1ebe8;
-  --color-teal-200: #c8dad6;
-  --color-teal-300: #a5c2bb;
-  --color-teal-400: #7fa69c;
-  --color-teal-500: #628a80;
-  --color-teal-600: #4d6d66;
-  --color-teal-700: #3f5751;
-  --color-teal-800: #344741;
-  --color-teal-900: #2c3a36;
-  --color-teal-950: #16201e;
+  /* teal → verde profundo sereno */
+  --color-teal-50:  #edf4f0;
+  --color-teal-100: #d3e6da;
+  --color-teal-200: #a8ccb7;
+  --color-teal-300: #78ab8d;
+  --color-teal-400: #518a69;
+  --color-teal-500: #3a6f52;
+  --color-teal-600: #2d5942;
+  --color-teal-700: #254836;
+  --color-teal-800: #1f3b2d;
+  --color-teal-900: #1a3126;
+  --color-teal-950: #0c1a14;
 
-  /* purple → ciruela apagada */
-  --color-purple-50:  #f6f5f7;
-  --color-purple-100: #eceaf0;
-  --color-purple-200: #dbd7e3;
-  --color-purple-300: #c1bad0;
-  --color-purple-400: #a49ab6;
-  --color-purple-500: #877e9b;
-  --color-purple-600: #6c647f;
-  --color-purple-700: #575066;
-  --color-purple-800: #474252;
-  --color-purple-900: #3b3744;
-  --color-purple-950: #221f28;
+  /* purple → malva terroso */
+  --color-purple-50:  #f7f4f2;
+  --color-purple-100: #efe7e2;
+  --color-purple-200: #e0cfc6;
+  --color-purple-300: #cbafa1;
+  --color-purple-400: #b18a78;
+  --color-purple-500: #986d5b;
+  --color-purple-600: #7f5748;
+  --color-purple-700: #68473c;
+  --color-purple-800: #553c34;
+  --color-purple-900: #46332d;
+  --color-purple-950: #261b18;
 
-  /* violet */
-  --color-violet-50:  #f6f5f7;
-  --color-violet-100: #eceaf0;
-  --color-violet-200: #dbd7e3;
-  --color-violet-300: #c1bad0;
-  --color-violet-400: #a49ab6;
-  --color-violet-500: #877e9b;
-  --color-violet-600: #6c647f;
-  --color-violet-700: #575066;
-  --color-violet-800: #474252;
-  --color-violet-900: #3b3744;
-  --color-violet-950: #221f28;
+  /* violet → malva terroso */
+  --color-violet-50:  #f7f4f2;
+  --color-violet-100: #efe7e2;
+  --color-violet-200: #e0cfc6;
+  --color-violet-300: #cbafa1;
+  --color-violet-400: #b18a78;
+  --color-violet-500: #986d5b;
+  --color-violet-600: #7f5748;
+  --color-violet-700: #68473c;
+  --color-violet-800: #553c34;
+  --color-violet-900: #46332d;
+  --color-violet-950: #261b18;
 }
 
 * {
@@ -308,14 +308,14 @@ body {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f4f1ea;
+  background: #f1efe8;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c3c8c1;
+  background: #cfcbbd;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9ba398;
+  background: #aaa596;
 }
 
 @keyframes float {
@@ -365,17 +365,17 @@ body {
   opacity: 0;
   transform: translateY(28px);
   transition: opacity 0.7s ease, transform 0.7s ease;
-  will-change: opacity, transform;
 }
 
 .reveal-visible {
   opacity: 1;
   transform: translateY(0);
+  will-change: auto;
 }
 
 @keyframes pulse-accent {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(155, 163, 152, 0.5); }
-  50% { box-shadow: 0 0 0 8px rgba(155, 163, 152, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 195, 0, 0.5); }
+  50% { box-shadow: 0 0 0 8px rgba(255, 195, 0, 0); }
 }
 
 .animate-float {
@@ -557,7 +557,7 @@ body {
    El <main> va sin fondo para que esta capa fija (z -10) se vea,
    y las secciones transparentes dejan lucir el cristal. */
 .market-bg {
-  background-color: #faf8f4;
+  background-color: #f8f7f3;
 }
 
 .mercado-dark .market-bg {
