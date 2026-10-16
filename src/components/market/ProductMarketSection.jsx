@@ -8,6 +8,11 @@ import ProductDetailModal from '../ui/ProductDetailModal';
 
 const normalize = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
+// Se renderizan por tandas: montar las ~80 tarjetas a la vez bloquea el hilo
+// principal y dispara decenas de peticiones de imagen. Con "Ver más" el primer
+// pintado es inmediato y el resto llega bajo demanda.
+const PAGE_SIZE = 24;
+
 const SORT_OPTIONS = [
   { value: 'recomendados', label: 'Destacados' },
   { value: 'price-asc', label: 'Precio: menor a mayor' },
@@ -23,6 +28,15 @@ export default function ProductMarketSection({
   onSortChange,
 }) {
   const [selected, setSelected] = useState(null);
+  const [visible, setVisible] = useState(PAGE_SIZE);
+
+  // Al cambiar búsqueda, categoría u orden volvemos a la primera tanda. Se hace
+  // durante el render (patrón recomendado por React) para no encadenar un efecto.
+  const [prevFilters, setPrevFilters] = useState([searchQuery, category, sort]);
+  if (prevFilters[0] !== searchQuery || prevFilters[1] !== category || prevFilters[2] !== sort) {
+    setPrevFilters([searchQuery, category, sort]);
+    setVisible(PAGE_SIZE);
+  }
 
   const filtered = useMemo(() => {
     const q = normalize(searchQuery.trim());
@@ -47,6 +61,9 @@ export default function ProductMarketSection({
     }
     return list;
   }, [searchQuery, category, sort]);
+
+  const shown = useMemo(() => filtered.slice(0, visible), [filtered, visible]);
+  const hasMore = filtered.length > visible;
 
   return (
     <section className="w-full pb-20 pt-6" aria-labelledby="productos-title">
@@ -104,9 +121,21 @@ export default function ProductMarketSection({
           </div>
         ) : (
           <div className="grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-            {filtered.map((p) => (
+            {shown.map((p) => (
               <MarketProductCard key={p.id} product={p} onSelect={setSelected} isFeatured={p.featured} />
             ))}
+          </div>
+        )}
+
+        {hasMore && (
+          <div className="mt-10 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setVisible((v) => v + PAGE_SIZE)}
+              className="rounded-full border border-stone-200/80 bg-white px-6 py-3 text-xs font-bold text-stone-700 shadow-sm transition-all hover:border-green-400 hover:text-green-700 active:scale-95 dark:border-white/10 dark:bg-stone-900 dark:text-stone-200"
+            >
+              Ver más productos ({filtered.length - visible})
+            </button>
           </div>
         )}
 

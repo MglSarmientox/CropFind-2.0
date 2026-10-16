@@ -91,7 +91,7 @@ export default function WeeklyDiscounts({ onSelect }) {
                     height={600}
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
                     fallback="Producto"
                   />
                   <span className="absolute left-3 top-3 rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-black text-white shadow-md">
@@ -133,7 +133,7 @@ export default function WeeklyDiscounts({ onSelect }) {
             );
 
             const className =
-              'group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-stone-200/80 bg-white/80 p-3.5 text-left shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-green-300/60 hover:shadow-xl dark:border-white/10 dark:bg-stone-900/80 dark:hover:border-green-400/30';
+              'group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-stone-200/80 bg-white p-3.5 text-left shadow-sm transition-shadow duration-300 hover:border-green-300/60 hover:shadow-xl dark:border-white/10 dark:bg-stone-900 dark:hover:border-green-400/30';
 
             return onSelect ? (
               <button

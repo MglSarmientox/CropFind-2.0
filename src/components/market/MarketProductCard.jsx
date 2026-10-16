@@ -46,7 +46,7 @@ export default function MarketProductCard({ product, onSelect, isFeatured = fals
   return (
     <article
       onClick={() => onSelect?.(product)}
-      className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border border-stone-200/80 bg-white p-3 sm:p-3.5 shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#8D6E63]/40 hover:shadow-xl hover:shadow-[#3E2723]/5 dark:border-white/10 dark:bg-stone-900/90 dark:hover:border-agro-500/40"
+      className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border border-stone-200/80 bg-white p-3 sm:p-3.5 shadow-sm transition-shadow duration-300 hover:border-[#8D6E63]/40 hover:shadow-xl hover:shadow-[#3E2723]/5 dark:border-white/10 dark:bg-stone-900 dark:hover:border-agro-500/40"
     >
       {/* Contenedor de Imagen con fondo arena cálido y bordes redondeados (Estilo Referencia) */}
       <div
@@ -61,7 +61,7 @@ export default function MarketProductCard({ product, onSelect, isFeatured = fals
             height={600}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
             fallback="Producto"
           />
         ) : (

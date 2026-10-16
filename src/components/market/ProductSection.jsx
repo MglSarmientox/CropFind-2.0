@@ -9,7 +9,7 @@ function ProductSection({
   title,
   subtitle,
   filterFn,
-  maxItems = 12,
+  maxItems = 8,
   linkHref,
   linkText = 'Ver todos',
 }) {
