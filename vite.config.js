@@ -27,7 +27,7 @@ export default defineConfig({
           if (!id.includes('node_modules')) return
           const p = id.split('\\').join('/')
           if (p.includes('supabase')) return 'supabase'
-          if (p.includes('lucide-react') || p.includes('reicon') || p.includes('sonner') || p.includes('/clsx/') || p.includes('tailwind-merge')) {
+          if (p.includes('lucide-react') || p.includes('sonner') || p.includes('/clsx/') || p.includes('tailwind-merge')) {
             return 'ui'
           }
           if (p.includes('/react/') || p.includes('/react-dom/') || p.includes('/scheduler/') || p.includes('react-router') || p.includes('react-is')) {

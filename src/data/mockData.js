@@ -1,5 +1,5 @@
 // ============================================================
-// AGROSYNC — Mock Data
+// CROPFIND — Mock Data
 // Datos de prueba del sector agroindustrial colombiano
 // ============================================================
 

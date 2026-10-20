@@ -1,42 +1,42 @@
 
-🌱 AGROSYNC
+🌱 CROPFIND
 
 Levantamiento de Requerimientos
 
-Proyecto: AgroSync
+Proyecto: CropFind
 Tipo: Plataforma comercial agroindustrial
-Versión: 1.0
+Versión: 1.1
 Estado: En definición
 
 
 📌 1. DESCRIPCIÓN GENERAL
 
-AgroSync es una plataforma comercial agroindustrial que busca funcionar como un centro comercial digital para empresas del sector agro.
+CropFind es una plataforma comercial agroindustrial que busca funcionar como un centro comercial digital para empresas del sector agro.
 
-Cada empresa contará con un espacio propio dentro de AgroSync, similar a un local dentro de un centro comercial. Desde este espacio podrá mostrar su empresa, presentar sus productos y establecer relaciones comerciales con otras empresas.
+Cada empresa contará con un espacio propio dentro de CropFind, similar a un local dentro de un centro comercial. Desde este espacio podrá mostrar su empresa, presentar sus productos y establecer relaciones comerciales con otras empresas.
 
 La plataforma también contará con un espacio de comercio donde las empresas podrán descubrir productos, conocer a las empresas que los ofrecen, visitar sus locales y establecer contacto.
 
-AgroSync también ofrecerá herramientas de gestión para que las empresas puedan llevar un control de sus productos, inventario, compras, ventas y pedidos.
+CropFind también ofrecerá herramientas de gestión para que las empresas puedan llevar un control de sus productos, inventario, compras, ventas y pedidos.
 
-Estas herramientas serán complementarias y no serán el centro principal de la experiencia. AgroSync debe sentirse como un espacio comercial y no como un sistema administrativo.
+Estas herramientas serán complementarias y no serán el centro principal de la experiencia. CropFind debe sentirse como un espacio comercial y no como un sistema administrativo.
 
 
 🎯 2. OBJETIVO DE LA PLATAFORMA
 
 Crear un espacio digital donde las empresas agroindustriales puedan mostrar su trabajo, ofrecer sus productos, descubrir otras empresas, realizar compras y establecer relaciones comerciales.
 
-AgroSync busca conectar empresas del sector agro y facilitar el comercio entre ellas, ofreciendo al mismo tiempo un espacio propio para cada empresa.
+CropFind busca conectar empresas del sector agro y facilitar el comercio entre ellas, ofreciendo al mismo tiempo un espacio propio para cada empresa.
 
 
 👥 3. ACTORES DEL SISTEMA
 
 3.1 👤 VISITANTE
 
-Persona que ingresa a AgroSync sin iniciar sesión.
+Persona que ingresa a CropFind sin iniciar sesión.
 
 Puede:
-- Conocer AgroSync.
+- Conocer CropFind.
 - Explorar empresas.
 - Explorar productos.
 - Visitar los locales públicos de las empresas.
@@ -47,7 +47,7 @@ Puede:
 
 3.2 🏢 USUARIO DE EMPRESA
 
-Persona que utiliza AgroSync en representación de una empresa.
+Persona que utiliza CropFind en representación de una empresa.
 
 Puede:
 - Ingresar al local de su empresa.
@@ -75,15 +75,14 @@ Puede:
 - Acceder a las herramientas de gestión.
 
 
-3.4 🌱 AGROSYNC
+3.4 🌱 CROPFIND
 
-AgroSync representa a la empresa responsable de administrar y supervisar la plataforma.
+CropFind representa a la empresa responsable de administrar y supervisar la plataforma.
 
 Puede:
 - Administrar la plataforma.
 - Administrar empresas.
 - Realizar procesos de verificación.
-- Administrar planes.
 - Administrar insignias.
 - Atender solicitudes.
 - Brindar soporte.
@@ -95,17 +94,17 @@ Puede:
 
 RF-01 📝 REGISTRO DE EMPRESAS
 
-El sistema debe permitir que una empresa cree una cuenta en AgroSync y obtenga un espacio propio dentro de la plataforma.
+El sistema debe permitir que una empresa cree una cuenta en CropFind y obtenga un espacio propio dentro de la plataforma.
 
 
 RF-02 🔑 INICIO DE SESIÓN
 
-El sistema debe permitir que los usuarios registrados ingresen a AgroSync utilizando sus datos de acceso.
+El sistema debe permitir que los usuarios registrados ingresen a CropFind utilizando sus datos de acceso.
 
 
 RF-03 🏪 LOCAL DIGITAL 
 
-El sistema debe permitir que cada empresa tenga un local digital dentro de AgroSync.
+El sistema debe permitir que cada empresa tenga un local digital dentro de CropFind.
 
 El local podrá mostrar:
 - Nombre de la empresa.
@@ -151,7 +150,7 @@ Dentro del local, el usuario podrá conocer otros productos ofrecidos por la mis
 
 RF-08 🛍️ COMPRAS
 
-El sistema debe permitir que las empresas realicen compras de productos disponibles dentro de AgroSync.
+El sistema debe permitir que las empresas realicen compras de productos disponibles dentro de CropFind.
 
 
 RF-09 💰 VENTAS
@@ -166,7 +165,7 @@ El sistema debe permitir que las empresas puedan comunicarse entre ellas para co
 
 RF-11 🏢 DIRECTORIO DE EMPRESAS
 
-El sistema debe contar con un espacio donde los usuarios puedan descubrir y consultar empresas que forman parte de AgroSync.
+El sistema debe contar con un espacio donde los usuarios puedan descubrir y consultar empresas que forman parte de CropFind.
 
 
 RF-12 🏠 INICIO
@@ -184,7 +183,7 @@ El inicio podrá mostrar:
 
 RF-13 📊 GESTIÓN EMPRESARIAL
 
-AgroSync debe proporcionar herramientas básicas para que las empresas puedan llevar control de sus actividades.
+CropFind debe proporcionar herramientas básicas para que las empresas puedan llevar control de sus actividades.
 
 Inicialmente se contemplan:
 - Productos.
@@ -203,12 +202,12 @@ La gestión no debe ocupar el espacio principal del local.
 
 RF-15 🔐 VERIFICACIÓN DE EMPRESAS
 
-El sistema debe permitir que AgroSync realice un proceso de verificación de las empresas que quieran vender productos mediante el Marketplace.
+El sistema debe permitir que CropFind realice un proceso de verificación de las empresas que quieran vender productos mediante el Marketplace.
 
 
 RF-16 🟢 ESTADO DE LA EMPRESA
 
-El sistema debe permitir identificar el estado de una empresa dentro de AgroSync.
+El sistema debe permitir identificar el estado de una empresa dentro de CropFind.
 
 Estados iniciales:
 - En proceso.
@@ -217,21 +216,9 @@ Estados iniciales:
 - Suspendida.
 
 
-RF-17 💳 PLANES DE AGROSYNC
+RF-17 ✅ INSIGNIA DE VERIFICACIÓN
 
-El sistema debe permitir administrar diferentes planes comerciales ofrecidos por AgroSync.
-
-
-RF-18 ✅ INSIGNIA DE VERIFICACIÓN
-
-El sistema debe permitir mostrar una insignia a las empresas que hayan cumplido correctamente con el proceso de verificación y que tengan activo el beneficio correspondiente.
-
-
-RF-19 ⭐ BENEFICIOS DE LOS PLANES
-
-El sistema debe permitir aplicar los beneficios correspondientes a los planes adquiridos por las empresas.
-
-Los beneficios deberán reflejarse dentro de la plataforma.
+El sistema debe permitir mostrar una insignia a las empresas que hayan cumplido correctamente con el proceso de verificación.
 
 
 📋 5. REQUERIMIENTOS NO FUNCIONALES
@@ -243,7 +230,7 @@ La plataforma debe ser sencilla de entender y utilizar, incluso para personas qu
 
 RNF-02 📱 ADAPTACIÓN A DIFERENTES DISPOSITIVOS
 
-AgroSync debe poder utilizarse correctamente desde computadores, tablets y teléfonos.
+CropFind debe poder utilizarse correctamente desde computadores, tablets y teléfonos.
 
 
 RNF-03 🔐 SEGURIDAD
@@ -253,7 +240,7 @@ La información de las empresas y usuarios debe estar protegida y debe ser acces
 
 RNF-04 ⚡ RENDIMIENTO
 
-Las páginas y funciones de AgroSync deben responder de manera rápida y adecuada.
+Las páginas y funciones de CropFind deben responder de manera rápida y adecuada.
 
 
 RNF-05 🌐 DISPONIBILIDAD
@@ -270,17 +257,17 @@ La plataforma debe poder incorporar nuevas funciones en el futuro sin tener que 
 
 RN-01 👤 REGISTRO
 
-Cualquier persona puede crear una cuenta para conocer y utilizar las funciones disponibles de AgroSync.
+Cualquier persona puede crear una cuenta para conocer y utilizar las funciones disponibles de CropFind.
 
 
 RN-02 🏢 EMPRESAS NO VERIFICADAS
 
-Una empresa no necesita estar verificada para crear su cuenta, conocer AgroSync y utilizar las funciones disponibles para ella.
+Una empresa no necesita estar verificada para crear su cuenta, conocer CropFind y utilizar las funciones disponibles para ella.
 
 
 RN-03 🛒 COMPRAS
 
-Las empresas no verificadas pueden realizar compras dentro de AgroSync, siempre que cumplan las condiciones necesarias para realizar dicha operación.
+Las empresas no verificadas pueden realizar compras dentro de CropFind, siempre que cumplan las condiciones necesarias para realizar dicha operación.
 
 
 RN-04 💰 VENTAS
@@ -288,32 +275,17 @@ RN-04 💰 VENTAS
 Una empresa debe estar verificada para poder vender productos mediante el Marketplace.
 
 
-RN-05 🔐 VERIFICACIÓN Y PLANES
+RN-05 🏪 LOCAL DE EMPRESA
 
-La verificación de una empresa y los planes comerciales de AgroSync son procesos diferentes.
-
-
-RN-06 ⭐ BENEFICIOS DE PLANES
-
-Una empresa debe cumplir las condiciones correspondientes para recibir los beneficios de los planes adquiridos.
+Cada empresa tendrá un local digital propio dentro del centro comercial CropFind.
 
 
-RN-07 🟢 BENEFICIOS ACTIVOS
+RN-06 📦 PRODUCTOS
 
-Los beneficios adquiridos mediante un plan deben reflejarse en la plataforma una vez que el plan esté activo.
-
-
-RN-08 🏪 LOCAL DE EMPRESA
-
-Cada empresa tendrá un local digital propio dentro del centro comercial AgroSync.
+Los productos publicados dentro de CropFind deben estar relacionados con una empresa registrada.
 
 
-RN-09 📦 PRODUCTOS
-
-Los productos publicados dentro de AgroSync deben estar relacionados con una empresa registrada.
-
-
-RN-10 🔗 RELACIÓN PRODUCTO - EMPRESA
+RN-07 🔗 RELACIÓN PRODUCTO - EMPRESA
 
 Desde un producto, el usuario debe poder acceder al local de la empresa que lo ofrece.
 
@@ -322,12 +294,12 @@ Desde un producto, el usuario debe poder acceder al local de la empresa que lo o
 
 PR-01 🏬 CENTRO COMERCIAL DIGITAL
 
-AgroSync debe sentirse como un centro comercial agroindustrial digital y no como un sistema administrativo.
+CropFind debe sentirse como un centro comercial agroindustrial digital y no como un sistema administrativo.
 
 
 PR-02 ❤️ EL LOCAL ES EL CENTRO DE LA EMPRESA
 
-Cada empresa debe sentir que tiene su propio espacio dentro de AgroSync, donde puede mostrar su identidad, productos y trabajo.
+Cada empresa debe sentir que tiene su propio espacio dentro de CropFind, donde puede mostrar su identidad, productos y trabajo.
 
 
 PR-03 🌱 EXPERIENCIA ANTES QUE ADMINISTRACIÓN
@@ -339,12 +311,12 @@ La administración debe estar disponible, pero no debe dominar la experiencia.
 
 PR-04 🤝 CONEXIÓN ENTRE EMPRESAS
 
-AgroSync debe facilitar que una empresa pueda descubrir a otra, conocer sus productos, visitar su local y establecer contacto.
+CropFind debe facilitar que una empresa pueda descubrir a otra, conocer sus productos, visitar su local y establecer contacto.
 
 
 PR-05 📈 CRECIMIENTO JUNTO A LAS EMPRESAS
 
-AgroSync debe permitir que empresas pequeñas puedan utilizar la plataforma y crecer dentro de ella sin quedar completamente limitadas por no estar verificadas.
+CropFind debe permitir que empresas pequeñas puedan utilizar la plataforma y crecer dentro de ella sin quedar completamente limitadas por no estar verificadas.
 
 
 🔄 8. FLUJO PRINCIPAL DE COMERCIO
@@ -370,7 +342,7 @@ COMPRAR / NEGOCIAR
 
 🏠 INICIO
 
-Espacio principal para descubrir contenido de AgroSync.
+Espacio principal para descubrir contenido de CropFind.
 
 Incluye:
 - Empresas.
@@ -409,7 +381,7 @@ Incluye:
 
 🏢 EMPRESAS
 
-Espacio para descubrir empresas que forman parte de AgroSync.
+Espacio para descubrir empresas que forman parte de CropFind.
 
 Incluye:
 - Empresas.
@@ -433,7 +405,7 @@ Incluye inicialmente:
 
 🚀 10. ALCANCE DE LA PRIMERA VERSIÓN
 
-La primera versión de AgroSync estará enfocada en construir la experiencia principal de la plataforma y sus funciones comerciales básicas.
+La primera versión de CropFind estará enfocada en construir la experiencia principal de la plataforma y sus funciones comerciales básicas.
 
 INCLUIDO:
 
@@ -450,27 +422,27 @@ INCLUIDO:
 - Comunicación entre empresas.
 - Gestión básica.
 - Verificación.
-- Planes.
 - Insignias.
 
 
 🔮 NO INCLUIDO EN LA PRIMERA VERSIÓN:
 
+- Planes comerciales y sus beneficios (fase futura).
 - Drones.
 - Sistemas IoT.
 - Investigación avanzada de suelos.
 - Inteligencia artificial avanzada.
 - Eventos físicos.
-- ExpoAgroSync.
+- ExpoCropFind.
 - Sistemas científicos especializados.
 - Automatizaciones empresariales avanzadas.
 
-Estas funciones podrán formar parte de futuras etapas de crecimiento de AgroSync.
+Estas funciones podrán formar parte de futuras etapas de crecimiento de CropFind.
 
 
 🌎 11. VISIÓN A FUTURO
 
-AgroSync busca evolucionar progresivamente desde una plataforma digital de comercio agroindustrial hacia un ecosistema tecnológico para el sector agro.
+CropFind busca evolucionar progresivamente desde una plataforma digital de comercio agroindustrial hacia un ecosistema tecnológico para el sector agro.
 
 A futuro se contempla la posibilidad de incorporar:
 
@@ -487,7 +459,7 @@ A futuro se contempla la posibilidad de incorporar:
 
 📝 12. ESTADO DEL DOCUMENTO
 
-Este documento representa la primera versión del levantamiento de requerimientos de AgroSync.
+Este documento representa la primera versión del levantamiento de requerimientos de CropFind.
 
 Los requerimientos podrán modificarse, eliminarse o ampliarse durante las etapas de análisis, diseño, desarrollo y validación del proyecto.
 

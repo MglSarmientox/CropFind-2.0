@@ -1,5 +1,5 @@
 // ============================================================
-// AGROSYNC — Perfil avanzado de empresa (datos demo derivados)
+// CROPFIND — Perfil avanzado de empresa (datos demo derivados)
 // ------------------------------------------------------------
 // No hay backend para estas secciones, así que el perfil se arma
 // de forma determinista a partir de la empresa y su catálogo. Las
@@ -548,7 +548,7 @@ function makeInvoiceSvg(company, tx) {
   p.push(`<rect width="${W}" height="${H}" fill="#ffffff"/>`);
   p.push(`<rect width="${W}" height="96" fill="${accent}"/>`);
   p.push(`<text x="${pad}" y="52" font-family="${asset}" font-size="23" font-weight="700" fill="#ffffff">${esc(title)}</text>`);
-  p.push(`<text x="${pad}" y="76" font-family="${asset}" font-size="12.5" fill="#dbe6da">CropFind · AgroSync — Plataforma B2B Agroindustrial</text>`);
+  p.push(`<text x="${pad}" y="76" font-family="${asset}" font-size="12.5" fill="#dbe6da">CropFind — Plataforma B2B Agroindustrial</text>`);
   p.push(`<text x="${W - pad}" y="46" text-anchor="end" font-family="${asset}" font-size="19" font-weight="700" fill="#ffffff">${esc(tx.invoice)}</text>`);
   p.push(`<text x="${W - pad}" y="70" text-anchor="end" font-family="${asset}" font-size="12" fill="#dbe6da">Emitida el ${esc(tx.dateLabel)}</text>`);
 
@@ -619,7 +619,7 @@ function makeInvoiceSvg(company, tx) {
   p.push(`<text x="${pad}" y="${totY + 110}" font-family="${asset}" font-size="12" fill="#55604f">${esc(tx.eta)}</text>`);
 
   p.push(`<line x1="${pad}" y1="${H - 84}" x2="${W - pad}" y2="${H - 84}" stroke="#e4e7e2"/>`);
-  p.push(`<text x="${pad}" y="${H - 62}" font-family="${asset}" font-size="10" fill="#9aa39a">Documento generado electrónicamente por CropFind · AgroSync. Representación gráfica de una factura electrónica de prueba, sin validez fiscal.</text>`);
+  p.push(`<text x="${pad}" y="${H - 62}" font-family="${asset}" font-size="10" fill="#9aa39a">Documento generado electrónicamente por CropFind. Representación gráfica de una factura electrónica de prueba, sin validez fiscal.</text>`);
   p.push(`<text x="${pad}" y="${H - 46}" font-family="${asset}" font-size="10" fill="#9aa39a">CUFE: ${esc(tx.cufe)} · Resolución DIAN de facturación electrónica vigente.</text>`);
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${p.join('')}</svg>`;

@@ -146,9 +146,9 @@ src/
 ## 🏗️ Arquitectura
 
 - 🧠 **Estado global con Context API** — `AuthProvider` (sesión y datos de empresa),
-  `CartProvider` (carrito), `FollowProvider` (empresas seguidas y notificaciones),
-  `OpportunityProvider` (oportunidades publicadas) y `ApplicationProvider`
-  (postulaciones). El estado persistente se guarda en `localStorage`.
+  `CartProvider` (carrito), `FollowProvider` (empresas seguidas y notificaciones)
+  y `OpportunityProvider` (oportunidades publicadas). El estado persistente se
+  guarda en `localStorage`.
 - 📚 **Datos** — La app funciona con datos de ejemplo en `src/data/mockData.js`. El
   catálogo de noticias puede alimentarse desde Supabase vía
   `src/services/noticiasService.js`; sin configuración, usa el dataset local.
