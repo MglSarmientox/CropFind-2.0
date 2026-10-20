@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useCallback } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const AuthContext = createContext(null);
 
@@ -11,7 +12,6 @@ export const testUsers = [
     sector: 'Cacao',
     location: 'Valle del Cauca',
     verified: true,
-    plan: 'Pro',
     slug: 'agroverde-sas',
   },
   {
@@ -22,7 +22,6 @@ export const testUsers = [
     sector: 'Frutas',
     location: 'Antioquia',
     verified: true,
-    plan: 'Advance',
     slug: 'frutiandes',
   },
   {
@@ -33,7 +32,6 @@ export const testUsers = [
     sector: 'Café',
     location: 'Huila',
     verified: true,
-    plan: 'Advance',
     slug: 'cafesur-colombia',
   },
   {
@@ -44,7 +42,6 @@ export const testUsers = [
     sector: 'Insumos',
     location: 'Bogotá D.C.',
     verified: true,
-    plan: 'Business',
     slug: 'agropack-solutions',
   },
   {
@@ -55,7 +52,6 @@ export const testUsers = [
     sector: 'Insumos',
     location: 'Nariño',
     verified: false,
-    plan: 'Pro',
     slug: 'bioherbal-del-campo',
   },
   {
@@ -66,7 +62,6 @@ export const testUsers = [
     sector: 'Cacao',
     location: 'Santander',
     verified: true,
-    plan: 'Business',
     slug: 'tropico-cacao-sas',
   },
   {
@@ -77,7 +72,6 @@ export const testUsers = [
     sector: 'Hortalizas',
     location: 'Cundinamarca',
     verified: false,
-    plan: 'Básico',
     tipo: 'persona',
     newCompany: false,
     slug: 'carlos-ramirez',
@@ -120,7 +114,6 @@ function sanitizePersistedUser(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const id = Number(raw.id);
   const tipo = raw.tipo === 'persona' ? 'persona' : 'empresa';
-  const plan = typeof raw.plan === 'string' && raw.plan ? raw.plan.slice(0, 20) : 'Básico';
   const email = typeof raw.email === 'string' ? raw.email.trim().toLowerCase().slice(0, 80) : '';
   if (!EMAIL_PATTERN.test(email)) return null;
   return {
@@ -136,22 +129,29 @@ function sanitizePersistedUser(raw) {
     capacity: clamp(raw.capacity, 40),
     description: clamp(raw.description, 240),
     verified: raw.verified === true,
-    plan,
     newCompany: raw.newCompany === true,
     slug: typeof raw.slug === 'string' ? raw.slug.trim().slice(0, 80) : '',
   };
 }
 
 export function AuthProvider({ children }) {
+  const navigate = useNavigate();
   const [user, setUser] = useState(() => {
     try {
-      return sanitizePersistedUser(JSON.parse(localStorage.getItem('agrosync_user')));
+      return sanitizePersistedUser(JSON.parse(localStorage.getItem('cropfind_user')));
     } catch {
       return null;
     }
   });
   const [showAuth, setShowAuth] = useState(false);
   const [authMode, setAuthMode] = useState('login');
+
+  // Persistencia única de la sesión en un solo efecto (evita duplicar
+  // localStorage.setItem en login/register/updateUser y side-effects en updaters).
+  useEffect(() => {
+    if (!user) return;
+    try { localStorage.setItem('cropfind_user', JSON.stringify(user)); } catch { /* quota */ }
+  }, [user]);
 
   const login = useCallback((email, password) => {
     const found = testUsers.find(
@@ -162,7 +162,6 @@ export function AuthProvider({ children }) {
     }
     const safe = serializeUser(found);
     setUser(safe);
-    localStorage.setItem('agrosync_user', JSON.stringify(safe));
     return { ok: true, user: safe };
   }, []);
 
@@ -188,54 +187,52 @@ export function AuthProvider({ children }) {
       employees: data.employees,
       description: data.description,
       verified: false,
-      plan: 'Básico',
       newCompany: true,
       slug: displayName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 80),
     });
     setUser(newUser);
-    localStorage.setItem('agrosync_user', JSON.stringify(newUser));
     return { ok: true, user: newUser };
   }, []);
 
   const logout = useCallback(() => {
     setUser(null);
-    localStorage.removeItem('agrosync_user');
+    localStorage.removeItem('cropfind_user');
   }, []);
 
   const updateUser = useCallback((patch) => {
     setUser((prev) => {
       if (!prev) return prev;
-      const next = sanitizePersistedUser({ ...prev, ...patch }) ?? prev;
-      localStorage.setItem('agrosync_user', JSON.stringify(next));
-      return next;
+      return sanitizePersistedUser({ ...prev, ...patch }) ?? prev;
     });
   }, []);
 
+  // El acceso (login/registro) ahora vive en una pantalla completa en /auth.
+  // `openAuth` mantiene la firma que ya usan los componentes, pero en vez de
+  // abrir el modal navega a esa ruta llevando el modo en la query.
   const openAuth = useCallback((mode = 'login') => {
     setAuthMode(mode);
-    setShowAuth(true);
-  }, []);
+    navigate(`/auth?mode=${mode === 'register' ? 'register' : 'login'}`);
+  }, [navigate]);
 
   const closeAuth = useCallback(() => setShowAuth(false), []);
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        showAuth,
-        authMode,
-        setAuthMode,
-        openAuth,
-        closeAuth,
-        login,
-        register,
-        logout,
-        updateUser,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const value = useMemo(
+    () => ({
+      user,
+      showAuth,
+      authMode,
+      setAuthMode,
+      openAuth,
+      closeAuth,
+      login,
+      register,
+      logout,
+      updateUser,
+    }),
+    [user, showAuth, authMode, openAuth, closeAuth, login, register, logout, updateUser],
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

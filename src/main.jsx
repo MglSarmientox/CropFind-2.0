@@ -6,23 +6,23 @@ import App from './App.jsx'
 
 import { AuthProvider } from './context/AuthContext.jsx';
 import { FollowProvider } from './context/FollowContext.jsx';
-import { ApplicationProvider } from './context/ApplicationContext.jsx';
 import { OpportunityProvider } from './context/OpportunityContext.jsx';
 import { CartProvider } from './context/CartContext.jsx';
+import { purgeLegacyStorage } from './utils/storage.js';
+
+purgeLegacyStorage();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <ApplicationProvider>
-          <FollowProvider>
-            <OpportunityProvider>
-              <CartProvider>
-                <App />
-              </CartProvider>
-            </OpportunityProvider>
-          </FollowProvider>
-        </ApplicationProvider>
+        <FollowProvider>
+          <OpportunityProvider>
+            <CartProvider>
+              <App />
+            </CartProvider>
+          </OpportunityProvider>
+        </FollowProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
