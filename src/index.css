@@ -318,11 +318,6 @@ body {
   background: #aaa596;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
-}
-
 /* Entrance animations */
 @keyframes fade-in-up {
   from { opacity: 0; transform: translateY(24px); }
@@ -373,60 +368,6 @@ body {
   will-change: auto;
 }
 
-@keyframes pulse-accent {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 195, 0, 0.5); }
-  50% { box-shadow: 0 0 0 8px rgba(255, 195, 0, 0); }
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-.pulse-green {
-  animation: pulse-accent 2s ease-in-out infinite;
-}
-
-/* ─────────────────────────────────────────────────────────────
-     FONDO AGRO — hojas que caen suavemente sobre el inicio.
-     El elemento exterior cae (leaf-drift) y el SVG interior
-     se mece (leaf-sway); al ser elementos distintos, las dos
-     transformaciones se componen sin pisarse.
-     ───────────────────────────────────────────────────────────── */
-@keyframes leaf-drift {
-  0% { transform: translate3d(0, -14vh, 0) rotate(0deg); }
-  100% { transform: translate3d(var(--leaf-drift, 60px), 114vh, 0) rotate(300deg); }
-}
-
-@keyframes leaf-sway {
-  0%, 100% { transform: translateX(-8px) rotate(-14deg); }
-  50% { transform: translateX(8px) rotate(14deg); }
-}
-
-.leaf-fall {
-  position: absolute;
-  top: 0;
-  will-change: transform;
-  animation: leaf-drift var(--leaf-duration, 20s) linear infinite;
-  animation-delay: var(--leaf-delay, 0s);
-}
-
-.leaf-sway {
-  display: block;
-  animation: leaf-sway var(--leaf-sway-duration, 4s) ease-in-out infinite;
-}
-
-/* Pausa las hojas cuando la pestaña queda en segundo plano (menos GPU en reposo). */
-.leaf-paused .leaf-fall,
-.leaf-paused .leaf-sway {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .leaf-fall {
-    display: none;
-  }
-}
-
 /* Infinite carousel marquee */
 @keyframes marquee {
   from { transform: translateX(0); }
@@ -436,7 +377,9 @@ body {
 /* Tablero de precios del agro: cinta continua que se detiene al hover o al
    enfocar cualquier control, y que además respeta prefers-reduced-motion.
    El estado pausado manual llega por data-paused para no pelear con la
-   pseudoclase :hover en el estilo inline del componente. */
+   pseudoclase :hover en el estilo inline del componente.
+   `will-change` solo mientras anima: mantenerlo fijo reserva una capa de
+   compositor de forma permanente incluso con la cinta pausada. */
 .ticker-track {
   animation: marquee var(--ticker-duration, 40s) linear infinite;
   will-change: transform;
@@ -445,6 +388,7 @@ body {
 .ticker-root:focus-within .ticker-track,
 .ticker-track[data-paused='true'] {
   animation-play-state: paused;
+  will-change: auto;
 }
 @media (prefers-reduced-motion: reduce) {
   .ticker-track {
@@ -453,10 +397,52 @@ body {
 }
 
 /* ─────────────────────────────────────────────────────────────
+     FONDO VIVO (home de invitados) — hojas y productos del agro
+     que caen suavemente. El elemento exterior cae (produce-fall) y
+     el emoji interior se mece (produce-sway); al ser elementos
+     distintos, las dos transformaciones se componen sin pisarse.
+     Respeta prefers-reduced-motion y se pausa fuera de foco.
+     ───────────────────────────────────────────────────────────── */
+@keyframes produce-drift {
+  0% { transform: translate3d(0, -14vh, 0) rotate(0deg); }
+  100% { transform: translate3d(var(--produce-drift, 60px), 114vh, 0) rotate(300deg); }
+}
+
+@keyframes produce-sway {
+  0%, 100% { transform: translateX(-8px) rotate(-14deg); }
+  50% { transform: translateX(8px) rotate(14deg); }
+}
+
+.produce-fall {
+  position: absolute;
+  top: 0;
+  line-height: 1;
+  will-change: transform;
+  animation: produce-drift var(--produce-duration, 24s) linear infinite;
+  animation-delay: var(--produce-delay, 0s);
+}
+
+.produce-sway {
+  display: block;
+  animation: produce-sway var(--produce-sway-duration, 5s) ease-in-out infinite;
+}
+
+.produce-paused .produce-fall,
+.produce-paused .produce-sway {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .produce-fall {
+    display: none;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
      000h by Cojeev (subconjunto) — importado al final a proposito:
-     el orden importa porque los utilitarios de Tailwind viven en
-     capas que cualquier selector sin capa pisa sin importar donde
-     se declare la regla.
+      el orden importa porque los utilitarios de Tailwind viven en
+      capas que cualquier selector sin capa pisa sin importar donde
+      se declare la regla.
      ───────────────────────────────────────────────────────────── */
 
 /* ─────────────────────────────────────────────────────────────

@@ -1,26 +1,34 @@
-import { ShieldCheck, Eye, Star, Pencil } from 'lucide-react';
-import { Cart } from 'reicon-react';
+import { memo } from 'react';
+import { ShieldCheck, Eye, Star, Pencil, ShoppingCart } from 'lucide-react';
 import SafeImage from '../ui/SafeImage';
 import { useCart } from '../../context/CartContext';
 
-function ProductCard({ product, onSelect, onEdit, isFeatured = false }) {
+// Config y formatters a nivel de módulo: antes se re-creaban (objeto de colores,
+// función isImage y UN `Intl.NumberFormat` completo) en cada render de cada tarjeta.
+const AVAILABILITY_COLOR = {
+  'Disponible': 'text-green-600 bg-green-50',
+  'Bajo Pedido': 'text-amber-600 bg-amber-50',
+  'Temporada': 'text-blue-600 bg-blue-50',
+  'Agotado': 'text-red-600 bg-red-50',
+  'Próximamente': 'text-purple-600 bg-purple-50',
+};
+
+const isImage = (v) =>
+  typeof v === 'string' &&
+  (v.startsWith('data:image') || v.startsWith('http://') || v.startsWith('https://'));
+
+const priceFormatter = new Intl.NumberFormat('es-CO', {
+  style: 'currency',
+  currency: 'COP',
+  maximumFractionDigits: 0,
+});
+
+function ProductCardBase({ product, onSelect, onEdit, isFeatured = false }) {
   const { addToCart } = useCart();
 
-  const availabilityColor = {
-    'Disponible': 'text-green-600 bg-green-50',
-    'Bajo Pedido': 'text-amber-600 bg-amber-50',
-    'Temporada': 'text-blue-600 bg-blue-50',
-    'Agotado': 'text-red-600 bg-red-50',
-    'Próximamente': 'text-purple-600 bg-purple-50',
-  };
-
-  const isImage = (v) => typeof v === 'string' && (v.startsWith('data:image') || v.startsWith('http://') || v.startsWith('https://'));
   const mainImage = product.cover || product.photos?.[0] || product.image;
   const chips = product.certifications?.length ? product.certifications : (product.tags || []);
   const extraCerts = Math.max(0, (product.certifications?.length || 0) - 2);
-
-  const formatPrice = (price) =>
-    new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(price);
 
   return (
     <div
@@ -57,7 +65,7 @@ function ProductCard({ product, onSelect, onEdit, isFeatured = false }) {
           )}
         </div>
         {/* Availability */}
-        <span className={`absolute top-3 right-3 px-2 py-0.5 rounded-full text-[10px] font-semibold ${availabilityColor[product.availability] || 'text-stone-500 bg-stone-50'}`}>
+        <span className={`absolute top-3 right-3 px-2 py-0.5 rounded-full text-[10px] font-semibold ${AVAILABILITY_COLOR[product.availability] || 'text-stone-500 bg-stone-50'}`}>
           {product.availability}
         </span>
       </div>
@@ -70,7 +78,7 @@ function ProductCard({ product, onSelect, onEdit, isFeatured = false }) {
         {/* Precio */}
         <div className="mb-3">
           <span className="text-lg font-bold text-stone-900" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-            {formatPrice(product.price)}
+            {priceFormatter.format(product.price)}
           </span>
           <span className="text-stone-400 text-xs ml-1">/ {product.unit}</span>
         </div>
@@ -98,7 +106,7 @@ function ProductCard({ product, onSelect, onEdit, isFeatured = false }) {
                       onClick={(e) => { e.stopPropagation(); addToCart(product); }}
                       className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-green-700 text-white text-[11px] font-semibold hover:bg-green-600 transition"
                     >
-                      <Cart size={14} /> Añadir al carrito
+                      <ShoppingCart className="h-3.5 w-3.5" strokeWidth={1.75} /> Añadir al carrito
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); onSelect(product); }}
@@ -118,5 +126,9 @@ function ProductCard({ product, onSelect, onEdit, isFeatured = false }) {
     </div>
   );
 }
+
+// memo: evita re-render de las tarjetas cuando el padre (FeaturedProducts o
+// StoreManagementPage) cambia estado que no afecta a esta tarjeta.
+const ProductCard = memo(ProductCardBase);
 
 export { ProductCard };

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
@@ -40,7 +40,7 @@ export default function AuctionSpotlight() {
   const navigate = useNavigate();
   const { user, openAuth } = useAuth();
 
-  const handleAuctionClick = (lotId) => {
+  const handleAuctionClick = useCallback((lotId) => {
     if (!user) {
       openAuth('login'); // Abre el modal de auth con opción de login/registro
       return;
@@ -50,7 +50,7 @@ export default function AuctionSpotlight() {
     } else {
       navigate(lotLink(lotId));
     }
-  };
+  }, [user, openAuth, navigate]);
 
   // Igual que en OpportunitiesPage: los instantes reales se calculan una sola
   // vez al montar y el estado/tiempo restante se deriva en cada tic.
@@ -70,20 +70,28 @@ export default function AuctionSpotlight() {
   }, [inView]);
 
   // Las más calientes: subastas en vivo con más pujas.
-  const hotLots = lots
-    .filter((lot) => lotStatus(lot, now) === 'en_vivo')
-    .sort((a, b) => b.bids - a.bids)
-    .slice(0, HOT_COUNT);
+  // Memoizados: el reloj de 1 s re-renderiza el componente cada tic; sin memo,
+  // los dos filtros + sorts se re-ejecutaban íntegros cada segundo.
+  const hotLots = useMemo(
+    () => lots
+      .filter((lot) => lotStatus(lot, now) === 'en_vivo')
+      .sort((a, b) => b.bids - a.bids)
+      .slice(0, HOT_COUNT),
+    [lots, now],
+  );
 
   // Próximas a caducar: en vivo y cierran dentro de 5 horas.
-  const lastChance = lots
-    .filter((lot) => {
-      if (lotStatus(lot, now) !== 'en_vivo') return false;
-      const remaining = lotDeadline(lot, now) - now;
-      return remaining > 0 && remaining <= LAST_CHANCE_MS;
-    })
-    .sort((a, b) => lotDeadline(a, now) - lotDeadline(b, now))
-    .slice(0, LAST_CHANCE_COUNT);
+  const lastChance = useMemo(
+    () => lots
+      .filter((lot) => {
+        if (lotStatus(lot, now) !== 'en_vivo') return false;
+        const remaining = lotDeadline(lot, now) - now;
+        return remaining > 0 && remaining <= LAST_CHANCE_MS;
+      })
+      .sort((a, b) => lotDeadline(a, now) - lotDeadline(b, now))
+      .slice(0, LAST_CHANCE_COUNT),
+    [lots, now],
+  );
 
   const priceOf = (lot) => lot.currentBid ?? lot.basePrice;
 
