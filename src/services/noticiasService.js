@@ -4,12 +4,16 @@
 //   { noticias: NoticiaAgricola[], isDemo: boolean, error: string | null }
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { NOTICIAS_TABLE } from '../types/noticias';
-import { mapNoticiaRow, sortNoticiasByDateDesc } from '../utils/noticias';
+import { mapNoticiaRow, normalizeNoticias } from '../utils/noticias';
 import { agroNews } from '../data/agroNews';
 
 const DEFAULT_LIMIT = 24;
 const OFFLINE_MESSAGE = 'No se pudo conectar con la base de datos de noticias.';
 const NETWORK_ERROR = /fetch failed|failed to fetch|networkerror|network request failed|load failed/i;
+
+// `agroNews` es estático: se transforma y normaliza UNA vez a nivel de módulo
+// (parte boletines, deduplica y ordena) en lugar de rehacerlo en cada llamada.
+const DEMO_NOTICIAS = normalizeNoticias(agroNews.map(mapNoticiaRow));
 
 /** Traduce fallos de red a un mensaje legible, y deja intactos los errores de PostgREST. */
 function toFriendlyMessage(message) {
@@ -26,7 +30,7 @@ export async function fetchNoticiasAgricolas(limit = DEFAULT_LIMIT) {
   // Sin variables de entorno no hay backend: servimos el dataset local para
   // que la sección siga siendo navegable (queda marcado como modo demo).
   if (!isSupabaseConfigured) {
-    return { noticias: sortNoticiasByDateDesc(agroNews.map(mapNoticiaRow)), isDemo: true, error: null };
+    return { noticias: DEMO_NOTICIAS, isDemo: true, error: null };
   }
 
   try {
@@ -40,7 +44,7 @@ export async function fetchNoticiasAgricolas(limit = DEFAULT_LIMIT) {
       .map((row, index) => mapNoticiaRow(row, index))
       .filter(Boolean);
 
-    return { noticias: sortNoticiasByDateDesc(noticias), isDemo: false, error: null };
+    return { noticias: normalizeNoticias(noticias), isDemo: false, error: null };
   } catch (err) {
     return { noticias: [], isDemo: false, error: toFriendlyMessage(err?.message) };
   }

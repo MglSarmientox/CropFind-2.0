@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { ArrowRight, Clock3, Newspaper, RefreshCw, WifiOff, X } from 'lucide-react';
+import { ArrowRight, Clock3, Newspaper, RefreshCw, Star, WifiOff, X } from 'lucide-react';
 import SafeImage from '../ui/SafeImage';
 import { DEFAULT_CATEGORY, DEFAULT_NEWS_IMAGE } from '../../types/noticias';
+import { safeExternalUrl } from '../../utils/noticias';
 
 const SKELETON_KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
 
@@ -40,7 +41,7 @@ function NoticiasSkeleton() {
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
       {SKELETON_KEYS.map((key) => (
         <div key={key} className="overflow-hidden rounded-3xl border border-stone-200 bg-white">
-          <div className="h-56 animate-pulse bg-stone-200" />
+          <div className="aspect-[16/10] animate-pulse bg-stone-200" />
           <div className="space-y-3 p-5">
             <div className="h-3 w-20 animate-pulse rounded-full bg-stone-200" />
             <div className="h-4 w-full animate-pulse rounded bg-stone-200" />
@@ -85,23 +86,36 @@ function NoticiasEmptyState({ message }) {
 
 function NoticiaCard({ noticia, onSelect }) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
-      <div className="h-56 overflow-hidden bg-stone-200">
+    <article
+      onClick={() => onSelect(noticia)}
+      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-green-200 hover:shadow-xl"
+    >
+      {/* Imagen con relación fija: todas las tarjetas alinean filas */}
+      <div className="relative aspect-[16/10] overflow-hidden bg-stone-200">
         <SafeImage src={noticia.image} alt={noticia.title} width={1200} height={800} loading="lazy" decoding="async" fallbackSrc={DEFAULT_NEWS_IMAGE} fallback="Noticia" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent" />
+        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 shadow-sm backdrop-blur-sm">
+          {noticia.category}
+        </span>
       </div>
+
+      {/* Cuerpo: columna flexible para que el pie quede siempre abajo */}
       <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-center justify-between gap-3">
-          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">{noticia.category}</span>
-          <span className="flex items-center gap-1 text-[10px] text-stone-400">
-            <Clock3 className="h-3 w-3" />
+        <h2 className="line-clamp-2 text-lg font-bold leading-snug text-stone-800 transition-colors group-hover:text-green-800">
+          {noticia.title}
+        </h2>
+        <NoticiaResumen className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-stone-500" text={noticia.summary} />
+
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-stone-100 pt-4">
+          <span className="flex items-center gap-1.5 text-[11px] font-medium text-stone-400">
+            <Clock3 className="h-3.5 w-3.5" />
             {noticia.date}
           </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-3 py-1.5 text-[11px] font-bold text-green-700 transition group-hover:bg-green-700 group-hover:text-white">
+            Leer
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          </span>
         </div>
-        <h2 className="mt-4 text-xl font-bold leading-snug text-stone-800">{noticia.title}</h2>
-        <NoticiaResumen className="mt-2 flex-1 text-sm leading-relaxed text-stone-500" text={noticia.summary} />
-        <button onClick={() => onSelect(noticia)} className="mt-6 inline-flex items-center gap-1 self-start text-xs font-bold text-green-700">
-          Leer noticia <ArrowRight className="h-3.5 w-3.5" />
-        </button>
       </div>
     </article>
   );
@@ -111,8 +125,12 @@ function NoticiaDestacada({ noticia, onClose }) {
   return (
     <article className="mb-8 overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-lg">
       <div className="grid md:grid-cols-2">
-        <div className="h-64 bg-stone-200 md:h-full">
+        <div className="relative h-64 overflow-hidden bg-stone-200 md:h-full">
           <SafeImage src={noticia.image} alt={noticia.title} width={1200} height={800} loading="lazy" decoding="async" fallbackSrc={DEFAULT_NEWS_IMAGE} fallback="Noticia" className="h-full w-full object-cover" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent md:bg-gradient-to-r" />
+          <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 shadow-sm backdrop-blur-sm">
+            <Star className="h-3 w-3" /> Destacada
+          </span>
         </div>
         <div className="relative p-6 sm:p-8">
           <button
@@ -131,9 +149,14 @@ function NoticiaDestacada({ noticia, onClose }) {
             </span>
             {noticia.source && <span className="rounded-full bg-stone-100 px-2 py-0.5 font-semibold text-stone-500">{noticia.source}</span>}
           </div>
-          {noticia.url && (
-            <a href={noticia.url} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-1 text-xs font-bold text-green-700">
-              Ver artículo original <ArrowRight className="h-3.5 w-3.5" />
+          {safeExternalUrl(noticia.url) && (
+            <a
+              href={safeExternalUrl(noticia.url)}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="mt-6 inline-flex items-center gap-1 text-xs font-bold text-green-700"
+            >
+              Ver más <ArrowRight className="h-3.5 w-3.5" />
             </a>
           )}
         </div>
