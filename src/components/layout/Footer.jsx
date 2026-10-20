@@ -33,8 +33,13 @@ export default function Footer() {
   const { user, openAuth } = useAuth();
 
   return (
-    <footer className='bg-green-950 text-stone-300 border-t border-white/10'>
-      <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
+    <footer className='relative bg-gradient-to-b from-green-950 via-emerald-950 to-earth-950 text-stone-300 border-t border-white/10'>
+      <div aria-hidden='true' className='pointer-events-none absolute inset-0 overflow-hidden'>
+        <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_12%_8%,rgba(255,195,0,0.14),transparent_45%)]' />
+        <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_88%_18%,rgba(165,104,58,0.24),transparent_42%)]' />
+        <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_60%_92%,rgba(68,122,76,0.22),transparent_48%)]' />
+      </div>
+      <div className='relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
         <div className='grid grid-cols-1 gap-8 py-10 sm:grid-cols-2 lg:grid-cols-5'>
           <div className='lg:col-span-2'>
             <Link to='/' className='flex items-center gap-2.5 group'>

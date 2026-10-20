@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useRef, useEffect, useCallback, us
 import { toast } from 'sonner';
 import { products } from '../data/mockData';
 
-const STORAGE_KEY = 'agrosync_cart';
+const STORAGE_KEY = 'cropfind_cart';
 
 const CartContext = createContext(null);
 

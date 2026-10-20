@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { X, Check, Award, MapPin, Truck, Store, ShieldCheck, ArrowRight } from 'lucide-react';
-import { Cart } from 'reicon-react';
+import { X, Check, Award, MapPin, Truck, Store, ShieldCheck, ArrowRight, ShoppingCart } from 'lucide-react';
 import { companies } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -82,7 +81,7 @@ export default function ProductDetailModal({ product, onClose }) {
             <SafeImage src={photos[activePhoto] || mainImage} alt={product.name} width={800} height={600} loading="lazy" decoding="async" className="w-full h-full object-cover" fallback="Producto" />
           ) : (
             <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: product.imageBg }}>
-              <span className="text-7xl drop-shadow-sm animate-float">{mainImage}</span>
+              <span className="text-7xl drop-shadow-sm">{mainImage}</span>
             </div>
           )}
 
@@ -213,7 +212,7 @@ export default function ProductDetailModal({ product, onClose }) {
             {added ? (
               <><Check className="h-4 w-4" /> Añadido al carrito</>
             ) : (
-              <><Cart size={16} weight="Filled" /> Añadir al carrito</>
+              <><ShoppingCart className="h-4 w-4" strokeWidth={2} /> Añadir al carrito</>
             )}
           </button>
 

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, Clock3, Gavel, Layers, MapPin, Sprout } from 'lucide-react';
 import SafeImage from '../ui/SafeImage';
@@ -14,7 +15,9 @@ import {
   LOT_STATUS_STYLE,
 } from '../../utils/auction';
 
-export default function AuctionLotCard({ lot, company, now, onSelect }) {
+// `memo`: los props (lot, company, now, onSelect) solo cambian cuando el lote
+// o el reloj cambian, no por renders externos de la página.
+export default memo(function AuctionLotCard({ lot, company, now, onSelect }) {
   const status = lotStatus(lot, now);
   const style = LOT_STATUS_STYLE[status];
   const deadline = lotDeadline(lot, now);
@@ -133,4 +136,4 @@ export default function AuctionLotCard({ lot, company, now, onSelect }) {
       </div>
     </motion.article>
   );
-}
+});

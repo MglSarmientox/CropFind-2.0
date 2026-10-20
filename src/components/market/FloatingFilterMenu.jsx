@@ -13,6 +13,16 @@ const PRICE_RANGES = [
   { value: 'above-150k', label: 'Mayor a $150.000 COP' },
 ];
 
+// `products` es estático: los conteos por categoría se calculan UNA vez a nivel
+// de módulo en lugar de en cada render (incluso con el menú cerrado).
+const CATEGORY_COUNTS = {
+  Todos: products.length,
+  ...products.reduce((acc, p) => {
+    acc[p.category] = (acc[p.category] || 0) + 1;
+    return acc;
+  }, {}),
+};
+
 function FloatingFilterMenu({
   isOpen,
   onClose,
@@ -26,14 +36,6 @@ function FloatingFilterMenu({
   const [catOpen, setCatOpen] = useState(true);
   const [priceOpen, setPriceOpen] = useState(true);
   const [availOpen, setAvailOpen] = useState(false);
-
-  const categoryCounts = {
-    Todos: products.length,
-    ...products.reduce((acc, p) => {
-      acc[p.category] = (acc[p.category] || 0) + 1;
-      return acc;
-    }, {}),
-  };
 
   const handleCategoryChange = (name) => {
     onCategoryChange(name);
@@ -57,7 +59,7 @@ function FloatingFilterMenu({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="fixed inset-0 z-[115] bg-black/20 lg:hidden"
+        className="fixed inset-0 z-[115] bg-black/20"
       />
       <motion.aside
         key="filter-menu"
@@ -95,7 +97,7 @@ function FloatingFilterMenu({
                   {MARKET_CATEGORIES.map((cat) => {
                     const Icon = cat.icon;
                     const isSelected = category === cat.name;
-                    const count = categoryCounts[cat.name] || 0;
+                    const count = CATEGORY_COUNTS[cat.name] || 0;
                     return (
                       <button
                         key={cat.name}

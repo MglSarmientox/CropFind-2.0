@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X } from 'lucide-react';
-import { Cart } from 'reicon-react';
+import { X, ShoppingCart } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 
-const formatPrice = (value) =>
-  new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value);
+// Formatter a nivel de módulo: no se re-crea `Intl.NumberFormat` por render.
+const priceFormatter = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+const formatPrice = (value) => priceFormatter.format(value);
 
 const isImage = (v) => typeof v === 'string' && (v.startsWith('data:image') || v.startsWith('http') || v.startsWith('https'));
 
@@ -94,7 +94,7 @@ export default function FloatingCartButton() {
         className="fixed bottom-6 right-6 z-[121] flex items-center gap-2 rounded-full bg-green-700 px-4 py-3 text-white shadow-2xl shadow-green-900/40 transition-colors hover:bg-green-600 active:scale-95"
       >
         <span className="relative flex items-center">
-          <Cart size={22} />
+          <ShoppingCart className="h-5 w-5" strokeWidth={1.75} />
           <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-300 text-green-950 text-[10px] font-bold flex items-center justify-center">
             {count}
           </span>

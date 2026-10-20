@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 /** Copias consecutivas de la lista. El índice físico avanza libre durante muchos
  * pasos, sin saltos ni reinicios; solo al llegar al final de la pista reapunta al
@@ -124,6 +124,10 @@ export function useInfiniteCarousel({
     pointerStart.current = e.clientX;
   }, []);
 
+  const handlePointerCancel = useCallback(() => {
+    pointerStart.current = null;
+  }, []);
+
   const handlePointerUp = useCallback(
     (e) => {
       if (pointerStart.current === null) return;
@@ -151,6 +155,18 @@ export function useInfiniteCarousel({
     [next, prev],
   );
 
+  // trackProps memoizado: antes era un objeto nuevo con una flecha inline en
+  // cada render, lo que anulaba cualquier memo() del componente que lo recibiera.
+  const trackProps = useMemo(
+    () => ({
+      onPointerDown: handlePointerDown,
+      onPointerUp: handlePointerUp,
+      onPointerCancel: handlePointerCancel,
+      onWheel: handleWheel,
+    }),
+    [handlePointerDown, handlePointerUp, handlePointerCancel, handleWheel],
+  );
+
   return {
     index,
     snap,
@@ -161,11 +177,6 @@ export function useInfiniteCarousel({
     next,
     prev,
     goTo,
-    trackProps: {
-      onPointerDown: handlePointerDown,
-      onPointerUp: handlePointerUp,
-      onPointerCancel: () => { pointerStart.current = null; },
-      onWheel: handleWheel,
-    },
+    trackProps,
   };
 }

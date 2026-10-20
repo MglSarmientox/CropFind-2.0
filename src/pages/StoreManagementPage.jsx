@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, BarChart3, Package, Plus, Store, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -21,19 +21,43 @@ export default function StoreManagementPage() {
   const [editingProduct, setEditingProduct] = useState(null);
   const [productModalOpen, setProductModalOpen] = useState(false);
   const [userProducts, setUserProducts] = useState(() => {
-    const saved = readJson(`agrosync_products_${user?.id}`);
+    const saved = readJson(`cropfind_products_${user?.id}`);
     return Array.isArray(saved) ? saved : [];
   });
 
   // Si el usuario entra después de montar la página, recarga sus productos.
   useEffect(() => {
-    const saved = readJson(`agrosync_products_${user?.id}`);
+    const saved = readJson(`cropfind_products_${user?.id}`);
     setUserProducts(Array.isArray(saved) ? saved : []);
   }, [user?.id]);
 
-  const company = useMemo(() => companies.find((item) => item.id === user?.id || item.slug === user?.slug), [user]);
+  const userId = user?.id;
+  const userSlug = user?.slug;
+  const company = useMemo(
+    () => companies.find((item) => item.id === userId || item.slug === userSlug),
+    [userId, userSlug],
+  );
   const demoProducts = useMemo(() => products.filter((product) => product.companyId === company?.id), [company]);
-  const allProducts = [...userProducts, ...demoProducts];
+
+  // Set O(1) de ids propios: evita el escaneo lineal `.some` por cada tarjeta
+  // en el map (era O(n·m) en cada render).
+  const ownedIds = useMemo(() => new Set(userProducts.map((p) => p.id)), [userProducts]);
+  const allProducts = useMemo(() => [...userProducts, ...demoProducts], [userProducts, demoProducts]);
+
+  const openAddProduct = useCallback(() => {
+    setEditingProduct(null);
+    setProductModalOpen(true);
+  }, []);
+
+  const closeProductModal = useCallback(() => {
+    setProductModalOpen(false);
+    setEditingProduct(null);
+  }, []);
+
+  const handleEdit = useCallback((item) => {
+    setEditingProduct(item);
+    setProductModalOpen(true);
+  }, []);
 
   if (!user) {
     return <div className="flex min-h-screen items-center justify-center bg-stone-50"><p className="text-sm text-stone-500">Inicia sesión para administrar tu local.</p></div>;
@@ -62,7 +86,7 @@ export default function StoreManagementPage() {
   const persistProducts = (next) => {
     setUserProducts(next);
     try {
-      localStorage.setItem(`agrosync_products_${user.id}`, JSON.stringify(next));
+      localStorage.setItem(`cropfind_products_${user.id}`, JSON.stringify(next));
     } catch {
       toast.error('No se pudo guardar', { description: 'Tus productos superan el espacio local disponible.' });
     }
@@ -87,7 +111,7 @@ export default function StoreManagementPage() {
               <h1 className="text-4xl font-black tracking-tight" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Mi Local</h1>
               <p className="mt-2 max-w-xl text-sm text-green-100/75">Gestiona todo lo que vendes y comunicas desde un solo lugar.</p>
             </div>
-            <button onClick={() => { setEditingProduct(null); setProductModalOpen(true); }} className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-500 px-4 py-3 text-sm font-bold text-white shadow-lg hover:bg-green-400"><Plus className="h-4 w-4" /> Agregar producto</button>
+            <button onClick={openAddProduct} className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-500 px-4 py-3 text-sm font-bold text-white shadow-lg hover:bg-green-400"><Plus className="h-4 w-4" /> Agregar producto</button>
           </div>
         </div>
       </div>
@@ -103,15 +127,15 @@ export default function StoreManagementPage() {
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><h2 className="text-2xl font-black text-stone-800">Todo lo que vendes</h2><p className="mt-1 text-sm text-stone-500">Edita tus productos publicados o revisa los productos demo de tu empresa.</p></div><button onClick={() => navigate('/mi-local')} className="inline-flex items-center gap-2 text-xs font-bold text-green-700"><BarChart3 className="h-4 w-4" /> Ver solicitudes y estadísticas</button></div>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {allProducts.map((product) => {
-              const isOwned = userProducts.some((item) => item.id === product.id);
-              return <div key={product.id} className="relative"><ProductCard product={product} onEdit={isOwned ? (item) => { setEditingProduct(item); setProductModalOpen(true); } : undefined} />{isOwned && <button onClick={() => handleDelete(product.id)} className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-red-500 shadow" aria-label={`Eliminar ${product.name}`}><Trash2 className="h-3.5 w-3.5" /></button>}{!isOwned && <span className="absolute left-3 top-3 z-10 rounded-full bg-stone-900/75 px-2 py-1 text-[10px] font-bold text-white">Producto demo</span>}</div>;
+              const isOwned = ownedIds.has(product.id);
+              return <div key={product.id} className="relative"><ProductCard product={product} onEdit={isOwned ? handleEdit : undefined} />{isOwned && <button onClick={() => handleDelete(product.id)} className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-red-500 shadow" aria-label={`Eliminar ${product.name}`}><Trash2 className="h-3.5 w-3.5" /></button>}{!isOwned && <span className="absolute left-3 top-3 z-10 rounded-full bg-stone-900/75 px-2 py-1 text-[10px] font-bold text-white">Producto demo</span>}</div>;
             })}
           </div>
           {allProducts.length === 0 && <div className="rounded-2xl border border-dashed border-stone-300 p-10 text-center text-sm text-stone-500">Todavía no tienes productos. Agrega el primero para comenzar a vender.</div>}
         </section>
       </div>
 
-      {productModalOpen && <AddProductModal onClose={() => { setProductModalOpen(false); setEditingProduct(null); }} onSave={handleSave} onDelete={editingProduct ? handleDelete : undefined} product={editingProduct} companyName={user.empresa} companyId={user.id} />}
+      {productModalOpen && <AddProductModal onClose={closeProductModal} onSave={handleSave} onDelete={editingProduct ? handleDelete : undefined} product={editingProduct} companyName={user.empresa} companyId={user.id} />}
     </main>
   );
 }

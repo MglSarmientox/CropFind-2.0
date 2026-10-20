@@ -4,7 +4,7 @@ import { ArrowRight, Clock3, FileText, PackagePlus, ShieldCheck } from 'lucide-r
 
 function loadVerification(userId) {
   try {
-    const saved = JSON.parse(localStorage.getItem(`agrosync_docs_${userId}`));
+    const saved = JSON.parse(localStorage.getItem(`cropfind_docs_${userId}`));
     return saved && typeof saved === 'object'
       ? saved
       : { sent: false, status: null };

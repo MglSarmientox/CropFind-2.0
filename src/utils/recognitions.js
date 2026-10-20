@@ -42,7 +42,7 @@ export const RECOG_ICONS = {
 
 export function getShowRecognitions(slug) {
   try {
-    const v = typeof slug === 'string' && slug ? localStorage.getItem(`agrosync_show_recognitions_${slug}`) : null;
+    const v = typeof slug === 'string' && slug ? localStorage.getItem(`cropfind_show_recognitions_${slug}`) : null;
     return v === null ? true : v === '1';
   } catch {
     return true;

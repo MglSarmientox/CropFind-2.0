@@ -4,7 +4,7 @@ import { useAuth } from './AuthContext';
 import { useFollow } from './FollowContext';
 
 const OpportunityContext = createContext(null);
-const STORAGE_KEY = 'agrosync_published_opps';
+const STORAGE_KEY = 'cropfind_published_opps';
 
 export const OPP_KINDS = {
   nacional: {
@@ -133,11 +133,12 @@ export function OpportunityProvider({ children }) {
     return { ok: true, opportunity: opp, notified: matches };
   }, [user, addNotification]);
 
-  return (
-    <OpportunityContext.Provider value={{ allOpportunities, published, publishOpportunity }}>
-      {children}
-    </OpportunityContext.Provider>
+  const value = useMemo(
+    () => ({ allOpportunities, published, publishOpportunity }),
+    [allOpportunities, published, publishOpportunity],
   );
+
+  return <OpportunityContext.Provider value={value}>{children}</OpportunityContext.Provider>;
 }
 
 export function useOpportunities() {

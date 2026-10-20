@@ -47,11 +47,13 @@ const QUALITY_TERMS = {
 
 export function buildProductMonthlyRanking(list, date = new Date(), allCompanies = []) {
   const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+  // Índice O(1) por id: evita el escaneo lineal `find` por cada producto (O(P×C)).
+  const companyById = new Map(allCompanies.map((c) => [c.id, c]));
   return list
     .map((p) => {
       const h = hashStr(`${p.id}-${key}`);
       const monthlyOrders = 12 + (h % 240);
-      const owner = allCompanies.find((c) => c.id === p.companyId);
+      const owner = companyById.get(p.companyId);
       const rating = owner?.stats?.rating || 4.5;
       const qualityBonus = (p.tags || []).reduce(
         (acc, tag) => acc + (QUALITY_TERMS[tag.toLowerCase()] || 0),

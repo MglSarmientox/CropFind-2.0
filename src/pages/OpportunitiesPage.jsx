@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Info, Plus, Sprout, Gavel } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSearchParams } from 'react-router-dom';
@@ -16,6 +16,12 @@ import { companies, auctionLots } from '../data/mockData';
 import { lotSchedule } from '../utils/auction';
 
 const companyById = new Map(companies.map((c) => [c.id, c]));
+
+const normalize = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+// Constante estable: el array de valuePoints no cambia nunca, no hace falta
+// recrearlo en cada render de la página.
+const VALUE_POINTS = ['Empresas verificadas', 'Contacto directo', 'Cosecha nacional', 'Sin intermediarios'];
 
 const TABS = [
   {
@@ -109,12 +115,12 @@ export default function OpportunitiesPage() {
     return () => window.clearInterval(interval);
   }, [tab]);
 
-  const setTab = (id) => {
+  const setTab = useCallback((id) => {
     if (id !== 'cosechas' && id !== 'subastas') return;
     const next = new URLSearchParams(searchParams);
     next.set('tab', id);
     setSearchParams(next, { replace: true });
-  };
+  }, [searchParams, setSearchParams]);
 
   const handleBid = (lotId, amount) => {
     setLots((prev) =>
@@ -169,33 +175,55 @@ export default function OpportunitiesPage() {
     return { ok: true, lot };
   };
 
-  const normalize = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  // Filtros memoizados: el reloj de 1 s (setNow) re-renderiza la página entera
+  // cada segundo; sin memo, los filtros y el sort se re-ejecutaban íntegros en
+  // cada tic aunque la consulta no hubiera cambiado.
+  const trimmedQuery = query.trim();
+  const normalizedQuery = trimmedQuery ? normalize(trimmedQuery) : '';
 
   // Solo oportunidades de cosecha (nacional): las publicadas antes con alcance
   // internacional quedan fuera hasta la fase 2.
-  const cosechas = allOpportunities.filter((o) => o.scope === 'nacional');
-  const list = cosechas.filter((o) =>
-    query.trim()
-      ? [o.title, o.description, o.company, o.companyName].some((f) => normalize(f).includes(normalize(query)))
-      : true
+  const cosechas = useMemo(
+    () => allOpportunities.filter((o) => o.scope === 'nacional'),
+    [allOpportunities],
   );
 
-  const lotList = lots.filter((lot) => {
-    if (!query.trim()) return true;
-    const company = companyById.get(lot.companyId);
-    return [lot.crop, lot.category, lot.region, company?.name].some((field) =>
-      normalize(field).includes(normalize(query))
+  const list = useMemo(() => {
+    if (!normalizedQuery) return cosechas;
+    return cosechas.filter((o) =>
+      [o.title, o.description, o.company, o.companyName].some((f) => normalize(f).includes(normalizedQuery)),
     );
-  });
+  }, [cosechas, normalizedQuery]);
+
+  const lotList = useMemo(() => {
+    if (!normalizedQuery) return lots;
+    return lots.filter((lot) => {
+      const company = companyById.get(lot.companyId);
+      return [lot.crop, lot.category, lot.region, company?.name].some((field) =>
+        normalize(field).includes(normalizedQuery),
+      );
+    });
+  }, [lots, normalizedQuery]);
 
   const active = TABS.find((t) => t.id === tab);
 
-  const heroTabs = TABS.map((t) => ({
-    id: t.id,
-    label: t.label,
-    icon: t.icon,
-    count: t.id === 'subastas' ? lots.length : cosechas.length,
-  }));
+  const heroTabs = useMemo(
+    () => TABS.map((t) => ({
+      id: t.id,
+      label: t.label,
+      icon: t.icon,
+      count: t.id === 'subastas' ? lots.length : cosechas.length,
+    })),
+    [lots.length, cosechas.length],
+  );
+
+  const clearQuery = useCallback(() => setQuery(''), []);
+
+  const closeSelected = useCallback(() => setSelected(null), []);
+  const closeSelectedLot = useCallback(() => setSelectedLot(null), []);
+  const closePublishing = useCallback(() => setPublishing(false), []);
+  const closePublishingLot = useCallback(() => setPublishingLot(false), []);
+  const closeAccess = useCallback(() => setAccessReason(null), []);
 
   const openPublish = () => {
     if (!user) {
@@ -227,7 +255,7 @@ export default function OpportunitiesPage() {
         search={{
           value: query,
           onChange: setQuery,
-          onClear: () => setQuery(''),
+          onClear: clearQuery,
           placeholder: active.placeholder,
         }}
         keywords={active.keywords}
@@ -242,7 +270,7 @@ export default function OpportunitiesPage() {
             <span className="sm:hidden">Publicar</span>
           </button>
         }
-        valuePoints={['Empresas verificadas', 'Contacto directo', 'Cosecha nacional', 'Sin intermediarios']}
+        valuePoints={VALUE_POINTS}
       />
 
       <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
@@ -299,17 +327,17 @@ export default function OpportunitiesPage() {
         )}
       </div>
 
-      <OpportunityDetailModal opp={selected} onClose={() => setSelected(null)} />
+      <OpportunityDetailModal opp={selected} onClose={closeSelected} />
       <AuctionDetailModal
         lot={selectedLot}
         company={selectedLot ? companyById.get(selectedLot.companyId) : undefined}
         now={now}
-        onClose={() => setSelectedLot(null)}
+        onClose={closeSelectedLot}
         onBid={handleBid}
       />
       <PublishOpportunityModal
         open={publishing}
-        onClose={() => setPublishing(false)}
+        onClose={closePublishing}
         onPublish={(form) => {
           const result = publishOpportunity(form);
           if (result?.ok) setTab('cosechas');
@@ -320,13 +348,13 @@ export default function OpportunitiesPage() {
       />
       <PublishAuctionModal
         open={publishingLot}
-        onClose={() => setPublishingLot(false)}
+        onClose={closePublishingLot}
         onPublish={handlePublishAuction}
         company={{ name: user?.empresa, verified: user?.verified }}
       />
       <OpportunityAccessModal
         reason={accessReason}
-        onClose={() => setAccessReason(null)}
+        onClose={closeAccess}
         onLogin={() => { setAccessReason(null); openAuth('login'); }}
         onRegister={() => { setAccessReason(null); openAuth('register'); }}
       />

@@ -63,7 +63,14 @@ export function formatCountdown(ms) {
   return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
 }
 
-export const formatCop = (value) => new Intl.NumberFormat('es-CO').format(value);
+// `Intl.NumberFormat` es costoso de construir (resuelve datos CLDR completos).
+// Los formatters se crean una sola vez a nivel de módulo: los componentes de
+// subasta re-renderizan cada segundo y antes construían decenas de instancias
+// por segundo.
+const copFormatter = new Intl.NumberFormat('es-CO');
+const copCompactFormatter = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 });
+
+export const formatCop = (value) => copFormatter.format(value);
 
 /**
  * Precio de lote compacto en millones: "$260 M" / "$16,5 M".
@@ -73,7 +80,7 @@ export const formatCop = (value) => new Intl.NumberFormat('es-CO').format(value)
 export function formatCopShort(value) {
   if (!Number.isFinite(value)) return '—';
   if (Math.abs(value) >= 1e6) {
-    return `$${(value / 1e6).toLocaleString('es-CO', { maximumFractionDigits: 1 })} M`;
+    return `$${copCompactFormatter.format(value / 1e6)} M`;
   }
   return `$${formatCop(value)}`;
 }

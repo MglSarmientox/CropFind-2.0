@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, memo } from 'react';
+import { useMemo, useState, useEffect, memo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
   X, MapPin, ShieldCheck, Trophy, Star,
@@ -35,8 +35,19 @@ const COLOMBIAN_CITIES = [
 ];
 
 /** Devuelve las empresas cuya location contiene la ciudad buscada */
-const companiesByCity = (city) =>
-  companies.filter((c) => normalize(c.location).includes(normalize(city)));
+const companiesByCity = (city) => {
+  const q = normalize(city);
+  return companies.filter((c) => normalize(c.location).includes(q));
+};
+
+// Filtros estables a nivel de módulo: antes eran flechas inline que cambiaban
+// de identidad en cada render, anulando el useMemo de ProductSection (4 filtros
+// completos sobre todo el catálogo por cada render de la página).
+const isNewProduct = (p) => p.id >= 23;
+const isFeaturedProduct = (p) => p.featured;
+const isExportProduct = (p) => (p.tags || []).some((t) => t.toLowerCase().includes('export'));
+const ORGANIC_TAGS = new Set(['orgánico', 'orgánica', 'sostenible', 'ecológico']);
+const isOrganicProduct = (p) => (p.tags || []).some((t) => ORGANIC_TAGS.has(t.toLowerCase()));
 
 // ─── Podio ───────────────────────────────────────────────────────────────────
 
@@ -467,22 +478,25 @@ function CompanyDirectorySection({ searchQuery, activeSector, onSectorChange }) 
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [viewMode, setViewMode] = useState('grid');
 
-  const filtered = useMemo(() =>
-    companies
+  const filtered = useMemo(() => {
+    // Normaliza la consulta y el sector UNA sola vez (antes: normalize por campo
+    // por empresa, ~5 normalizaciones repetidas por item).
+    const q = searchQuery ? normalize(searchQuery) : '';
+    const sector = activeSector === 'Todos' ? '' : normalize(activeSector);
+    return companies
       .filter((c) => {
         const matchSearch =
-          !searchQuery ||
-          normalize(c.name).includes(normalize(searchQuery)) ||
-          normalize(c.location).includes(normalize(searchQuery)) ||
-          normalize(c.sector).includes(normalize(searchQuery)) ||
-          normalize(c.description).includes(normalize(searchQuery));
-        const matchSector = activeSector === 'Todos' || normalize(c.sector) === normalize(activeSector);
+          !q ||
+          normalize(c.name).includes(q) ||
+          normalize(c.location).includes(q) ||
+          normalize(c.sector).includes(q) ||
+          normalize(c.description).includes(q);
+        const matchSector = !sector || normalize(c.sector) === sector;
         const matchVerified = !verifiedOnly || c.verified;
         return matchSearch && matchSector && matchVerified;
       })
-      .sort((a, b) => searchQuery ? b.stats.rating - a.stats.rating : a.id - b.id),
-    [searchQuery, activeSector, verifiedOnly]
-  );
+      .sort((a, b) => (searchQuery ? b.stats.rating - a.stats.rating : a.id - b.id));
+  }, [searchQuery, activeSector, verifiedOnly]);
 
   return (
     <section id="directorio" className="scroll-mt-[calc(var(--header-h)_+_1.25rem)] py-12 lg:py-16">
@@ -879,13 +893,19 @@ export default function MarketplacePage() {
     }
   }, [searchParams]);
 
-  const handleSectorSelect = (sector) => {
+  const handleSectorSelect = useCallback((sector) => {
     setActiveSector(sector);
     // Scroll suave al directorio
     setTimeout(() => {
       document.getElementById('directorio')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 100);
-  };
+  }, []);
+
+  const clearSearch = useCallback(() => setSearchQuery(''), []);
+  const toggleDark = useCallback(() => setDark((v) => !v), []);
+  const toggleFilterMenu = useCallback(() => setFilterMenuOpen((v) => !v), []);
+  const closeRanking = useCallback(() => setRankingOpen(false), []);
+  const closeDiscount = useCallback(() => setDiscountProduct(null), []);
 
   return (
 <main className={`relative min-h-screen transition-colors duration-300 ${dark ? 'mercado-dark' : ''}`}>
@@ -897,11 +917,11 @@ export default function MarketplacePage() {
         onTabChange={setActiveTab}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        onClearSearch={() => setSearchQuery('')}
+        onClearSearch={clearSearch}
         user={user}
         openAuth={openAuth}
         dark={dark}
-        onToggleDark={() => setDark((v) => !v)}
+        onToggleDark={toggleDark}
         productsCount={45}
         companiesCount={companies.length}
       />
@@ -909,7 +929,7 @@ export default function MarketplacePage() {
       {/* Menú flotante de filtros (izquierda) */}
       <FloatingFilterMenuWrapper
         isOpen={filterMenuOpen}
-        onToggle={() => setFilterMenuOpen((v) => !v)}
+        onToggle={toggleFilterMenu}
         category={productCategory}
         onCategoryChange={setProductCategory}
         sort={sortBy}
@@ -943,7 +963,7 @@ export default function MarketplacePage() {
           <ProductSection
             title="Nuevos productos"
             subtitle="Lo último en llegar al catálogo"
-            filterFn={(p) => p.id >= 23}
+            filterFn={isNewProduct}
             linkHref="/empresas?tab=productos&sort=newest"
             linkText="Ver novedades"
           />
@@ -952,7 +972,7 @@ export default function MarketplacePage() {
           <ProductSection
             title="Tendencias y más vendidos"
             subtitle="Productos con mayor rotación este mes"
-            filterFn={(p) => p.featured}
+            filterFn={isFeaturedProduct}
             linkHref="/empresas?tab=productos&sort=popular"
             linkText="Ver ranking"
           />
@@ -961,7 +981,7 @@ export default function MarketplacePage() {
           <ProductSection
             title="Listos para exportar"
             subtitle="Con certificación y logística internacional"
-            filterFn={(p) => (p.tags || []).some((t) => t.toLowerCase().includes('export'))}
+            filterFn={isExportProduct}
             linkHref="/empresas?tab=productos&tag=exportacion"
             linkText="Ver catálogo exportación"
           />
@@ -970,7 +990,7 @@ export default function MarketplacePage() {
           <ProductSection
             title="Orgánicos y sostenibles"
             subtitle="Certificados orgánicos, biodinámicos y ecológicos"
-            filterFn={(p) => (p.tags || []).some((t) => ['orgánico', 'orgánica', 'sostenible', 'ecológico'].includes(t.toLowerCase()))}
+            filterFn={isOrganicProduct}
             linkHref="/empresas?tab=productos&tag=organico"
             linkText="Ver productos eco"
           />
@@ -994,7 +1014,7 @@ export default function MarketplacePage() {
           {rankingOpen && (
             <RankingModal
               rows={destacadas}
-              onClose={() => setRankingOpen(false)}
+              onClose={closeRanking}
               onSelect={(slug) => { setRankingOpen(false); navigate(`/empresa/${slug}`); }}
             />
           )}
@@ -1004,7 +1024,7 @@ export default function MarketplacePage() {
       {/* ══ DETALLE DEL PRODUCTO EN DESCUENTO ════════════════════════════════ */}
       <ProductDetailModal
         product={discountProduct}
-        onClose={() => setDiscountProduct(null)}
+        onClose={closeDiscount}
       />
     </main>
   );

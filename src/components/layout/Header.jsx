@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useDeferredValue } from 'react';
 import {
   Menu, X, Bell, Search, ChevronDown, ChevronUp,
   LogIn, UserPlus, Store, Home, Package, TrendingUp, Newspaper,
@@ -25,6 +25,9 @@ export default function Header() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  // Diferimos la query hacia GlobalSearch: el input responde de inmediato
+  // mientras la búsqueda (bucles sobre productos/empresas/usuarios) espera.
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [notifOpen, setNotifOpen] = useState(false);
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [navPinned, setNavPinned] = useState(false);
@@ -299,10 +302,10 @@ export default function Header() {
                 className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white/[0.05] border border-white/10 text-stone-100 placeholder-stone-500 text-sm focus:outline-none focus:border-green-400/60 transition-all"
               />
             </div>
-            {searchQuery.trim() && (
+            {deferredSearchQuery.trim() && (
               <div className="mt-2">
                 <GlobalSearch
-                  query={searchQuery}
+                  query={deferredSearchQuery}
                   onNavigate={() => { setSearchQuery(''); setDrawerOpen(false); }}
                   maxItems={3}
                   compact

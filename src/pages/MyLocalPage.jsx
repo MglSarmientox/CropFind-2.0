@@ -98,7 +98,7 @@ const TX_PRODUCTS = MOCK_PRODUCTS.map((p) => ({
 
 function loadDocuments(userId) {
   try {
-    const saved = JSON.parse(localStorage.getItem(`agrosync_docs_${userId}`));
+    const saved = JSON.parse(localStorage.getItem(`cropfind_docs_${userId}`));
     return saved && typeof saved === 'object'
       ? { sent: false, docs: [], status: null, correctionNote: null, ...saved }
       : { sent: false, docs: [], status: null, correctionNote: null };
@@ -599,7 +599,7 @@ export default function MyLocalPage() {
 
   const saveDocuments = (next) => {
     try {
-      localStorage.setItem(`agrosync_docs_${user.id}`, JSON.stringify(next));
+      localStorage.setItem(`cropfind_docs_${user.id}`, JSON.stringify(next));
       setDocuments(next);
       toast.success('Documentación guardada', { description: 'El estado de revisión se guardó correctamente.' });
     } catch {

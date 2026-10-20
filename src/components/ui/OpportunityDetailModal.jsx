@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import { X, TrendingUp, Package, MapPin, Clock, Store, Wallet, Check, ShieldCheck } from 'lucide-react';
+import { X, TrendingUp, Package, MapPin, Clock, Store, Wallet, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { companies } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
-import { useApplications } from '../../context/ApplicationContext';
 import VerificationBadge from './VerificationBadge';
 import OpportunityAccessModal from './OpportunityAccessModal';
-import { useTimeout } from '../../hooks/useTimeout';
 
 const typeConfig = {
   blue: { badge: 'bg-blue-100 text-blue-700 border-blue-200', dot: 'bg-blue-500' },
@@ -14,13 +12,24 @@ const typeConfig = {
   amber: { badge: 'bg-amber-100 text-amber-700 border-amber-200', dot: 'bg-amber-500' },
 };
 
+// Construye el enlace de contacto con la empresa. Prioriza WhatsApp y cae a
+// correo si la empresa no tiene número. Devuelve null si no hay ningún canal.
+function buildContactLink(company, opp) {
+  const message = `Hola, vi su oportunidad "${opp.title}" en CropFind y quiero más información.`;
+  const digits = typeof company?.whatsapp === 'string' ? company.whatsapp.replace(/\D/g, '') : '';
+  if (digits) {
+    return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  }
+  if (typeof company?.contactEmail === 'string' && company.contactEmail) {
+    return `mailto:${company.contactEmail}?subject=${encodeURIComponent(opp.title)}&body=${encodeURIComponent(message)}`;
+  }
+  return null;
+}
+
 export default function OpportunityDetailModal({ opp, onClose }) {
   const { user, openAuth } = useAuth();
-  const { apply } = useApplications();
   const navigate = useNavigate();
-  const schedule = useTimeout();
   const [accessReason, setAccessReason] = useState(null);
-  const [applied, setApplied] = useState(false);
 
   if (!opp) return null;
 
@@ -32,10 +41,13 @@ export default function OpportunityDetailModal({ opp, onClose }) {
       setAccessReason(user ? 'pending' : 'login');
       return;
     }
-    if (!company) return;
-    apply({ id: opp.id, name: opp.title, companyId: company.id }, company);
-    setApplied(true);
-    schedule(() => { setApplied(false); onClose(); }, 1500);
+    const link = buildContactLink(company, opp);
+    if (!link) return;
+    if (link.startsWith('https://wa.me/')) {
+      window.open(link, '_blank', 'noopener,noreferrer');
+    } else {
+      window.location.href = link;
+    }
   };
 
   return (
@@ -142,18 +154,9 @@ export default function OpportunityDetailModal({ opp, onClose }) {
           <div className="flex flex-col sm:flex-row gap-3">
             <button
               onClick={handleContact}
-              disabled={applied}
-              className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-white font-bold text-sm transition-all duration-200 active:scale-95 shadow-lg ${
-                applied
-                  ? 'bg-emerald-600 shadow-emerald-900/20'
-                  : 'bg-green-700 hover:bg-green-600 shadow-green-900/20'
-              }`}
+              className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-white font-bold text-sm transition-all duration-200 active:scale-95 shadow-lg bg-green-700 hover:bg-green-600 shadow-green-900/20"
             >
-              {applied ? (
-                <><Check className="w-4 h-4" /> Solicitud enviada</>
-              ) : (
-                <><ShieldCheck className="w-4 h-4" /> Contactar</>
-              )}
+              <ShieldCheck className="w-4 h-4" /> Contactar
             </button>
             {company && (
               <button

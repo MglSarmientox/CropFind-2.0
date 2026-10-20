@@ -1,5 +1,5 @@
 import { ShieldCheck, ShoppingCart, Check, Heart } from 'lucide-react';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import SafeImage from '../ui/SafeImage';
 import { useCart } from '../../context/CartContext';
 import { useTimeout } from '../../hooks/useTimeout';
@@ -22,7 +22,9 @@ const AVAILABILITY_CONFIG = {
   'Próximamente': { dot: 'bg-stone-500', text: 'text-stone-700 dark:text-stone-400', bg: 'bg-stone-500/10' },
 };
 
-export default function MarketProductCard({ product, onSelect, isFeatured = false }) {
+// `memo`: el catálogo es estático y `onSelect` es estable, así que los renders
+// del padre (keystrokes de búsqueda, etc.) no re-renderizan cada tarjeta.
+export default memo(function MarketProductCard({ product, onSelect, isFeatured = false }) {
   const { addToCart } = useCart();
   const schedule = useTimeout();
   const [added, setAdded] = useState(false);
@@ -161,4 +163,4 @@ export default function MarketProductCard({ product, onSelect, isFeatured = fals
       </div>
     </article>
   );
-}
+});

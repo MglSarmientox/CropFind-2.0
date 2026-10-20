@@ -644,7 +644,7 @@ function CertificationsTab({ company, profile }) {
 // ── RECOGNITIONS TAB ───────────────────────────────────────
 function RecognitionsTab({ company }) {
   const topIds = useMemo(() => new Set(buildMonthlyRanking(companies).slice(0, 6).map((r) => r.company.id)), []);
-  const items = buildRecognitions(company, topIds);
+  const items = useMemo(() => buildRecognitions(company, topIds), [company, topIds]);
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3 flex-wrap">
@@ -686,11 +686,22 @@ export default function StorePage() {
   const productRanking = useMemo(() => buildProductMonthlyRanking(products, new Date(), companies), []);
 
   // Productos de esta empresa que ganaron el ranking mensual → "destacados del mes".
-  const featuredCompanyProducts = company
-    ? productRanking.filter((r) => r.product.companyId === company.id).map((r) => r.product)
-    : [];
-  const featuredProductIds = new Set(featuredCompanyProducts.map((p) => p.id));
+  const featuredCompanyProducts = useMemo(
+    () => (company ? productRanking.filter((r) => r.product.companyId === company.id).map((r) => r.product) : []),
+    [productRanking, company],
+  );
+  const featuredProductIds = useMemo(() => new Set(featuredCompanyProducts.map((p) => p.id)), [featuredCompanyProducts]);
   const hasFeaturedProducts = featuredProductIds.size > 0;
+
+  // localStorage se lee una sola vez por slug; sin memo se re-leía en cada render.
+  const showRecognitions = useMemo(
+    () => (company ? getShowRecognitions(company.slug) : false),
+    [company],
+  );
+  const visibleTabs = useMemo(
+    () => (showRecognitions ? tabs : tabs.filter((t) => t.id !== 'recognitions')),
+    [showRecognitions],
+  );
 
   const handleSampleSubmit = (req) => {
     setSampleRequests((prev) => [{ id: `req-${Date.now()}`, status: 'pendiente', date: 'Ahora', ...req }, ...prev]);
@@ -723,8 +734,6 @@ export default function StorePage() {
   }
 
   const isFeatured = topIds.has(company.id);
-  const showRecognitions = getShowRecognitions(company.slug);
-  const visibleTabs = showRecognitions ? tabs : tabs.filter((t) => t.id !== 'recognitions');
 
   return (
     <main className="pt-[calc(var(--header-h)_+_1rem)] min-h-screen bg-stone-50">

@@ -1,12 +1,13 @@
-import { Cart, X, Plus, Minus, Trash } from 'reicon-react';
+import { ShoppingCart, X, Plus, Minus, Trash2 } from 'lucide-react';
 import { BadgeCheck, Store, Tag, Package } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCart } from '../../context/CartContext';
 import { useNavigate } from 'react-router-dom';
 import SafeImage from '../ui/SafeImage';
 
-const formatPrice = (value) =>
-  new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value);
+// Formatter a nivel de módulo: no se re-crea `Intl.NumberFormat` por render.
+const priceFormatter = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+const formatPrice = (value) => priceFormatter.format(value);
 
 const isImage = (v) => typeof v === 'string' && (v.startsWith('data:image') || v.startsWith('http') || v.startsWith('https'));
 
@@ -47,7 +48,7 @@ export default function CartDrawer({ open, onClose }) {
         <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-green-500 to-green-700 flex items-center justify-center shadow-md">
-              <Cart size={18} color="#ffffff" weight="Filled" />
+              <ShoppingCart className="h-[18px] w-[18px] text-white" strokeWidth={1.75} />
             </div>
             <div>
               <h2 className="text-sm font-bold text-stone-800" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
@@ -63,7 +64,7 @@ export default function CartDrawer({ open, onClose }) {
             className="p-2 rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-600 transition-colors"
             aria-label="Cerrar carrito"
           >
-            <X size={20} />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
@@ -71,7 +72,7 @@ export default function CartDrawer({ open, onClose }) {
           /* ── Vacío ── */
           <div className="flex-1 flex flex-col items-center justify-center px-8 text-center">
             <div className="w-16 h-16 rounded-2xl bg-stone-50 flex items-center justify-center mb-4">
-              <Cart size={28} className="text-stone-300" />
+              <ShoppingCart className="h-7 w-7 text-stone-300" strokeWidth={1.5} />
             </div>
             <h3 className="text-base font-bold text-stone-700">Tu carrito está vacío</h3>
             <p className="text-sm text-stone-400 mt-1 mb-6">
@@ -122,7 +123,7 @@ export default function CartDrawer({ open, onClose }) {
                             aria-label={`Eliminar ${product.name} del carrito`}
                             title="Eliminar del carrito"
                           >
-                            <Trash size={15} />
+                            <Trash2 className="h-[15px] w-[15px]" />
                           </button>
                         </div>
 
@@ -187,7 +188,7 @@ export default function CartDrawer({ open, onClose }) {
                           className="w-7 h-7 flex items-center justify-center text-stone-500 hover:bg-stone-100 hover:text-green-700 transition-colors"
                           aria-label="Reducir cantidad"
                         >
-                          <Minus size={13} />
+                          <Minus className="h-[13px] w-[13px]" />
                         </button>
                         <span className="w-8 text-center text-xs font-bold text-stone-800">{qty}</span>
                         <button
@@ -195,7 +196,7 @@ export default function CartDrawer({ open, onClose }) {
                           className="w-7 h-7 flex items-center justify-center text-stone-500 hover:bg-stone-100 hover:text-green-700 transition-colors"
                           aria-label="Aumentar cantidad"
                         >
-                          <Plus size={13} />
+                          <Plus className="h-[13px] w-[13px]" />
                         </button>
                       </div>
                       <div className="text-right">
@@ -232,14 +233,14 @@ export default function CartDrawer({ open, onClose }) {
                 onClick={handleCheckout}
                 className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-green-700 hover:bg-green-600 text-white text-sm font-bold transition-all active:scale-95 shadow-lg shadow-green-900/10"
               >
-                <Cart size={17} />
+                <ShoppingCart className="h-[17px] w-[17px]" strokeWidth={1.75} />
                 Proceder al pago (demo)
               </button>
               <button
                 onClick={handleClear}
                 className="w-full mt-2.5 flex items-center justify-center gap-2 py-2.5 rounded-xl border border-stone-200 text-stone-500 text-sm font-semibold transition-all hover:border-red-200 hover:bg-red-50 hover:text-red-600 active:scale-95"
               >
-                <Trash size={15} />
+                <Trash2 className="h-[15px] w-[15px]" />
                 Vaciar carrito
               </button>
               <p className="text-[10px] text-stone-400 text-center mt-2.5">
