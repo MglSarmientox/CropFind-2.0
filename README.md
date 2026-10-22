@@ -38,6 +38,7 @@ productos**, **descubran proveedores** y **cierren relaciones comerciales B2B**.
 | 🏪 **Locales** | `/empresa/:slug` | Perfil público de cada empresa: catálogo, información, certificaciones, reconocimientos y contacto. |
 | 🤝 **Oportunidades** | `/oportunidades` | Pestañas **Cosechas** y **Subastas**: publicación de solicitudes/ofertas y pujas demo en lotes de cosecha futura. |
 | 🏬 **Mi Local** | `/mi-local` | Panel de la empresa autenticada: perfil, configuración, documentación y gestión de tienda. |
+| 📦 **Inventario y agente** | `/mi-local/inventario` | Stock por producto, alertas de umbral, reposición guiada con **AgroStock AI** y WhatsApp demo. Ver [documentación](docs/INVENTARIO_AGENTE_IA_DEMO.md). |
 | 📰 **Noticias** | `/noticias` | Contenido agro con servicio de datos opcional (Supabase). |
 | ⭐ **Siguiendo** | `/siguiendo` | Empresas seguidas y notificaciones internas. |
 
@@ -110,12 +111,13 @@ src/
 │   ├── auth/        🔐 Modal de login y registro (usuarios demo)
 │   ├── cart/        🛒 Carrito flotante
 │   ├── home/        🏠 Secciones de la portada
+│   ├── inventory/   📦 Agente, movimientos y WhatsApp demo
 │   ├── layout/      🧱 Header flotante, hero de página, footer
 │   ├── market/      🛍️ Secciones y tarjetas del mercado
 │   ├── news/        📰 Tarjetas de noticias
 │   ├── search/      🔍 Buscador global
 │   └── ui/          🧩 Modales y piezas reutilizables
-├── context/         🧠 Estado global (Auth, Cart, Follow, Opportunity, Application)
+├── context/         🧠 Estado global (Auth, Cart, Follow, Inventory, Opportunity, Application)
 ├── data/            📚 Datos de ejemplo (mock) y catálogos
 ├── hooks/           🪝 Hooks propios (carrusel, noticias, timeouts)
 ├── pages/           📄 Vistas asociadas a cada ruta
@@ -138,6 +140,7 @@ src/
 | `/siguiendo` | ⭐ Empresas seguidas |
 | `/mi-local` | 🏬 Panel de la empresa |
 | `/mi-local/tienda` | 🧾 Gestión de tienda |
+| `/mi-local/inventario` | 📦 Inventario y agente AgroStock AI |
 
 > 💤 Las páginas se cargan de forma diferida con `React.lazy` + `Suspense`.
 
@@ -146,9 +149,13 @@ src/
 ## 🏗️ Arquitectura
 
 - 🧠 **Estado global con Context API** — `AuthProvider` (sesión y datos de empresa),
-  `CartProvider` (carrito), `FollowProvider` (empresas seguidas y notificaciones)
-  y `OpportunityProvider` (oportunidades publicadas). El estado persistente se
-  guarda en `localStorage`.
+  `CartProvider` (carrito), `FollowProvider` (empresas seguidas y notificaciones),
+  `InventoryProvider` (stock, alertas y agente) y `OpportunityProvider`
+  (oportunidades publicadas). El estado persistente se guarda en `localStorage`.
+- 📦 **Inventario** — Cada empresa tiene su propio stock en
+  `cropfind_inventory_v1_<userId>`. El agente **AgroStock AI** es determinista,
+  sin LLM ni API keys, y el WhatsApp funciona como demo mediante `wa.me`. Ver
+  `docs/INVENTARIO_AGENTE_IA_DEMO.md`.
 - 📚 **Datos** — La app funciona con datos de ejemplo en `src/data/mockData.js`. El
   catálogo de noticias puede alimentarse desde Supabase vía
   `src/services/noticiasService.js`; sin configuración, usa el dataset local.

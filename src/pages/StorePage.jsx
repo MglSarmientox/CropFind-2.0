@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useFollow } from '../context/FollowContext';
 import { useAuth } from '../context/AuthContext';
+import { useInventory } from '../context/InventoryContext';
 import { companies, products } from '../data/mockData';
 import VerificationBadge from '../components/ui/VerificationBadge';
 import FeaturedBadge from '../components/ui/FeaturedBadge';
@@ -28,6 +29,12 @@ import SafeImage from '../components/ui/SafeImage';
 
 const isRealImage = (v) => typeof v === 'string' && (v.startsWith('data:image') || v.startsWith('http://') || v.startsWith('https://'));
 const normalize = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+const availabilityLabel = (product) => {
+  if (!product) return '';
+  if (product.inventoryStatus !== 'out') return product.availability;
+  return product.availability === 'Agotado' ? 'Agotado' : 'Sin stock';
+};
 
 const tabs = [
   { id: 'catalog', label: 'Productos' },
@@ -204,7 +211,7 @@ function CompanyExclusiveCarousel({ products = [], onSelect }) {
                     <span className="text-xs font-normal text-stone-300">/ {current.unit || 'kg'}</span>
                   </span>
                 </div>
-                {current.availableQty && (
+                {current.availableQty != null && (
                   <div className="border-l border-stone-700 pl-4">
                     <span className="text-xs text-stone-400 block">Disponibilidad</span>
                     <span className="text-sm font-bold text-white">{current.availableQty} {current.unit || 'kg'}</span>
@@ -255,8 +262,8 @@ function CompanyExclusiveCarousel({ products = [], onSelect }) {
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs text-white">
-                <span className="rounded-full bg-emerald-600/90 px-2.5 py-1 text-[10px] font-bold backdrop-blur-sm">
-                  {current.availability || 'Lote Disponible'}
+                <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold backdrop-blur-sm ${current.inventoryStatus === 'out' ? 'bg-rose-600/90' : 'bg-emerald-600/90'}`}>
+                  {availabilityLabel(current) || 'Lote Disponible'}
                 </span>
                 <span className="font-bold">{current.category || 'Agro'}</span>
               </div>
@@ -369,7 +376,7 @@ function WeeklyDiscountsSection({ products = [], onSelect }) {
 
                 <div className="mt-3 flex items-center justify-between border-t border-stone-100 pt-2.5 text-xs">
                   <span className="text-[11px] text-stone-500">
-                    Stock: <b>{product.availableQty || '500 kg'}</b>
+                    Stock: <b>{product.availableQty ?? '500 kg'}</b>
                   </span>
                   <span className="font-bold text-emerald-700 group-hover:underline inline-flex items-center gap-0.5">
                     Cotizar <ArrowRight className="h-3 w-3" />
@@ -549,9 +556,9 @@ function CatalogTab({ companyProducts }) {
                     </div>
 
                     <div className="flex flex-1 flex-col p-4">
-                      <div className="flex items-center justify-between text-[11px] text-emerald-700 font-semibold">
-                        <span>{product.availability || 'Lote Disponible'}</span>
-                        {product.availableQty && <span className="text-stone-400">{product.availableQty} {product.unit}</span>}
+                      <div className={`flex items-center justify-between text-[11px] font-semibold ${product.inventoryStatus === 'out' ? 'text-rose-600' : 'text-emerald-700'}`}>
+                        <span>{availabilityLabel(product) || 'Lote Disponible'}</span>
+                        {product.availableQty != null && <span className="text-stone-400">{product.availableQty} {product.unit}</span>}
                       </div>
 
                       <h4 className="mt-1.5 font-bold text-stone-900 group-hover:text-emerald-800 transition-colors line-clamp-2">
@@ -669,9 +676,13 @@ export default function StorePage() {
   const { slug } = useParams();
   const { isFollowing, toggleFollow } = useFollow();
   const { user, openAuth } = useAuth();
+  const { resolveProduct } = useInventory();
 
   const company = useMemo(() => companies.find((c) => c.slug === slug || String(c.id) === slug), [slug]);
-  const companyProducts = useMemo(() => (company ? products.filter((p) => p.companyId === company.id) : []), [company]);
+  const companyProducts = useMemo(
+    () => (company ? products.filter((p) => p.companyId === company.id).map(resolveProduct) : []),
+    [company, resolveProduct],
+  );
   const profile = useMemo(() => buildCompanyProfile(company, companyProducts), [company, companyProducts]);
 
   const [activeTab, setActiveTab] = useState('catalog');

@@ -17,6 +17,7 @@ const availabilityColor = {
   'Bajo Pedido': 'text-amber-700 bg-amber-50 border-amber-200',
   'Temporada': 'text-blue-700 bg-blue-50 border-blue-200',
   'Agotado': 'text-red-700 bg-red-50 border-red-200',
+  'Sin stock': 'text-red-700 bg-red-50 border-red-200',
   'Próximamente': 'text-purple-700 bg-purple-50 border-purple-200',
 };
 
@@ -46,6 +47,13 @@ export default function ProductDetailModal({ product, onClose }) {
     : isImage(product?.photos?.[0])
       ? product.photos[0]
       : product?.image;
+  const isOutOfStock =
+    product?.availability === 'Agotado' || product?.inventoryStatus === 'out';
+  const availabilityLabel = isOutOfStock
+    ? product?.availability === 'Agotado'
+      ? 'Agotado'
+      : 'Sin stock'
+    : product?.availability;
 
   if (!product) return null;
 
@@ -67,6 +75,7 @@ export default function ProductDetailModal({ product, onClose }) {
   };
 
   const handleAdd = () => {
+    if (isOutOfStock) return;
     addToCart(product, 1);
     setAdded(true);
     schedule(() => setAdded(false), 1600);
@@ -94,8 +103,8 @@ export default function ProductDetailModal({ product, onClose }) {
               <span className="flex-1 text-center text-white text-xs font-semibold drop-shadow-lg">
                 {product.category}
               </span>
-              <span className={`px-2.5 py-1 rounded-full text-[10px] font-semibold border ${availabilityColor[product.availability] || 'text-stone-600 bg-white/80 border-stone-200'}`}>
-                {product.availability}
+              <span className={`px-2.5 py-1 rounded-full text-[10px] font-semibold border ${availabilityColor[availabilityLabel] || 'text-stone-600 bg-white/80 border-stone-200'}`}>
+                {availabilityLabel}
               </span>
             </div>
           </div>
@@ -141,6 +150,9 @@ export default function ProductDetailModal({ product, onClose }) {
               {product.presentation && <div><span className="text-stone-400">Presentación: </span><strong className="text-stone-700">{product.presentation}</strong></div>}
               <div><span className="text-stone-400">Origen: </span><strong className="text-stone-700">{origin || 'Colombia'}</strong></div>
               <div><span className="text-stone-400">Entrega: </span><strong className="text-stone-700">{delivery}</strong></div>
+              {product.inventoryTracked && (
+                <div><span className="text-stone-400">Stock: </span><strong className="text-stone-700">{product.availableQty} {product.unit}</strong></div>
+              )}
             </div>
           </div>
 
@@ -205,11 +217,18 @@ export default function ProductDetailModal({ product, onClose }) {
           {/* Acción principal */}
           <button
             onClick={handleAdd}
+            disabled={isOutOfStock}
             className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-white shadow-lg transition-all duration-200 active:scale-95 ${
-              added ? 'bg-emerald-600 shadow-emerald-900/20' : 'bg-green-700 hover:bg-green-600 shadow-green-900/20'
+              isOutOfStock
+                ? 'cursor-not-allowed bg-stone-400 shadow-none'
+                : added
+                  ? 'bg-emerald-600 shadow-emerald-900/20'
+                  : 'bg-green-700 hover:bg-green-600 shadow-green-900/20'
             }`}
           >
-            {added ? (
+            {isOutOfStock ? (
+              <><X className="h-4 w-4" /> Producto agotado</>
+            ) : added ? (
               <><Check className="h-4 w-4" /> Añadido al carrito</>
             ) : (
               <><ShoppingCart className="h-4 w-4" strokeWidth={2} /> Añadir al carrito</>

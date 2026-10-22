@@ -15,6 +15,7 @@ const OpportunitiesPage = lazy(() => import('./pages/OpportunitiesPage'));
 const FollowingPage = lazy(() => import('./pages/FollowingPage'));
 const NewsPage = lazy(() => import('./pages/NewsPage'));
 const StoreManagementPage = lazy(() => import('./pages/StoreManagementPage'));
+const InventoryPage = lazy(() => import('./pages/InventoryPage'));
 
 // Precarga diferida ("en reposo") de las rutas: cuando el usuario cambia de
 // pestaña, el módulo ya está en caché y el cambio es instantáneo en vez de
@@ -29,6 +30,7 @@ const ROUTE_PREFETCH = [
   () => import('./pages/NewsPage'),
   () => import('./pages/MyLocalPage'),
   () => import('./pages/StorePage'),
+  () => import('./pages/InventoryPage'),
 ];
 
 function App() {
@@ -76,6 +78,7 @@ function App() {
               <Route path='/siguiendo' element={<FollowingPage />} />
               <Route path='/mi-local' element={<MyLocalPage />} />
               <Route path='/mi-local/tienda' element={<StoreManagementPage />} />
+              <Route path='/mi-local/inventario' element={<InventoryPage />} />
               <Route path='/empresa/:slug' element={<StorePage />} />
             </Route>
           </Routes>

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Clock3, ShieldCheck } from 'lucide-react';
 import { products, weeklyDiscounts } from '../../data/mockData';
+import { useInventory } from '../../context/InventoryContext';
 import SafeImage from '../ui/SafeImage';
 
 const DATE_FMT = { day: 'numeric', month: 'long' };
@@ -30,6 +31,7 @@ const money = new Intl.NumberFormat('es-CO', {
 });
 
 export default function WeeklyDiscounts({ onSelect }) {
+  const { resolveProduct } = useInventory();
   const { items, range } = useMemo(() => {
     // El rango sale de los propios discounts: hoy hasta el mayor daysLeft.
     const longest = weeklyDiscounts.reduce((max, d) => Math.max(max, d.daysLeft), 0);
@@ -39,11 +41,12 @@ export default function WeeklyDiscounts({ onSelect }) {
       .map((deal) => {
         const product = products.find((p) => p.id === deal.productId);
         if (!product) return null;
+        const resolved = resolveProduct(product);
         return {
           ...deal,
-          product,
-          originalPrice: product.price,
-          finalPrice: Math.round(product.price * (1 - deal.discountPercent / 100)),
+          product: resolved,
+          originalPrice: resolved.price,
+          finalPrice: Math.round(resolved.price * (1 - deal.discountPercent / 100)),
           endsAt: addDays(today, deal.daysLeft),
         };
       })
@@ -53,7 +56,7 @@ export default function WeeklyDiscounts({ onSelect }) {
       items: joined,
       range: `${formatDate(today)} — ${formatDate(addDays(today, longest))}`,
     };
-  }, []);
+  }, [resolveProduct]);
 
   if (items.length === 0) return null;
 

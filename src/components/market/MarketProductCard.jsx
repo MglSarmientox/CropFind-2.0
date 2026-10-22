@@ -19,6 +19,7 @@ const AVAILABILITY_CONFIG = {
   'Bajo Pedido': { dot: 'bg-amber-600', text: 'text-amber-800 dark:text-amber-400', bg: 'bg-amber-500/10' },
   Temporada: { dot: 'bg-amber-700', text: 'text-[#6D4C41] dark:text-amber-300', bg: 'bg-[#6D4C41]/10' },
   Agotado: { dot: 'bg-rose-500', text: 'text-rose-700 dark:text-rose-400', bg: 'bg-rose-500/10' },
+  'Sin stock': { dot: 'bg-rose-500', text: 'text-rose-700 dark:text-rose-400', bg: 'bg-rose-500/10' },
   'Próximamente': { dot: 'bg-stone-500', text: 'text-stone-700 dark:text-stone-400', bg: 'bg-stone-500/10' },
 };
 
@@ -31,10 +32,18 @@ export default memo(function MarketProductCard({ product, onSelect, isFeatured =
   const [favorite, setFavorite] = useState(false);
   const mainImage = product.cover || product.photos?.[0] || product.image;
   const hasImage = isImage(mainImage);
-  const avail = AVAILABILITY_CONFIG[product.availability] || AVAILABILITY_CONFIG.Disponible;
+  const isOutOfStock =
+    product.availability === 'Agotado' || product.inventoryStatus === 'out';
+  const availabilityLabel = isOutOfStock
+    ? product.availability === 'Agotado'
+      ? 'Agotado'
+      : 'Sin stock'
+    : product.availability;
+  const avail = AVAILABILITY_CONFIG[availabilityLabel] || AVAILABILITY_CONFIG.Disponible;
 
   const handleAdd = (e) => {
     e.stopPropagation();
+    if (isOutOfStock) return;
     addToCart(product);
     setAdded(true);
     schedule(() => setAdded(false), 1200);
@@ -99,13 +108,16 @@ export default memo(function MarketProductCard({ product, onSelect, isFeatured =
         <button
           type="button"
           onClick={handleAdd}
+          disabled={isOutOfStock}
           className={`absolute bottom-2.5 right-2.5 flex h-9 w-9 items-center justify-center rounded-full shadow-lg backdrop-blur-md transition-all active:scale-95 ${
-            added
-              ? 'bg-agro-700 text-white scale-110 shadow-agro-900/30'
-              : 'border border-stone-200/60 bg-white/95 text-stone-700 hover:bg-agro-700 hover:text-white hover:border-agro-700 hover:scale-105 dark:bg-stone-900/95 dark:text-stone-200 dark:hover:bg-agro-600'
+            isOutOfStock
+              ? 'cursor-not-allowed border border-stone-200/60 bg-stone-200 text-stone-400 dark:border-white/10 dark:bg-stone-800 dark:text-stone-600'
+              : added
+                ? 'bg-agro-700 text-white scale-110 shadow-agro-900/30'
+                : 'border border-stone-200/60 bg-white/95 text-stone-700 hover:bg-agro-700 hover:text-white hover:border-agro-700 hover:scale-105 dark:bg-stone-900/95 dark:text-stone-200 dark:hover:bg-agro-600'
           }`}
-          aria-label={`Añadir ${product.name} al carrito`}
-          title="Añadir al carrito"
+          aria-label={isOutOfStock ? `${product.name} está agotado` : `Añadir ${product.name} al carrito`}
+          title={isOutOfStock ? 'Producto agotado' : 'Añadir al carrito'}
         >
           {added ? (
             <Check className="h-4 w-4 text-white stroke-[2.5]" />
@@ -124,7 +136,7 @@ export default memo(function MarketProductCard({ product, onSelect, isFeatured =
           </span>
           <span className={`inline-flex items-center gap-1 text-[10px] font-semibold ${avail.text}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${avail.dot}`} />
-            {product.availability}
+            {availabilityLabel}
           </span>
         </div>
 

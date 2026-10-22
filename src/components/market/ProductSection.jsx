@@ -1,9 +1,8 @@
 import { useMemo } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { products } from '../../data/mockData';
+import { useInventory } from '../../context/InventoryContext';
 import MarketProductCard from './MarketProductCard';
-
-const normalize = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 function ProductSection({
   title,
@@ -13,7 +12,11 @@ function ProductSection({
   linkHref,
   linkText = 'Ver todos',
 }) {
-  const items = useMemo(() => products.filter(filterFn).slice(0, maxItems), [filterFn, maxItems]);
+  const { resolveProduct } = useInventory();
+  const items = useMemo(
+    () => products.filter(filterFn).slice(0, maxItems).map(resolveProduct),
+    [filterFn, maxItems, resolveProduct],
+  );
 
   if (items.length === 0) return null;
 

@@ -113,7 +113,7 @@ export default function Header() {
               <Logo className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl shadow-lg group-hover:scale-105 transition-transform" />
               <div className="flex flex-col leading-none pt-0.5">
                 <span className="text-stone-50 font-bold text-lg sm:text-xl tracking-tight whitespace-nowrap" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                  Crop<span className="text-green-300">Find</span>
+                  Agro<span className="text-green-300">Sync</span>
                 </span>
                 <span className={`text-stone-400 text-[8px] sm:text-[9px] font-medium tracking-[0.18em] uppercase overflow-hidden whitespace-nowrap transition-all duration-300 ${navCollapsed ? 'max-h-0 opacity-0' : 'max-h-4 mt-0.5 opacity-100'}`}>
                   Ecosistema B2B

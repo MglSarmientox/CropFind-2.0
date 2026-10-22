@@ -7,6 +7,7 @@ import {
   ArrowDownLeft,
   ArrowRight,
   ArrowUpRight,
+  Boxes,
   Check,
   Clock3,
   Eye,
@@ -716,6 +717,12 @@ export default function MyLocalPage() {
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-950/40 transition-all hover:from-emerald-500 hover:to-green-500 active:scale-98"
               >
                 <Package className="h-4 w-4" /> Administrar Tienda <ArrowRight className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => navigate('/mi-local/inventario')}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-950/60 px-5 py-3 text-sm font-bold text-emerald-100 transition hover:bg-emerald-900/70 hover:text-white"
+              >
+                <Boxes className="h-4 w-4" /> Inventario y Agente
               </button>
               <button
                 onClick={() => selectSection('documents')}

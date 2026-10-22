@@ -3,6 +3,7 @@ import {
   ChevronDown, SearchX, X,
 } from 'lucide-react';
 import { products } from '../../data/mockData';
+import { useInventory } from '../../context/InventoryContext';
 import MarketProductCard from './MarketProductCard';
 import ProductDetailModal from '../ui/ProductDetailModal';
 
@@ -27,6 +28,7 @@ export default function ProductMarketSection({
   sort,
   onSortChange,
 }) {
+  const { resolveProduct } = useInventory();
   const [selected, setSelected] = useState(null);
   const [visible, setVisible] = useState(PAGE_SIZE);
 
@@ -40,7 +42,7 @@ export default function ProductMarketSection({
 
   const filtered = useMemo(() => {
     const q = normalize(searchQuery.trim());
-    let list = products.filter((p) => {
+    let list = products.map(resolveProduct).filter((p) => {
       if (category !== 'Todos' && p.category !== category) return false;
       if (q) return normalize(`${p.name} ${p.companyName} ${p.category} ${(p.tags || []).join(' ')}`).includes(q);
       return true;
@@ -60,7 +62,7 @@ export default function ProductMarketSection({
         list = [...list].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.id - b.id);
     }
     return list;
-  }, [searchQuery, category, sort]);
+  }, [searchQuery, category, sort, resolveProduct]);
 
   const shown = useMemo(() => filtered.slice(0, visible), [filtered, visible]);
   const hasMore = filtered.length > visible;

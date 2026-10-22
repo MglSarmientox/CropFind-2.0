@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, BarChart3, Package, Plus, Store, Trash2 } from 'lucide-react';
+import { ArrowLeft, BarChart3, Boxes, Package, Plus, Store, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { companies, products } from '../data/mockData';
@@ -111,7 +111,10 @@ export default function StoreManagementPage() {
               <h1 className="text-4xl font-black tracking-tight" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Mi Local</h1>
               <p className="mt-2 max-w-xl text-sm text-green-100/75">Gestiona todo lo que vendes y comunicas desde un solo lugar.</p>
             </div>
-            <button onClick={openAddProduct} className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-500 px-4 py-3 text-sm font-bold text-white shadow-lg hover:bg-green-400"><Plus className="h-4 w-4" /> Agregar producto</button>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={() => navigate('/mi-local/inventario')} className="inline-flex items-center justify-center gap-2 rounded-xl border border-green-200/30 bg-green-900/60 px-4 py-3 text-sm font-bold text-green-100 shadow-lg transition hover:bg-green-800"><Boxes className="h-4 w-4" /> Inventario y agente</button>
+              <button onClick={openAddProduct} className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-500 px-4 py-3 text-sm font-bold text-white shadow-lg hover:bg-green-400"><Plus className="h-4 w-4" /> Agregar producto</button>
+            </div>
           </div>
         </div>
       </div>
