@@ -83,8 +83,12 @@ export default function ProductDetailModal({ product, onClose }) {
 
   return (
     <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 animate-fade-in" onClick={onClose}>
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto animate-scale-in" onClick={(e) => e.stopPropagation()}>
-        {/* ── IMAGEN + NAV INTEGRADO ── */}
+      <div
+        className="w-full max-w-xl max-h-[92vh] overflow-hidden rounded-3xl bg-white shadow-2xl animate-scale-in"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="max-h-[92vh] overflow-y-auto overscroll-contain">
+          {/* ── IMAGEN + NAV INTEGRADO ── */}
         <div className="relative h-48 sm:h-56 bg-stone-100 overflow-hidden rounded-t-3xl">
           {isImage(mainImage) ? (
             <SafeImage src={photos[activePhoto] || mainImage} alt={product.name} width={800} height={600} loading="lazy" decoding="async" className="w-full h-full object-cover" fallback="Producto" />
@@ -276,6 +280,7 @@ export default function ProductDetailModal({ product, onClose }) {
               </div>
             </div>
           )}
+          </div>
         </div>
       </div>
     </div>

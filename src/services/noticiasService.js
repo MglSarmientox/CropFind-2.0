@@ -34,7 +34,10 @@ export async function fetchNoticiasAgricolas(limit = DEFAULT_LIMIT) {
   }
 
   try {
-    const { data, error } = await supabase.from(NOTICIAS_TABLE).select('*').limit(limit);
+    const { data, error } = await supabase
+      .from(NOTICIAS_TABLE)
+      .select('id, titulo, resumen, categoria, fuente_url, create_at, imagen_url')
+      .limit(limit);
 
     if (error) {
       return { noticias: [], isDemo: false, error: toFriendlyMessage(error.message) };

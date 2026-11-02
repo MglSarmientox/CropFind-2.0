@@ -5,14 +5,16 @@ const isImageSource = (value) =>
   typeof value === 'string' &&
   (value.startsWith('data:image') || value.startsWith('http://') || value.startsWith('https://'));
 
+const toImageSources = (value) => (Array.isArray(value) ? value : [value]).filter(isImageSource);
+
 /**
  * Renderiza una imagen tolerante a fallos.
- * Cascada: `src` → `fallbackSrc` (imagen de reemplazo) → marcador visual.
+ * Cascada: `src` → `fallbackSrc` (una o varias imágenes) → marcador visual.
  * @param {object} props
- * @param {string} props.src             Imagen principal.
+ * @param {string} props.src                       Imagen principal.
  * @param {string} [props.alt]
- * @param {string} [props.fallback]      Texto del marcador cuando no hay ninguna imagen usable.
- * @param {string} [props.fallbackSrc]   Imagen a intentar cuando `src` falla al cargar.
+ * @param {string} [props.fallback]                Texto del marcador cuando no hay ninguna imagen usable.
+ * @param {string | string[]} [props.fallbackSrc]  Imagen(es) a intentar cuando `src` falla al cargar.
  * @param {(error: unknown) => void} [props.onError] Callback externo de error.
  */
 export default function SafeImage({
@@ -25,7 +27,7 @@ export default function SafeImage({
   onError,
   ...props
 }) {
-  // 0 = imagen original, 1 = imagen de reemplazo, 2 = marcador visual.
+  // Cada error avanza al siguiente candidato; al agotarlos se pinta el marcador.
   const [stage, setStage] = useState(0);
   const [lastSrc, setLastSrc] = useState(src);
 
@@ -36,15 +38,12 @@ export default function SafeImage({
     setStage(0);
   }
 
-  const hasPrimary = isImageSource(src);
-  const hasReplacement = isImageSource(fallbackSrc);
-
-  const currentSrc =
-    stage === 0 && hasPrimary ? src : stage === 1 && hasReplacement ? fallbackSrc : null;
+  const sources = [...new Set([...(isImageSource(src) ? [src] : []), ...toImageSources(fallbackSrc)])];
+  const currentSrc = sources[stage] ?? null;
 
   const handleError = (event) => {
     onError?.(event);
-    setStage((prev) => (prev === 0 && hasReplacement ? 1 : 2));
+    setStage((prev) => prev + 1);
   };
 
   if (!currentSrc) {

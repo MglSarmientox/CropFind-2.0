@@ -1,7 +1,7 @@
 // ── Helpers puros para Noticias Agroindustriales ──────────────
 // Funciones sin estado ni dependencias de red: convierten filas de
 // `noticias_agricolas` al contrato NoticiaAgricola y formatean fechas.
-import { DEFAULT_NEWS_IMAGE } from '../types/noticias';
+import { DEFAULT_NEWS_IMAGE, NEWS_IMAGE_FALLBACKS } from '../types/noticias';
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -37,16 +37,57 @@ function toTimestamp(value) {
   return Number.isNaN(time) ? null : time;
 }
 
+/** Hash estable (djb2) para elegir siempre la misma portada por noticia. */
+function hashString(value) {
+  let hash = 5381;
+  for (let i = 0; i < value.length; i += 1) {
+    hash = ((hash << 5) + hash + value.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
+
 /**
- * Garantiza una URL de imagen utilizable: si el valor no es un string con
- * protocolo http/https (null, vacío, ruta local o base64 sin prefijo) devuelve
- * la imagen de respaldo del agro.
- * @param {string | null | undefined} value
- * @returns {string} URL http/https.
+ * Lista de portadas de respaldo rotada según el título/categoría de la noticia.
+ * El orden es determinista, así que una tarjeta conserva su imagen entre
+ * recargas, pero noticias distintas reciben imágenes distintas.
+ * @param {{ titulo?: string, title?: string, categoria?: string, category?: string, id?: string } | null | undefined} noticia
+ * @returns {string[]} URLs https de respaldo, nunca vacía.
  */
-function normalizeImageUrl(value) {
-  const safe = safeExternalUrl(value);
-  return safe || DEFAULT_NEWS_IMAGE;
+export function getNoticiaImageFallbacks(noticia) {
+  const list = NEWS_IMAGE_FALLBACKS.length > 0 ? NEWS_IMAGE_FALLBACKS : [DEFAULT_NEWS_IMAGE];
+  const seed = [
+    firstText(noticia?.titulo, noticia?.title),
+    firstText(noticia?.categoria, noticia?.category),
+    firstText(noticia?.id),
+  ].join('|');
+  const offset = hashString(seed) % list.length;
+  return [...list.slice(offset), ...list.slice(0, offset)];
+}
+
+/**
+ * Resuelve la portada y la lista de reemplazos que usará <SafeImage />.
+ * Prioriza `imagen_url` (columna de Supabase), luego `image` (contrato
+ * normalizado) y, si ninguna es válida, una imagen agrícola determinista.
+ * Si la imagen principal falla, SafeImage recorre los reemplazos en orden.
+ * @param {{ imagen_url?: string, image?: string, titulo?: string, title?: string, categoria?: string, category?: string, id?: string } | null | undefined} noticia
+ * @returns {{ src: string, fallbackSrc: string[] }} URLs listas para pintar.
+ */
+export function getNoticiaImageSources(noticia) {
+  const fallbacks = getNoticiaImageFallbacks(noticia);
+  const primary = safeExternalUrl(noticia?.imagen_url) || safeExternalUrl(noticia?.image);
+  return {
+    src: primary || fallbacks[0],
+    fallbackSrc: primary ? fallbacks : fallbacks.slice(1),
+  };
+}
+
+/**
+ * URL principal de la portada (mantiene compatibilidad con llamadas previas).
+ * @param {{ imagen_url?: string, image?: string } | null | undefined} noticia
+ * @returns {string} URL https válida, nunca vacía.
+ */
+export function getNoticiaImageSrc(noticia) {
+  return getNoticiaImageSources(noticia).src;
 }
 
 /**
@@ -122,6 +163,7 @@ export function mapNoticiaRow(row, index = 0) {
   if (!title) return null;
 
   const publishedAtRaw = firstText(
+    row.create_at,
     row.fecha_publicacion,
     row.published_at,
     row.fecha,
@@ -129,16 +171,24 @@ export function mapNoticiaRow(row, index = 0) {
     row.date,
   );
 
+  const imageCandidate = firstText(row.imagen_url, row.image_url, row.imagen, row.image, row.foto);
+  const imageUrl = safeExternalUrl(imageCandidate);
+  const summary = firstText(row.resumen, row.summary, row.bajada, row.extracto);
+  const externalUrl = safeExternalUrl(firstText(row.fuente_url, row.url, row.link, row.enlace));
+
   return {
     id: String(row.id ?? row.noticia_id ?? `${slugify(title) || 'noticia'}-${index}`),
     category: firstText(row.categoria, row.category, row.seccion) || CATEGORY_FALLBACK,
     title,
-    summary: firstText(row.resumen, row.summary, row.bajada, row.extracto),
-    image: normalizeImageUrl(firstText(row.imagen_url, row.image_url, row.imagen, row.image, row.foto)),
+    resumen: summary,
+    summary,
+    imagen_url: imageUrl,
+    image: imageUrl,
     publishedAt: toTimestamp(publishedAtRaw) === null ? '' : publishedAtRaw,
     date: formatRelativeDate(publishedAtRaw) || publishedAtRaw,
     source: firstText(row.fuente, row.source, row.medio),
-    url: safeExternalUrl(firstText(row.url, row.link, row.enlace)),
+    fuente_url: externalUrl,
+    url: externalUrl,
   };
 }
 

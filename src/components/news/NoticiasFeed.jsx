@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { ArrowRight, Clock3, Newspaper, RefreshCw, Star, WifiOff, X } from 'lucide-react';
 import SafeImage from '../ui/SafeImage';
-import { DEFAULT_CATEGORY, DEFAULT_NEWS_IMAGE } from '../../types/noticias';
-import { safeExternalUrl } from '../../utils/noticias';
+import { DEFAULT_CATEGORY } from '../../types/noticias';
+import { getNoticiaImageSources, safeExternalUrl } from '../../utils/noticias';
 
 const SKELETON_KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
 
@@ -85,6 +85,10 @@ function NoticiasEmptyState({ message }) {
 }
 
 function NoticiaCard({ noticia, onSelect }) {
+  const { src: imageSrc, fallbackSrc: imageFallbackSrc } = getNoticiaImageSources(noticia);
+  const summary = noticia.resumen ?? noticia.summary;
+  const readUrl = safeExternalUrl(noticia.fuente_url) || safeExternalUrl(noticia.url);
+
   return (
     <article
       onClick={() => onSelect(noticia)}
@@ -92,7 +96,7 @@ function NoticiaCard({ noticia, onSelect }) {
     >
       {/* Imagen con relación fija: todas las tarjetas alinean filas */}
       <div className="relative aspect-[16/10] overflow-hidden bg-stone-200">
-        <SafeImage src={noticia.image} alt={noticia.title} width={1200} height={800} loading="lazy" decoding="async" fallbackSrc={DEFAULT_NEWS_IMAGE} fallback="Noticia" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        <SafeImage src={imageSrc} alt={noticia.title} width={1200} height={800} loading="lazy" decoding="async" fallbackSrc={imageFallbackSrc} fallback="Noticia" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent" />
         <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 shadow-sm backdrop-blur-sm">
           {noticia.category}
@@ -104,17 +108,30 @@ function NoticiaCard({ noticia, onSelect }) {
         <h2 className="line-clamp-2 text-lg font-bold leading-snug text-stone-800 transition-colors group-hover:text-green-800">
           {noticia.title}
         </h2>
-        <NoticiaResumen className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-stone-500" text={noticia.summary} />
+        <NoticiaResumen className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-stone-500" text={summary} />
 
         <div className="mt-4 flex items-center justify-between gap-3 border-t border-stone-100 pt-4">
           <span className="flex items-center gap-1.5 text-[11px] font-medium text-stone-400">
             <Clock3 className="h-3.5 w-3.5" />
             {noticia.date}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-3 py-1.5 text-[11px] font-bold text-green-700 transition group-hover:bg-green-700 group-hover:text-white">
-            Leer
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-          </span>
+          {readUrl ? (
+            <a
+              href={readUrl}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              onClick={(event) => event.stopPropagation()}
+              className="inline-flex items-center gap-1 rounded-full bg-green-50 px-3 py-1.5 text-[11px] font-bold text-green-700 transition group-hover:bg-green-700 group-hover:text-white"
+            >
+              Leer más
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </a>
+          ) : (
+            <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-3 py-1.5 text-[11px] font-bold text-green-700 transition group-hover:bg-green-700 group-hover:text-white">
+              Leer más
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          )}
         </div>
       </div>
     </article>
@@ -122,11 +139,15 @@ function NoticiaCard({ noticia, onSelect }) {
 }
 
 function NoticiaDestacada({ noticia, onClose }) {
+  const { src: imageSrc, fallbackSrc: imageFallbackSrc } = getNoticiaImageSources(noticia);
+  const summary = noticia.resumen ?? noticia.summary;
+  const readUrl = safeExternalUrl(noticia.fuente_url) || safeExternalUrl(noticia.url);
+
   return (
     <article className="mb-8 overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-lg">
       <div className="grid md:grid-cols-2">
         <div className="relative h-64 overflow-hidden bg-stone-200 md:h-full">
-          <SafeImage src={noticia.image} alt={noticia.title} width={1200} height={800} loading="lazy" decoding="async" fallbackSrc={DEFAULT_NEWS_IMAGE} fallback="Noticia" className="h-full w-full object-cover" />
+          <SafeImage src={imageSrc} alt={noticia.title} width={1200} height={800} loading="lazy" decoding="async" fallbackSrc={imageFallbackSrc} fallback="Noticia" className="h-full w-full object-cover" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent md:bg-gradient-to-r" />
           <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 shadow-sm backdrop-blur-sm">
             <Star className="h-3 w-3" /> Destacada
@@ -142,21 +163,21 @@ function NoticiaDestacada({ noticia, onClose }) {
           </button>
           <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">{noticia.category}</span>
           <h2 className="mt-4 pr-8 text-2xl font-black leading-tight text-stone-800">{noticia.title}</h2>
-          <NoticiaResumen className="mt-3 text-sm leading-relaxed text-stone-600" text={noticia.summary} />
+          <NoticiaResumen className="mt-3 text-sm leading-relaxed text-stone-600" text={summary} />
           <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-stone-400">
             <span className="flex items-center gap-1">
               <Clock3 className="h-3.5 w-3.5" /> {noticia.date}
             </span>
             {noticia.source && <span className="rounded-full bg-stone-100 px-2 py-0.5 font-semibold text-stone-500">{noticia.source}</span>}
           </div>
-          {safeExternalUrl(noticia.url) && (
+          {readUrl && (
             <a
-              href={safeExternalUrl(noticia.url)}
+              href={readUrl}
               target="_blank"
               rel="noopener noreferrer nofollow"
               className="mt-6 inline-flex items-center gap-1 text-xs font-bold text-green-700"
             >
-              Ver más <ArrowRight className="h-3.5 w-3.5" />
+              Leer más <ArrowRight className="h-3.5 w-3.5" />
             </a>
           )}
         </div>
