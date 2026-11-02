@@ -858,7 +858,7 @@ export default function MarketplacePage() {
   const [selectedCity, setSelectedCity] = useState('Bogotá');
   const [rankingOpen, setRankingOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(() => (searchParams.get('sector') || searchParams.get('search') ? 'empresas' : 'productos'));
-  const [productCategory, setProductCategory] = useState('Todos');
+  const [productCategory, setProductCategory] = useState(() => searchParams.get('categoria') ?? 'Todos');
   const [sortBy, setSortBy] = useState('recomendados');
   const [discountProduct, setDiscountProduct] = useState(null);
   const [dark, setDark] = useState(false);
@@ -873,14 +873,18 @@ export default function MarketplacePage() {
 
   // Sync search params → URL
   useEffect(() => {
-    const params = new URLSearchParams(searchParams);
-    if (searchQuery) params.set('search', searchQuery);
-    else params.delete('search');
-    if (activeSector !== 'Todos') params.set('sector', activeSector);
-    else params.delete('sector');
-    params.delete('product');
-    setSearchParams(params, { replace: true });
-  }, [searchQuery, activeSector]);
+    setSearchParams((prev) => {
+      const params = new URLSearchParams(prev);
+      if (searchQuery) params.set('search', searchQuery);
+      else params.delete('search');
+      if (activeSector !== 'Todos') params.set('sector', activeSector);
+      else params.delete('sector');
+      if (productCategory !== 'Todos') params.set('categoria', productCategory);
+      else params.delete('categoria');
+      params.delete('product');
+      return params;
+    }, { replace: true });
+  }, [searchQuery, activeSector, productCategory, setSearchParams]);
 
   // Deep link de la búsqueda global: /empresas?product=ID abre el detalle.
   useEffect(() => {

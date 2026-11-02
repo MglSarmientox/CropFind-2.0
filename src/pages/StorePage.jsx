@@ -3,9 +3,10 @@ import { useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   MapPin, Package, ShieldCheck, Phone, Search, Mail, Star, Users,
-  Globe, Calendar, Building2, Tag, Heart, Eye,
+  Globe, Calendar, Building2, Tag, Eye,
   X, Clock, Trophy,
-  ArrowRight, Truck, CheckCircle2, TrendingUp, Sprout, Handshake, FlaskConical,
+  ArrowRight, Truck, CheckCircle2, Handshake,
+  ChevronRight,
 } from 'lucide-react';
 import { useFollow } from '../context/FollowContext';
 import { useAuth } from '../context/AuthContext';
@@ -26,6 +27,7 @@ import { buildMonthlyRanking, buildProductMonthlyRanking } from '../utils/monthl
 import { buildCompanyProfile, buildSeedSampleRequests, SAMPLE_STATUS_FLOW } from '../data/companyProfile';
 import ProductDetailModal from '../components/ui/ProductDetailModal';
 import SafeImage from '../components/ui/SafeImage';
+import { CompanyProfileSidebar, MobileCompanyMenu } from '../components/store/CompanyProfileSidebar';
 
 const isRealImage = (v) => typeof v === 'string' && (v.startsWith('data:image') || v.startsWith('http://') || v.startsWith('https://'));
 const normalize = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -46,24 +48,6 @@ const tabs = [
   { id: 'logistics', label: 'Logística' },
   { id: 'recognitions', label: 'Reconocimientos' },
 ];
-
-const BADGE_STYLES = {
-  green: 'bg-green-50 text-green-700 border-green-200',
-  amber: 'bg-amber-50 text-amber-700 border-amber-200',
-  emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  blue: 'bg-blue-50 text-blue-700 border-blue-200',
-};
-const BADGE_ICONS = { shield: ShieldCheck, trending: TrendingUp, sprout: Sprout, globe: Globe };
-
-function ProfileStatusBadge({ badge }) {
-  const Icon = BADGE_ICONS[badge.icon] || ShieldCheck;
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${BADGE_STYLES[badge.tone] || BADGE_STYLES.green}`}>
-      <Icon className="h-3.5 w-3.5" />
-      {badge.label}
-    </span>
-  );
-}
 
 function SectionTitle({ icon: Icon, title, subtitle }) {
   return (
@@ -686,6 +670,8 @@ export default function StorePage() {
   const profile = useMemo(() => buildCompanyProfile(company, companyProducts), [company, companyProducts]);
 
   const [activeTab, setActiveTab] = useState('catalog');
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sampleOpen, setSampleOpen] = useState(false);
   const [sampleView, setSampleView] = useState('comprador');
   const [sampleRequests, setSampleRequests] = useState(() => (company ? buildSeedSampleRequests(company, companyProducts) : []));
@@ -713,6 +699,12 @@ export default function StorePage() {
     () => (showRecognitions ? tabs : tabs.filter((t) => t.id !== 'recognitions')),
     [showRecognitions],
   );
+  const activeTabMeta = visibleTabs.find((tab) => tab.id === activeTab) || visibleTabs[0];
+
+  const handleTabChange = (id) => {
+    setActiveTab(id);
+    setMobileMenuOpen(false);
+  };
 
   const handleSampleSubmit = (req) => {
     setSampleRequests((prev) => [{ id: `req-${Date.now()}`, status: 'pendiente', date: 'Ahora', ...req }, ...prev]);
@@ -734,6 +726,16 @@ export default function StorePage() {
     setSampleOpen(true);
   };
 
+  const handleContact = () => {
+    setMobileMenuOpen(false);
+    if (!user) { openAuth('login'); }
+  };
+
+  const handleSampleAction = () => {
+    setMobileMenuOpen(false);
+    openSample();
+  };
+
   if (!company) {
     return (
       <main className="pt-[calc(var(--header-h)_+_3rem)] text-center text-stone-500 min-h-screen bg-stone-50 flex flex-col items-center justify-center p-4">
@@ -747,188 +749,118 @@ export default function StorePage() {
   const isFeatured = topIds.has(company.id);
 
   return (
-    <main className="pt-[calc(var(--header-h)_+_1rem)] min-h-screen bg-stone-50">
-      {/* ── BANNER ── */}
-      <div className={`relative h-52 sm:h-64 lg:h-72 bg-gradient-to-r ${company.coverColor} overflow-hidden`}>
-        {/* Pattern overlay */}
-        <div
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage: `radial-gradient(circle, rgba(255,255,255,0.3) 1px, transparent 1px)`,
-            backgroundSize: '24px 24px',
-          }}
+    <main className="min-h-screen bg-stone-50 pb-16 pt-[calc(var(--header-h)_+_1rem)]">
+      <div className="mx-auto flex max-w-[1500px] items-start gap-6 px-4 sm:px-6 lg:px-8">
+        <CompanyProfileSidebar
+          company={company}
+          profile={profile}
+          tabs={visibleTabs}
+          activeTab={activeTab}
+          onTabChange={handleTabChange}
+          open={sidebarOpen}
+          onToggle={() => setSidebarOpen((prev) => !prev)}
+          isFollowing={isFollowing(company.slug)}
+          onToggleFollow={() => toggleFollow(company.name, company.slug)}
+          isFeatured={isFeatured}
+          hasFeaturedProducts={hasFeaturedProducts}
+          onContact={handleContact}
+          onSample={handleSampleAction}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
 
-        {/* Removed Gestión Empresarial since this is a public view */}
-      </div>
-
-      {/* ── IDENTITY CARD ── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="-mt-16 relative z-10 mb-6">
-          <div className="bg-white rounded-2xl shadow-xl border border-stone-100 p-5 sm:p-6">
-            <div className="flex flex-col sm:flex-row sm:items-start gap-5">
-              {/* Logo */}
+        <div className="min-w-0 flex-1">
+          <div className="mb-5 lg:hidden">
+            <div className={`relative h-36 overflow-hidden rounded-3xl bg-gradient-to-br ${company.coverColor} shadow-lg`}>
               <div
-                className="w-24 h-24 -mt-12 sm:-mt-14 rounded-2xl border-4 shadow-xl overflow-hidden flex items-center justify-center flex-shrink-0 bg-white relative z-10"
-                style={{ borderColor: company.logoColor }}
+                className="absolute inset-0 opacity-15"
+                style={{
+                  backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.35) 1px, transparent 1px)',
+                  backgroundSize: '18px 18px',
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-black/30 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-md transition hover:bg-black/50"
               >
-                {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
-                    <SafeImage src={company.logo} alt={company.name} width={400} height={400} loading="lazy" decoding="async" className="w-full h-full object-cover" fallback="Empresa" />
-                ) : (
-                  <span className="text-5xl">{company.logo}</span>
-                )}
+                <ChevronRight className="h-4 w-4" />
+                Menú
+              </button>
+            </div>
+            <div className="relative -mt-8 mx-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-lg">
+              <div className="relative z-10 -mt-12">
+                <div
+                  className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 bg-white shadow-md"
+                  style={{ borderColor: company.logoColor }}
+                >
+                  {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
+                    <SafeImage src={company.logo} alt={company.name} width={160} height={160} loading="lazy" decoding="async" className="h-full w-full object-cover" fallback="Empresa" />
+                  ) : (
+                    <span className="text-3xl">{company.logo}</span>
+                  )}
+                </div>
               </div>
-
-              {/* Info */}
-              <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-3 mb-1.5">
-                  <h1 className="text-xl sm:text-2xl font-bold text-stone-900" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                    {company.name}
-                  </h1>
-                  <VerificationBadge status={company.verified ? 'verified' : 'unverified'} size="md" />
+              <div className="mt-3 min-w-0">
+                <h1 className="font-display text-lg font-extrabold leading-tight text-stone-900">{company.name}</h1>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                  <VerificationBadge status={company.verified ? 'verified' : 'unverified'} size="xs" />
                   {isFeatured && <FeaturedBadge />}
-                  {hasFeaturedProducts && (
-                    <span
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-100 text-orange-700 text-[10px] font-bold border border-orange-200"
-                      title="Esta empresa tiene producto(s) destacado(s) del mes"
-                    >
-                      <Star className="w-3 h-3 fill-current" />
-                      Producto del mes
-                    </span>
-                  )}
-                </div>
-
-                {/* Badges de estatus */}
-                <div className="flex flex-wrap gap-2 mb-3">
-                  {profile.statusBadges.map((badge) => (
-                    <ProfileStatusBadge key={badge.id} badge={badge} />
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-4 text-sm text-stone-500 mb-1">
-                  <span className="flex items-center gap-1.5">
-                    <Tag className="w-4 h-4 text-green-500" />
-                    {company.sector}
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-amber-500" />
-                    {profile.city}{profile.department ? `, ${profile.department}` : ''}
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <Trophy className="w-4 h-4 text-yellow-500" />
-                    {profile.yearsActive} años de trayectoria
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <Package className="w-4 h-4 text-blue-500" />
-                    {company.stats.products} productos
-                  </span>
-                </div>
-                <p className="text-xs text-stone-400 mb-4">
-                  Representante legal: <b className="font-semibold text-stone-600">{profile.representative}</b>
-                  {' · '}Razón social: <b className="font-semibold text-stone-600">{profile.legalName}</b>
-                </p>
-
-                <p className="text-stone-500 text-sm leading-relaxed line-clamp-2 mb-4 max-w-2xl">
-                  {company.description}
-                </p>
-
-                {/* ── ACTION BUTTONS ── */}
-                <div className="flex flex-wrap gap-3">
-                  <button
-                    onClick={() => toggleFollow(company.name, company.slug)}
-                    aria-pressed={isFollowing(company.slug)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-sm transition-all border-2 ${
-                      isFollowing(company.slug)
-                        ? 'border-green-100 bg-green-50 text-green-700 hover:bg-green-100'
-                        : 'border-green-600 bg-white text-green-700 hover:bg-green-50'
-                    }`}
-                  >
-                    <Heart className={`w-4 h-4 ${isFollowing(company.slug) ? 'fill-current' : ''}`} />
-                    {isFollowing(company.slug) ? 'Siguiendo' : 'Seguir Tienda'}
-                  </button>
-
-                  <button
-                    onClick={() => { if (!user) { openAuth('login'); return; } }}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-green-700 hover:bg-green-600 text-white font-semibold text-sm transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg shadow-green-900/20"
-                  >
-                    <Handshake className="w-4 h-4" />
-                    Contactar / Cotizar
-                  </button>
-
-                  <button
-                    onClick={openSample}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-semibold text-sm transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg shadow-amber-900/20"
-                  >
-                    <FlaskConical className="w-4 h-4" />
-                    Solicitar Muestra
-                  </button>
-
-                  {company.whatsapp && (
-                    <a
-                      href={`https://wa.me/${company.whatsapp.replace(/\D/g, '')}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20B555] text-white font-semibold text-sm transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg shadow-green-900/20"
-                    >
-                      <Phone className="w-4 h-4" />
-                      WhatsApp
-                    </a>
-                  )}
-
-                  <a
-                    href={`mailto:${company.contactEmail}`}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 hover:border-green-300 text-stone-700 font-semibold text-sm transition-all duration-200 hover:scale-105"
-                  >
-                    <Mail className="w-4 h-4" />
-                    Correo
-                  </a>
                 </div>
               </div>
+              <p className="mt-4 line-clamp-2 text-xs leading-relaxed text-stone-500">{company.description}</p>
             </div>
           </div>
-        </div>
 
-        {/* ── TABS ── */}
-        <div className="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden mb-6">
-          <div className="flex border-b border-stone-100 overflow-x-auto">
-            {visibleTabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-5 py-4 text-sm font-semibold whitespace-nowrap transition-all relative flex-shrink-0 ${
-                  activeTab === tab.id
-                    ? 'text-green-700 border-b-2 border-green-600 -mb-px bg-green-50/50'
-                    : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="mb-5 flex items-end justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">{company.name}</p>
+              <h2 className="font-display text-2xl font-extrabold text-stone-900">{activeTabMeta.label}</h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-bold text-stone-700 shadow-sm lg:hidden"
+            >
+              <ChevronRight className="h-4 w-4" />
+              Menú
+            </button>
           </div>
 
-          {/* Tab content */}
-          <div className="p-5 sm:p-6">
-            {activeTab === 'about' && <AboutTab company={company} profile={profile} />}
-            {activeTab === 'catalog' && <CatalogTab companyProducts={companyProducts} />}
-            {activeTab === 'certifications' && <CertificationsTab company={company} profile={profile} />}
-            {activeTab === 'transparency' && <PriceTransparencyPanel transparency={profile.transparency} />}
-            {activeTab === 'samples' && (
-              <SampleRequestsPanel
-                requests={sampleRequests}
-                view={sampleView}
-                onViewChange={setSampleView}
-                onAdvance={advanceSample}
-                onRequest={openSample}
-                canRequest
-              />
-            )}
-            {activeTab === 'reputation' && <ReputationPanel reputation={profile.reputation} />}
-            {activeTab === 'logistics' && <LogisticsPanel logistics={profile.logistics} />}
-            {activeTab === 'recognitions' && showRecognitions && <RecognitionsTab company={company} />}
-          </div>
+          {activeTab === 'about' && <AboutTab company={company} profile={profile} />}
+          {activeTab === 'catalog' && <CatalogTab companyProducts={companyProducts} />}
+          {activeTab === 'certifications' && <CertificationsTab company={company} profile={profile} />}
+          {activeTab === 'transparency' && <PriceTransparencyPanel transparency={profile.transparency} />}
+          {activeTab === 'samples' && (
+            <SampleRequestsPanel
+              requests={sampleRequests}
+              view={sampleView}
+              onViewChange={setSampleView}
+              onAdvance={advanceSample}
+              onRequest={openSample}
+              canRequest
+            />
+          )}
+          {activeTab === 'reputation' && <ReputationPanel reputation={profile.reputation} />}
+          {activeTab === 'logistics' && <LogisticsPanel logistics={profile.logistics} />}
+          {activeTab === 'recognitions' && showRecognitions && <RecognitionsTab company={company} />}
         </div>
       </div>
+
+      <MobileCompanyMenu
+        open={mobileMenuOpen}
+        onToggle={() => setMobileMenuOpen(false)}
+        company={company}
+        profile={profile}
+        tabs={visibleTabs}
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        isFollowing={isFollowing(company.slug)}
+        onToggleFollow={() => toggleFollow(company.name, company.slug)}
+        isFeatured={isFeatured}
+        hasFeaturedProducts={hasFeaturedProducts}
+        onContact={handleContact}
+        onSample={handleSampleAction}
+      />
 
       {sampleOpen && (
         <SampleRequestModal

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, useAnimate, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { COPIES, useInfiniteCarousel } from '../../hooks/useInfiniteCarousel';
@@ -11,6 +12,7 @@ const agroImages = [
     subtitle: 'Granos seleccionados de origen único',
     image: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=500&q=75',
     sector: 'Café',
+    category: 'Café',
   },
   {
     id: 2,
@@ -18,6 +20,7 @@ const agroImages = [
     subtitle: 'Mango, aguacate, uchuva y más',
     image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=500&q=75',
     sector: 'Frutas',
+    category: 'Frutas',
   },
   {
     id: 3,
@@ -25,6 +28,7 @@ const agroImages = [
     subtitle: 'Soluciones para máxima productividad',
     image: 'https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?auto=format&fit=crop&w=500&q=75',
     sector: 'Insumos',
+    category: 'Insumos',
   },
   {
     id: 4,
@@ -32,6 +36,7 @@ const agroImages = [
     subtitle: 'Tecnología para modernizar el campo',
     image: 'https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=500&q=75',
     sector: 'Maquinaria',
+    category: 'Maquinaria',
   },
   {
     id: 5,
@@ -39,6 +44,7 @@ const agroImages = [
     subtitle: 'Maíz, trigo, arroz, sorgo',
     image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=500&q=75',
     sector: 'Granos',
+    category: 'Granos',
   },
   {
     id: 6,
@@ -46,6 +52,7 @@ const agroImages = [
     subtitle: 'IoT, drones, sensores y datos',
     image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=500&q=75',
     sector: 'Agrotecnología',
+    category: 'Maquinaria',
   },
   {
     id: 7,
@@ -53,6 +60,7 @@ const agroImages = [
     subtitle: 'Alimentos balanceados y genética',
     image: 'https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?auto=format&fit=crop&w=500&q=75',
     sector: 'Ganadería',
+    category: 'Lácteos',
   },
   {
     id: 8,
@@ -60,6 +68,7 @@ const agroImages = [
     subtitle: 'Rosas, crisantemos, follajes',
     image: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=500&q=75',
     sector: 'Flores',
+    category: 'Hortalizas',
   },
 ];
 
@@ -88,9 +97,10 @@ const cardVariants = {
 };
 
 export default function AgroImageCarousel() {
+  const navigate = useNavigate();
   const [perView, setPerView] = useState(5);
   const [sectionRef, inView] = useInViewport({ rootMargin: '150px' });
-  const { index, snap, width, next, prev, goTo, trackProps } =
+  const { index, snap, width, next, prev, trackProps } =
     useInfiniteCarousel({ total: TOTAL, perView, autoplay: inView, autoplayMs: 3200, autoplayDirection: 1 });
 
   useEffect(() => {
@@ -192,7 +202,7 @@ export default function AgroImageCarousel() {
                   whileTap={{ scale: 0.98 }}
                   transition={{ y: { duration: 0.25, ease: 'easeOut' }, scale: { duration: 0.15 } }}
                   viewport={{ once: true, amount: 0.15 }}
-                  onClick={() => goTo(i)}
+                  onClick={() => navigate(`/empresas?categoria=${encodeURIComponent(item.category)}`)}
                   className="group relative aspect-[2/3] w-full cursor-pointer overflow-hidden rounded-3xl bg-stone-900 shadow-xl shadow-black/40 border border-white/10"
                 >
                   <img
@@ -223,7 +233,7 @@ export default function AgroImageCarousel() {
                       {item.subtitle}
                     </p>
                     <span className="mt-3.5 inline-flex translate-y-1 items-center gap-1.5 text-xs font-semibold text-lime-300 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                      Explorar sector
+                      Ver productos
                       <ArrowUpRight className="w-4 h-4" strokeWidth={2} />
                     </span>
                   </div>

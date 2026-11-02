@@ -4,7 +4,7 @@
 // clases de Tailwind de la paleta agro (ver src/index.css). Los nombres deben
 // coincidir con `product.category` en src/data/mockData.js.
 import {
-  LayoutGrid, Coffee, Nut, Apple, Carrot, Milk, Sprout, Tractor,
+  LayoutGrid, Coffee, Nut, Apple, Carrot, Milk, Sprout, Tractor, Wheat,
 } from 'lucide-react';
 
 export const MARKET_CATEGORIES = [
@@ -50,6 +50,17 @@ export const MARKET_CATEGORIES = [
       active: 'from-orange-500 to-red-500',
       glow: 'shadow-orange-900/25',
       text: 'text-orange-700',
+    },
+  },
+  {
+    name: 'Granos',
+    icon: Wheat,
+    subtitle: 'Cereales y semillas',
+    theme: {
+      soft: 'bg-yellow-100 text-yellow-800',
+      active: 'from-yellow-600 to-amber-700',
+      glow: 'shadow-yellow-900/25',
+      text: 'text-yellow-800',
     },
   },
   {
