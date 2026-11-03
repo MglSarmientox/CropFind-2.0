@@ -1,7 +1,8 @@
 import { useFollow } from '../context/FollowContext';
+import { useAuth } from '../context/AuthContext';
 import { companies } from '../data/mockData';
 import { useNavigate } from 'react-router-dom';
-import { Heart } from 'lucide-react';
+import { Heart, ArrowRight } from 'lucide-react';
 import VerificationBadge from '../components/ui/VerificationBadge';
 
 function FollowedCompanyCard({ company }) {
@@ -54,9 +55,35 @@ function FollowedCompanyCard({ company }) {
 
 export default function FollowingPage() {
   const { followedSlugs } = useFollow();
+  const { user, openAuth } = useAuth();
   const navigate = useNavigate();
 
   const followedCompanies = companies.filter((c) => followedSlugs.includes(c.slug));
+
+  // Sin sesión activa no existe "tu red de contactos": se muestra el aviso de
+  // acceso, igual que en las demás páginas privadas (/mi-local, inventario).
+  if (!user) {
+    return (
+      <main className="flex min-h-[calc(100dvh_-_var(--header-h))] items-center justify-center bg-stone-50 px-4 py-20">
+        <section className="w-full max-w-lg rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-xl shadow-stone-900/5">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800">
+            <Heart className="h-8 w-8" />
+          </span>
+          <h1 className="mt-5 font-display text-2xl font-bold text-stone-900">Tu red de contactos</h1>
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-stone-500">
+            Inicia sesión para seguir a tus empresas aliadas, ver tus contactos y recibir sus novedades.
+          </p>
+          <button
+            type="button"
+            onClick={() => openAuth('login')}
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-800 px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-emerald-700"
+          >
+            Iniciar sesión <ArrowRight className="h-4 w-4" />
+          </button>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main className="pt-[calc(var(--header-h)_+_1.75rem)] pb-20 min-h-screen bg-stone-50">

@@ -37,6 +37,10 @@ export default function Header() {
   const { open: cartOpen, setOpen: setCartOpen } = useCart();
   const location = useLocation();
   const isMarket = location.pathname.startsWith('/empresas');
+  // Identidad de la sesión: al abrir, cerrar o cambiar de cuenta se resetea la
+  // UI transitoria (panel de notificaciones, drawer móvil, carrito y nav) para
+  // que ningún panel quede flotando "como si la sesión siguiera abierta".
+  const sessionId = user?.id ?? null;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -73,14 +77,18 @@ export default function Header() {
     setCartOpen(false);
     setNavCollapsed(false);
     setNavPinned(false);
-  }, [location.pathname, setCartOpen]);
+  }, [location.pathname, sessionId, setCartOpen]);
 
   const handleNotifClick = () => {
-    setNotifOpen((prev) => {
-      const next = !prev;
-      if (next && notifUnread > 0) markAllRead();
-      return next;
-    });
+    setNotifOpen((prev) => !prev);
+  };
+
+  // Al cerrar el panel se marcan todas como leídas: así el badge sigue
+  // mostrando las novedades mientras se revisan y el botón "Leídas" del
+  // panel conserva su función (antes se marcaban al abrir y era inútil).
+  const handleNotifClose = () => {
+    setNotifOpen(false);
+    markAllRead();
   };
 
   const isActive = (to) =>
@@ -371,7 +379,7 @@ export default function Header() {
       <NotificationsPanel
         open={notifOpen}
         notifications={notifications}
-        onClose={() => setNotifOpen(false)}
+        onClose={handleNotifClose}
         onMarkAllRead={markAllRead}
       />
 

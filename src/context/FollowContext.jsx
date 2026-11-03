@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import { useAuth } from './AuthContext';
 
 const FollowContext = createContext();
 
@@ -29,29 +30,74 @@ const SEED_NOTIFICATIONS = [
   },
 ];
 
+function loadFollowedSlugs(key) {
+  try {
+    const saved = localStorage.getItem(key);
+    if (!saved) return [];
+    const parsed = JSON.parse(saved);
+    return Array.isArray(parsed)
+      ? parsed.filter((s) => typeof s === 'string').slice(0, 500)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 export function FollowProvider({ children }) {
-  const [followedSlugs, setFollowedSlugs] = useState(() => {
-    try {
-      const saved = localStorage.getItem('cropfind_followed');
-      if (!saved) return [];
-      const parsed = JSON.parse(saved);
-      return Array.isArray(parsed)
-        ? parsed.filter((s) => typeof s === 'string').slice(0, 500)
-        : [];
-    } catch {
-      return [];
+  const { user } = useAuth();
+  const sessionId = user?.id ?? null;
+  // Los follows son POR USUARIO: cada cuenta tiene su propia lista en
+  // localStorage y, sin sesión activa, la lista es vacía (antes vivían en una
+  // clave global compartida entre todas las cuentas e incluso invitados).
+  const followsKey = user ? `cropfind_followed_${user.id}` : null;
+
+  const [followedSlugs, setFollowedSlugs] = useState(() =>
+    followsKey ? loadFollowedSlugs(followsKey) : []
+  );
+
+  // Cambio de sesión (login, logout o cambio de cuenta): se recarga la lista
+  // del usuario activo. En el primer login se migra la lista global antigua
+  // ("cropfind_followed") a la clave propia del usuario y se elimina.
+  useEffect(() => {
+    if (!followsKey) {
+      setFollowedSlugs([]);
+      return;
     }
-  });
+    if (!localStorage.getItem(followsKey)) {
+      const migrated = loadFollowedSlugs('cropfind_followed');
+      if (migrated.length > 0) {
+        try {
+          localStorage.setItem(followsKey, JSON.stringify(migrated));
+          localStorage.removeItem('cropfind_followed');
+        } catch { /* quota */ }
+        setFollowedSlugs(migrated);
+        return;
+      }
+    }
+    setFollowedSlugs(loadFollowedSlugs(followsKey));
+  }, [followsKey]);
 
   useEffect(() => {
+    if (!followsKey) return;
     try {
-      localStorage.setItem('cropfind_followed', JSON.stringify(followedSlugs));
+      localStorage.setItem(followsKey, JSON.stringify(followedSlugs));
     } catch { /* quota */ }
-  }, [followedSlugs]);
+  }, [followedSlugs, followsKey]);
 
-  const [notifications, setNotifications] = useState(SEED_NOTIFICATIONS);
+  // El feed de notificaciones pertenece a la sesión activa: se siembra al
+  // entrar y se vacía al salir, para que un invitado (o la siguiente cuenta)
+  // nunca herede el feed del usuario anterior.
+  const [notifications, setNotifications] = useState(() =>
+    sessionId != null ? SEED_NOTIFICATIONS : []
+  );
+
+  useEffect(() => {
+    setNotifications(sessionId != null ? SEED_NOTIFICATIONS : []);
+  }, [sessionId]);
 
   const toggleFollow = useCallback((companyName, slug) => {
+    if (!followsKey) return; // Requiere sesión activa (la UI ya lo pide).
+
     const isUnfollowing = followedSlugs.includes(slug);
 
     setNotifications(prevNotifs => [{
@@ -68,7 +114,7 @@ export function FollowProvider({ children }) {
     setFollowedSlugs((prev) =>
       prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
     );
-  }, [followedSlugs]);
+  }, [followedSlugs, followsKey]);
 
   const markAllRead = useCallback(() => setNotifications(n => n.map(x => ({ ...x, read: true }))), []);
 
