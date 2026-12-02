@@ -2,8 +2,9 @@ import { useState, useEffect, useRef, useDeferredValue } from 'react';
 import {
   Menu, X, Bell, Search, ChevronDown, ChevronUp,
   LogIn, UserPlus, Store, Home, Package, Newspaper,
+  Bookmark, BookmarkCheck,
 } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useFollow } from '../../context/FollowContext';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -20,6 +21,35 @@ const navLinks = [
   { to: '/mi-local', label: 'Mi Local', icon: Store },
 ];
 
+// Búsquedas guardadas por el usuario desde la lupa del Mercado. Se persisten en
+// el navegador (localStorage) para que sigan disponibles entre visitas. Si el
+// almacenamiento no está disponible, la lista funciona solo en memoria.
+const SAVED_SEARCHES_KEY = 'cropfind:saved-searches';
+const MAX_SAVED_SEARCHES = 8;
+
+function readSavedSearches() {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(SAVED_SEARCHES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item) => typeof item === 'string' && item.trim())
+      .slice(0, MAX_SAVED_SEARCHES);
+  } catch {
+    return [];
+  }
+}
+
+function writeSavedSearches(list) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(SAVED_SEARCHES_KEY, JSON.stringify(list));
+  } catch {
+    /* almacenamiento no disponible: la lista sigue viva en memoria */
+  }
+}
+
 export default function Header() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -30,11 +60,17 @@ export default function Header() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [navPinned, setNavPinned] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [savedSearches, setSavedSearches] = useState(readSavedSearches);
   const lastY = useRef(0);
+  const searchButtonRef = useRef(null);
+  const searchPanelRef = useRef(null);
+  const searchInputRef = useRef(null);
   const { notifications, unreadCount: notifUnread, markAllRead } = useFollow();
   const { user, openAuth, logout } = useAuth();
   const { open: cartOpen, setOpen: setCartOpen } = useCart();
   const location = useLocation();
+  const navigate = useNavigate();
   const isMarket = location.pathname.startsWith('/empresas') || location.pathname.startsWith('/fincas');
   // Identidad de la sesión: al abrir, cerrar o cambiar de cuenta se resetea la
   // UI transitoria (panel de notificaciones, drawer móvil, carrito y nav) para
@@ -76,7 +112,30 @@ export default function Header() {
     setCartOpen(false);
     setNavCollapsed(false);
     setNavPinned(false);
+    setSearchOpen(false);
   }, [location.pathname, sessionId, setCartOpen]);
+
+  // La lupa del Mercado abre un panel de búsqueda flotante. Se cierra con
+  // Escape o al hacer clic fuera de él (sin interferir con los demás paneles).
+  useEffect(() => {
+    if (!searchOpen) return;
+
+    const handlePointerDown = (event) => {
+      const insidePanel = searchPanelRef.current?.contains(event.target);
+      const insideToggle = searchButtonRef.current?.contains(event.target);
+      if (!insidePanel && !insideToggle) setSearchOpen(false);
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setSearchOpen(false);
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [searchOpen]);
 
   const handleNotifClick = () => {
     setNotifOpen((prev) => !prev);
@@ -98,6 +157,53 @@ export default function Header() {
     return true;
   });
 
+  const saveSearch = (rawTerm) => {
+    const term = String(rawTerm ?? '').trim();
+    if (!term) return;
+    setSavedSearches((prev) => {
+      const next = [term, ...prev.filter((item) => item.toLowerCase() !== term.toLowerCase())].slice(
+        0,
+        MAX_SAVED_SEARCHES,
+      );
+      writeSavedSearches(next);
+      return next;
+    });
+  };
+
+  const removeSavedSearch = (term) => {
+    setSavedSearches((prev) => {
+      const next = prev.filter((item) => item !== term);
+      writeSavedSearches(next);
+      return next;
+    });
+  };
+
+  const toggleSearch = () => {
+    if (searchOpen) {
+      setSearchOpen(false);
+    } else {
+      setSearchOpen(true);
+      // El panel se monta con autoFocus; este ref es solo un respaldo.
+      window.requestAnimationFrame(() => searchInputRef.current?.focus());
+    }
+  };
+
+  // Enviar con Enter guarda la búsqueda y lleva al mercado con el término.
+  const submitSearch = (event) => {
+    event?.preventDefault();
+    const term = searchQuery.trim();
+    if (!term) return;
+    saveSearch(term);
+    setSearchQuery('');
+    setSearchOpen(false);
+    navigate(`/empresas?tab=fincas&search=${encodeURIComponent(term)}`);
+  };
+
+  const trimmedQuery = searchQuery.trim();
+  const isCurrentSaved =
+    trimmedQuery.length > 0 &&
+    savedSearches.some((item) => item.toLowerCase() === trimmedQuery.toLowerCase());
+
   return (
     <>
       {/* ── HEADER — CÁPSULA FLOTANTE EN GLASSMORPHISM ── */}
@@ -107,7 +213,7 @@ export default function Header() {
         <div className="max-w-7xl mx-auto pointer-events-auto">
           <div
             className={`relative flex items-center justify-between h-[var(--header-capsule)] px-[3%] sm:px-6 rounded-full transition-all duration-500 ${
-              navCollapsed ? 'max-w-[232px]' : 'max-w-[1600px]'
+              navCollapsed ? 'max-w-[252px]' : 'max-w-[1600px]'
             } ${
               scrolled
                 ? 'bg-green-950/85 backdrop-blur-xl border border-white/15 shadow-2xl shadow-black/50'
@@ -239,6 +345,25 @@ export default function Header() {
               </button>
             </div>
 
+            {/* Lupa — aparece junto a la flechita cuando la barra está oculta en Mercado */}
+            {isMarket && navCollapsed && (
+              <button
+                ref={searchButtonRef}
+                type="button"
+                onClick={toggleSearch}
+                aria-label="Abrir búsqueda"
+                aria-expanded={searchOpen}
+                aria-controls="market-search-panel"
+                className={`mr-1 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border transition-all duration-300 ease-out ${
+                  searchOpen
+                    ? 'border-green-400/40 bg-green-400/20 text-white'
+                    : 'border-white/15 bg-white/[0.08] text-stone-200 hover:bg-white/[0.16] hover:text-white'
+                }`}
+              >
+                <Search className="w-4 h-4" strokeWidth={2} />
+              </button>
+            )}
+
             {/* Botón ocultar/mostrar la barra (solo Mercado) */}
             {isMarket && (
               <button
@@ -263,6 +388,129 @@ export default function Header() {
             )}
             </div>
           </div>
+
+          {/* ── PANEL DE BÚSQUEDA DEL MERCADO (se abre desde la lupa) ── */}
+          {searchOpen && isMarket && (
+            <div
+              id="market-search-panel"
+              ref={searchPanelRef}
+              className="mt-2 w-full overflow-hidden rounded-3xl border border-white/15 bg-green-950/95 p-3 shadow-2xl shadow-black/50 backdrop-blur-xl animate-scale-in origin-top sm:max-w-2xl"
+            >
+              <form onSubmit={submitSearch} className="flex items-center gap-2" role="search">
+                <div className="relative min-w-0 flex-1">
+                  <Search
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
+                    strokeWidth={1.75}
+                  />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Buscar fincas, empresas o productos..."
+                    autoFocus
+                    aria-label="Buscar en el mercado"
+                    className="w-full rounded-full border border-white/10 bg-white/[0.06] py-2.5 pl-10 pr-10 text-sm text-stone-100 placeholder-stone-500 transition-all focus:border-green-400/60 focus:bg-white/[0.08] focus:outline-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Limpiar búsqueda"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-stone-400 transition-colors hover:bg-white/10 hover:text-white"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => saveSearch(searchQuery)}
+                  disabled={!trimmedQuery}
+                  title={isCurrentSaved ? 'Búsqueda guardada' : 'Guardar búsqueda'}
+                  aria-label={isCurrentSaved ? 'Búsqueda guardada' : 'Guardar búsqueda'}
+                  className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border transition-all ${
+                    !trimmedQuery
+                      ? 'cursor-not-allowed border-white/10 bg-white/[0.04] text-stone-600'
+                      : isCurrentSaved
+                        ? 'border-green-400/40 bg-green-400/15 text-green-300'
+                        : 'border-white/15 bg-white/[0.08] text-stone-200 hover:bg-white/[0.16] hover:text-white'
+                  }`}
+                >
+                  {isCurrentSaved
+                    ? <BookmarkCheck className="h-4 w-4" strokeWidth={2} />
+                    : <Bookmark className="h-4 w-4" strokeWidth={2} />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  aria-label="Cerrar búsqueda"
+                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.08] text-stone-200 transition-all hover:bg-white/[0.16] hover:text-white"
+                >
+                  <X className="h-4 w-4" strokeWidth={2} />
+                </button>
+              </form>
+
+              {/* Búsquedas guardadas */}
+              {savedSearches.length > 0 && (
+                <div className="mt-3 border-t border-white/10 pt-3">
+                  <div className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                    <BookmarkCheck className="h-3 w-3 text-green-300" strokeWidth={2} />
+                    Búsquedas guardadas
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {savedSearches.map((term) => (
+                      <span
+                        key={term}
+                        className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.06] py-1 pl-3 pr-1 text-xs text-stone-200"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setSearchQuery(term)}
+                          className="max-w-[160px] truncate font-medium transition-colors hover:text-white"
+                          title={`Buscar "${term}"`}
+                        >
+                          {term}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeSavedSearch(term)}
+                          aria-label={`Eliminar búsqueda ${term}`}
+                          className="rounded-full p-1 text-stone-500 transition-colors hover:bg-white/10 hover:text-white"
+                        >
+                          <X className="h-3 w-3" strokeWidth={2} />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Resultados en vivo */}
+              {deferredSearchQuery.trim() ? (
+                <div className="mt-3">
+                  <GlobalSearch
+                    query={deferredSearchQuery}
+                    onNavigate={() => {
+                      setSearchQuery('');
+                      setSearchOpen(false);
+                    }}
+                    maxItems={5}
+                    compact
+                  />
+                </div>
+              ) : (
+                savedSearches.length === 0 && (
+                  <p className="mt-3 border-t border-white/10 pt-3 text-xs text-stone-400">
+                    Escribe para buscar en fincas, empresas y productos. Usa el marcador para guardar la búsqueda.
+                  </p>
+                )
+              )}
+            </div>
+          )}
+
         </div>
       </header>
 
