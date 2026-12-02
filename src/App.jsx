@@ -3,15 +3,13 @@ import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import Header from './components/layout/Header';
 import ErrorBoundary from './components/ui/ErrorBoundary';
-import { useAuth } from './context/AuthContext';
+import FincaDetailPage from './pages/FincaDetailPage';
 
 const HomePage = lazy(() => import('./pages/HomePage'));
-const GuestHomePage = lazy(() => import('./pages/GuestHomePage'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
 const MarketplacePage = lazy(() => import('./pages/MarketplacePage'));
 const MyLocalPage = lazy(() => import('./pages/MyLocalPage'));
 const StorePage = lazy(() => import('./pages/StorePage'));
-const OpportunitiesPage = lazy(() => import('./pages/OpportunitiesPage'));
 const FollowingPage = lazy(() => import('./pages/FollowingPage'));
 const NewsPage = lazy(() => import('./pages/NewsPage'));
 const StoreManagementPage = lazy(() => import('./pages/StoreManagementPage'));
@@ -22,20 +20,9 @@ const InventoryPage = lazy(() => import('./pages/InventoryPage'));
 // esperar a descargar y parsear el chunk (lo que en móvil se siente como cuelgue).
 const ROUTE_PREFETCH = [
   () => import('./pages/HomePage'),
-  () => import('./pages/GuestHomePage'),
-  () => import('./pages/AuthPage'),
-  () => import('./pages/MarketplacePage'),
-  () => import('./pages/OpportunitiesPage'),
-  () => import('./pages/FollowingPage'),
-  () => import('./pages/NewsPage'),
-  () => import('./pages/MyLocalPage'),
-  () => import('./pages/StorePage'),
-  () => import('./pages/InventoryPage'),
 ];
 
 function App() {
-  const { user } = useAuth();
-
   useEffect(() => {
     let cancelled = false;
     let handle = null;
@@ -70,10 +57,13 @@ function App() {
 
             {/* Resto del sitio, bajo el layout con header */}
             <Route element={<SiteLayout />}>
-              <Route path='/' element={user ? <HomePage /> : <GuestHomePage />} />
+              <Route path='/' element={<HomePage />} />
               <Route path='/empresas' element={<MarketplacePage />} />
+              {/* Alias del mercado renombrado a fincas; /empresas se mantiene por compatibilidad. */}
+              <Route path='/fincas' element={<MarketplacePage />} />
+              <Route path='/fincas/:slug' element={<MarketplacePage />} />
+              <Route path='/fincas/:slug/detail' element={<FincaDetailPage />} />
               <Route path='/empresas/:slug' element={<StorePage />} />
-              <Route path='/oportunidades' element={<OpportunitiesPage />} />
               <Route path='/noticias' element={<NewsPage />} />
               <Route path='/siguiendo' element={<FollowingPage />} />
               <Route path='/mi-local' element={<MyLocalPage />} />
@@ -92,7 +82,7 @@ function App() {
 // Layout del sitio: header fijo arriba y las páginas con lazy + Suspense.
 function SiteLayout() {
   return (
-    <div className='flex flex-col min-h-screen'>
+    <div className='flex flex-col min-h-span'>
       <Header />
       <div className='flex-1'>
         <Outlet />

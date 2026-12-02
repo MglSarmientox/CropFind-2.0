@@ -5,7 +5,6 @@ import Logo from '../ui/Logo';
 
 const services = [
   { label: 'Mercado', to: '/empresas' },
-  { label: 'Oportunidades', to: '/oportunidades' },
   { label: 'Mi Local', to: '/mi-local' },
 ];
 

@@ -5,20 +5,17 @@ import {
   ChevronRight, Store, Building2, ListOrdered,
   Crown, Medal, Award, Tag,
   Grid3X3, List,
-  Package, Search,
+  Sprout, Search,
 } from 'lucide-react';
-import { companies, products } from '../data/mockData';
+import { companies } from '../data/mockData';
+import { fincas, findFincaByProductionId } from '../data/fincas';
 import VerificationBadge from '../components/ui/VerificationBadge';
 import Reveal from '../components/ui/Reveal';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { buildMonthlyRanking } from '../utils/monthlyRanking';
-import ProductMarketSection from '../components/market/ProductMarketSection';
-import WeeklyDiscounts from '../components/market/WeeklyDiscounts';
-import ProductSection from '../components/market/ProductSection';
+import FincaMarketSection from '../components/market/FincaMarketSection';
 import CartButton from '../components/cart/CartButton';
 import FloatingFilterMenuWrapper from '../components/market/FloatingFilterMenu';
-import PriceTicker from '../components/home/PriceTicker';
-import ProductDetailModal from '../components/ui/ProductDetailModal';
 import { useAuth } from '../context/AuthContext';
 import SellSection from '../components/market/SellSection';
 import ThemeToggle from '../components/ui/ThemeToggle';
@@ -39,15 +36,6 @@ const companiesByCity = (city) => {
   const q = normalize(city);
   return companies.filter((c) => normalize(c.location).includes(q));
 };
-
-// Filtros estables a nivel de módulo: antes eran flechas inline que cambiaban
-// de identidad en cada render, anulando el useMemo de ProductSection (4 filtros
-// completos sobre todo el catálogo por cada render de la página).
-const isNewProduct = (p) => p.id >= 23;
-const isFeaturedProduct = (p) => p.featured;
-const isExportProduct = (p) => (p.tags || []).some((t) => t.toLowerCase().includes('export'));
-const ORGANIC_TAGS = new Set(['orgánico', 'orgánica', 'sostenible', 'ecológico']);
-const isOrganicProduct = (p) => (p.tags || []).some((t) => ORGANIC_TAGS.has(t.toLowerCase()));
 
 // ─── Podio ───────────────────────────────────────────────────────────────────
 
@@ -717,11 +705,11 @@ function MarketHeroHeader({
   openAuth,
   dark,
   onToggleDark,
-  productsCount = 36,
+  fincasCount = 0,
   companiesCount = 24,
 }) {
   const tabs = [
-    { id: 'productos', label: 'Productos', icon: Package, count: productsCount },
+    { id: 'fincas', label: 'Fincas', icon: Sprout, count: fincasCount },
     { id: 'empresas', label: 'Empresas', icon: Building2, count: companiesCount },
     { id: 'vender', label: 'Vender', icon: Tag, pro: !user },
   ];
@@ -735,16 +723,16 @@ function MarketHeroHeader({
   };
 
   // Palabra y título que cambian según la pestaña activa
-  const ghostWord = currentTab === 'empresas' ? 'Empresas' : currentTab === 'vender' ? 'Vender' : 'Mercado';
+  const ghostWord = currentTab === 'empresas' ? 'Empresas' : currentTab === 'vender' ? 'Vender' : 'Fincas';
   const heading =
     currentTab === 'empresas'
       ? { main: 'Directorio de', accent: 'Empresas' }
       : currentTab === 'vender'
         ? { main: 'Vende en', accent: 'CropFind' }
-        : { main: 'Mercado Digital', accent: 'Agroindustrial' };
+        : { main: 'Mercado de', accent: 'Fincas' };
 
   return (
-    <section className="relative overflow-hidden border-b border-white/5 bg-gradient-to-b from-[#07170E] via-[#0B2114] to-[#08170D] pt-[calc(var(--header-h)_+_1.25rem)] pb-5 text-white sm:pt-[calc(var(--header-h)_+_1.5rem)] sm:pb-6">
+    <section className="relative overflow-hidden border-b border-white/5 bg-gradient-to-b from-[#07170E] via-[#0B2114] to-[#08170D] pt-[calc(var(--header-h)_+_0.5rem)] pb-2.5 text-white sm:pt-[calc(var(--header-h)_+_1.5rem)] sm:pb-6">
       {/* Luces atmosféricas con gradientes radiales */}
       <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden" aria-hidden="true">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_-10%,rgba(34,197,94,0.22),transparent_55%)]" />
@@ -761,7 +749,7 @@ function MarketHeroHeader({
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Título moderado */}
-        <div className="mb-4 text-center">
+        <div className="mb-2 text-center sm:mb-4">
           <h1
             key={heading.accent}
             className="animate-fade-in font-display text-xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl"
@@ -775,7 +763,7 @@ function MarketHeroHeader({
         </div>
 
         {/* Barra organizada: buscador (izq) · pestañas (centro) · tema y carrito (der) */}
-        <div className="flex flex-col gap-2.5 rounded-2xl border border-white/10 bg-white/[0.05] p-2 shadow-xl backdrop-blur-md sm:p-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-4">
+        <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/[0.05] p-1.5 shadow-xl backdrop-blur-md sm:gap-2.5 sm:p-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-4">
           {/* Buscador — pegado a la izquierda */}
           <div className="relative w-full lg:max-w-md lg:justify-self-start">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-lime-300" strokeWidth={1.75} />
@@ -784,13 +772,13 @@ function MarketHeroHeader({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={
-                currentTab === 'productos'
-                  ? 'Buscar café, aguacate, insumos...'
+                currentTab === 'fincas'
+                  ? 'Buscar fincas, cultivos, ubicación...'
                   : currentTab === 'empresas'
                     ? 'Buscar empresas, cooperativas...'
                     : 'Buscar...'
               }
-              className="w-full rounded-xl border border-white/15 bg-white/10 py-3 pl-10 pr-9 text-xs text-white placeholder-stone-400 outline-none transition-all hover:bg-white/15 focus:border-lime-400 focus:bg-stone-900/70 focus:ring-2 focus:ring-lime-400/20 sm:text-sm"
+              className="w-full rounded-xl border border-white/15 bg-white/10 py-2 pl-10 pr-9 text-xs text-white placeholder-stone-400 outline-none transition-all hover:bg-white/15 focus:border-lime-400 focus:bg-stone-900/70 focus:ring-2 focus:ring-lime-400/20 sm:py-3 sm:text-sm"
             />
             {searchQuery && (
               <button
@@ -814,7 +802,7 @@ function MarketHeroHeader({
                     onClick={() => handleTab(id)}
                     role="tab"
                     aria-selected={active}
-                    className={`flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] font-bold transition-all sm:px-4 sm:text-xs ${
+                    className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-bold transition-all sm:px-4 sm:py-2 sm:text-xs ${
                       active
                         ? 'bg-agro-700 text-white shadow-md shadow-agro-900/40'
                         : 'text-stone-300 hover:bg-white/10 hover:text-white'
@@ -853,14 +841,28 @@ export default function MarketplacePage() {
   const { user, openAuth } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('search') ?? '');
-  const [activeSector, setActiveSector] = useState(() => searchParams.get('sector') ?? 'Todos');
+  // La URL es la fuente de verdad de los filtros: evita estados duplicados y
+  // hace que los deep links de la búsqueda global funcionen sin efectos.
+  const searchQuery = searchParams.get('search') ?? '';
+  const activeSector = searchParams.get('sector') ?? 'Todos';
+  const productCategory = searchParams.get('categoria') ?? 'Todos';
+  const tabParam = searchParams.get('tab');
+  const activeTab =
+    tabParam === 'empresas' || tabParam === 'vender'
+      ? tabParam
+      : tabParam === 'fincas'
+        ? 'fincas'
+        : searchParams.get('sector')
+          ? 'empresas' // links antiguos del footer: /empresas?sector=Café
+          : 'fincas';
+
+  // Compatibilidad con links antiguos: ?product=ID pasa a resaltar su finca.
+  const linkedFinca = findFincaByProductionId(searchParams.get('product'));
+  const highlightSlug = searchParams.get('finca') || linkedFinca?.slug || null;
+
   const [selectedCity, setSelectedCity] = useState('Bogotá');
   const [rankingOpen, setRankingOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState(() => (searchParams.get('sector') || searchParams.get('search') ? 'empresas' : 'productos'));
-  const [productCategory, setProductCategory] = useState(() => searchParams.get('categoria') ?? 'Todos');
   const [sortBy, setSortBy] = useState('recomendados');
-  const [discountProduct, setDiscountProduct] = useState(null);
   const [dark, setDark] = useState(false);
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const currentTab = activeTab === 'vender' && !user ? 'empresas' : activeTab;
@@ -871,31 +873,30 @@ export default function MarketplacePage() {
     []
   );
 
-  // Sync search params → URL
-  useEffect(() => {
+  const updateParam = useCallback((key, value, fallback) => {
     setSearchParams((prev) => {
       const params = new URLSearchParams(prev);
-      if (searchQuery) params.set('search', searchQuery);
+      if (value && value !== fallback) params.set(key, value);
+      else params.delete(key);
+      return params;
+    }, { replace: true });
+  }, [setSearchParams]);
+
+  const setSearchQuery = useCallback((value) => {
+    setSearchParams((prev) => {
+      const params = new URLSearchParams(prev);
+      if (value) params.set('search', value);
       else params.delete('search');
-      if (activeSector !== 'Todos') params.set('sector', activeSector);
-      else params.delete('sector');
-      if (productCategory !== 'Todos') params.set('categoria', productCategory);
-      else params.delete('categoria');
+      // Un texto nuevo invalida el resaltado de un deep link anterior.
+      params.delete('finca');
       params.delete('product');
       return params;
     }, { replace: true });
-  }, [searchQuery, activeSector, productCategory, setSearchParams]);
+  }, [setSearchParams]);
 
-  // Deep link de la búsqueda global: /empresas?product=ID abre el detalle.
-  useEffect(() => {
-    const pid = Number(searchParams.get('product'));
-    if (!pid) return;
-    const found = products.find((p) => p.id === pid);
-    if (found) {
-      setActiveTab('productos');
-      setDiscountProduct(found);
-    }
-  }, [searchParams]);
+  const setActiveSector = useCallback((value) => updateParam('sector', value, 'Todos'), [updateParam]);
+  const setProductCategory = useCallback((value) => updateParam('categoria', value, 'Todos'), [updateParam]);
+  const setActiveTab = useCallback((value) => updateParam('tab', value, 'fincas'), [updateParam]);
 
   const handleSectorSelect = useCallback((sector) => {
     setActiveSector(sector);
@@ -903,13 +904,12 @@ export default function MarketplacePage() {
     setTimeout(() => {
       document.getElementById('directorio')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 100);
-  }, []);
+  }, [setActiveSector]);
 
-  const clearSearch = useCallback(() => setSearchQuery(''), []);
+  const clearSearch = useCallback(() => setSearchQuery(''), [setSearchQuery]);
   const toggleDark = useCallback(() => setDark((v) => !v), []);
   const toggleFilterMenu = useCallback(() => setFilterMenuOpen((v) => !v), []);
   const closeRanking = useCallback(() => setRankingOpen(false), []);
-  const closeDiscount = useCallback(() => setDiscountProduct(null), []);
 
   return (
 <main className={`relative min-h-screen transition-colors duration-300 ${dark ? 'mercado-dark' : ''}`}>
@@ -926,7 +926,7 @@ export default function MarketplacePage() {
         openAuth={openAuth}
         dark={dark}
         onToggleDark={toggleDark}
-        productsCount={45}
+        fincasCount={fincas.length}
         companiesCount={companies.length}
       />
 
@@ -936,69 +936,21 @@ export default function MarketplacePage() {
         onToggle={toggleFilterMenu}
         category={productCategory}
         onCategoryChange={setProductCategory}
-        sort={sortBy}
-        onSortChange={setSortBy}
-        hasActiveFilters={
-          productCategory !== 'Todos' ||
-          sortBy !== 'recomendados'
-        }
+        hasActiveFilters={productCategory !== 'Todos'}
       />
 
-      {/* Tablero de precios */}
-      <PriceTicker />
-
-      {/* ══ MERCADO: PRODUCTOS ═══════════════════════════════════════════════ */}
+      {/* ══ MERCADO: FINCAS ═══════════════════════════════════════════════════ */}
       {currentTab === 'vender' ? (
         <SellSection user={user} />
-      ) : currentTab === 'productos' ? (
-        <>
-          <ProductMarketSection
-            searchQuery={searchQuery}
-            category={productCategory}
-            onCategoryChange={setProductCategory}
-            sort={sortBy}
-            onSortChange={setSortBy}
-          />
-
-          {/* ══ DESCUENTOS DE LA SEMANA ══════════════════════════════════════════ */}
-          <WeeklyDiscounts onSelect={setDiscountProduct} />
-
-          {/* ══ NUEVOS PRODUCTOS ═══════════════════════════════════════════════════ */}
-          <ProductSection
-            title="Nuevos productos"
-            subtitle="Lo último en llegar al catálogo"
-            filterFn={isNewProduct}
-            linkHref="/empresas?tab=productos&sort=newest"
-            linkText="Ver novedades"
-          />
-
-          {/* ══ TENDENCIAS Y MÁS VENDIDOS ════════════════════════════════════════════ */}
-          <ProductSection
-            title="Tendencias y más vendidos"
-            subtitle="Productos con mayor rotación este mes"
-            filterFn={isFeaturedProduct}
-            linkHref="/empresas?tab=productos&sort=popular"
-            linkText="Ver ranking"
-          />
-
-          {/* ══ LISTOS PARA EXPORTAR ═════════════════════════════════════════════════════ */}
-          <ProductSection
-            title="Listos para exportar"
-            subtitle="Con certificación y logística internacional"
-            filterFn={isExportProduct}
-            linkHref="/empresas?tab=productos&tag=exportacion"
-            linkText="Ver catálogo exportación"
-          />
-
-          {/* ══ ORGÁNICOS Y SOSTENIBLES ════════════════════════════════════════════════════ */}
-          <ProductSection
-            title="Orgánicos y sostenibles"
-            subtitle="Certificados orgánicos, biodinámicos y ecológicos"
-            filterFn={isOrganicProduct}
-            linkHref="/empresas?tab=productos&tag=organico"
-            linkText="Ver productos eco"
-          />
-        </>
+      ) : currentTab === 'fincas' ? (
+        <FincaMarketSection
+          searchQuery={searchQuery}
+          category={productCategory}
+          onCategoryChange={setProductCategory}
+          sort={sortBy}
+          onSortChange={setSortBy}
+          highlightSlug={highlightSlug}
+        />
       ) : (
         <>
           {/* ══ RED DE PROVEEDORES Y EMPRESAS DEL AGRO (INICIO) ═════════════== */}
@@ -1024,12 +976,6 @@ export default function MarketplacePage() {
           )}
         </>
       )}
-
-      {/* ══ DETALLE DEL PRODUCTO EN DESCUENTO ════════════════════════════════ */}
-      <ProductDetailModal
-        product={discountProduct}
-        onClose={closeDiscount}
-      />
     </main>
   );
 }

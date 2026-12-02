@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useDeferredValue } from 'react';
 import {
   Menu, X, Bell, Search, ChevronDown, ChevronUp,
-  LogIn, UserPlus, Store, Home, Package, TrendingUp, Newspaper,
+  LogIn, UserPlus, Store, Home, Package, Newspaper,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useFollow } from '../../context/FollowContext';
@@ -17,7 +17,6 @@ const navLinks = [
   { to: '/', label: 'Inicio', icon: Home },
   { to: '/empresas', label: 'Mercado', icon: Package },
   { to: '/noticias', label: 'Noticias', icon: Newspaper },
-  { to: '/oportunidades', label: 'Oportunidades', icon: TrendingUp },
   { to: '/mi-local', label: 'Mi Local', icon: Store },
 ];
 
@@ -36,7 +35,7 @@ export default function Header() {
   const { user, openAuth, logout } = useAuth();
   const { open: cartOpen, setOpen: setCartOpen } = useCart();
   const location = useLocation();
-  const isMarket = location.pathname.startsWith('/empresas');
+  const isMarket = location.pathname.startsWith('/empresas') || location.pathname.startsWith('/fincas');
   // Identidad de la sesión: al abrir, cerrar o cambiar de cuenta se resetea la
   // UI transitoria (panel de notificaciones, drawer móvil, carrito y nav) para
   // que ningún panel quede flotando "como si la sesión siguiera abierta".
@@ -96,7 +95,6 @@ export default function Header() {
 
   const visibleLinks = navLinks.filter((l) => {
     if (l.to === '/mi-local') return !!user;
-    if (l.to === '/oportunidades') return !!user; // Mostrar a todos los usuarios logueados
     return true;
   });
 
