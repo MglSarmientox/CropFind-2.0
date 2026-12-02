@@ -83,7 +83,12 @@ datos de ejemplo y Supabase queda deshabilitado.
 ```dotenv
 VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
 VITE_SUPABASE_ANON_KEY=tu-anon-key
+VITE_USERWAY_ACCOUNT=tu-id-de-cuenta-userway
 ```
+
+Para activar el botón de accesibilidad de UserWay, configura `VITE_USERWAY_ACCOUNT` con el
+identificador `data-account` de tu widget, tanto en `.env.local` como en las variables de entorno
+de Vercel para los entornos que quieras publicar. Si se deja vacío, el widget no se carga.
 
 **3️⃣ Levanta el entorno de desarrollo**
 

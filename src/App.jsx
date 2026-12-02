@@ -2,6 +2,7 @@
 import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import Header from './components/layout/Header';
+import UserWayWidget from './components/accessibility/UserWayWidget';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 import FincaDetailPage from './pages/FincaDetailPage';
 
@@ -76,6 +77,7 @@ function App() {
           </Routes>
         </RouteErrorBoundary>
       </Suspense>
+      <UserWayWidget />
       <Toaster position='bottom-right' richColors closeButton />
     </>
   );

@@ -732,7 +732,7 @@ function MarketHeroHeader({
         : { main: 'Mercado de', accent: 'Fincas' };
 
   return (
-    <section className="relative overflow-hidden border-b border-white/5 bg-gradient-to-b from-[#07170E] via-[#0B2114] to-[#08170D] pt-[calc(var(--header-h)_+_0.5rem)] pb-2.5 text-white sm:pt-[calc(var(--header-h)_+_1.5rem)] sm:pb-6">
+    <section className="relative overflow-hidden border-b border-white/5 bg-gradient-to-b from-[#07170E] via-[#0B2114] to-[#08170D] pt-[calc(var(--header-h)_+_0.75rem)] pb-5 text-white sm:pt-[calc(var(--header-h)_+_2rem)] sm:pb-8">
       {/* Luces atmosféricas con gradientes radiales */}
       <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden" aria-hidden="true">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_-10%,rgba(34,197,94,0.22),transparent_55%)]" />
@@ -748,11 +748,10 @@ function MarketHeroHeader({
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Título moderado */}
-        <div className="mb-2 text-center sm:mb-4">
+        <div className="mb-4 text-center sm:mb-6">
           <h1
             key={heading.accent}
-            className="animate-fade-in font-display text-xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl"
+            className="animate-fade-in font-display text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl"
             style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
           >
             {heading.main}{' '}
@@ -760,72 +759,76 @@ function MarketHeroHeader({
               {heading.accent}
             </span>
           </h1>
+          <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-emerald-50/70 sm:text-sm">
+            Encuentra productores, explora su oferta y conecta directamente con el campo.
+          </p>
         </div>
 
-        {/* Barra organizada: buscador (izq) · pestañas (centro) · tema y carrito (der) */}
-        <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/[0.05] p-1.5 shadow-xl backdrop-blur-md sm:gap-2.5 sm:p-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-4">
-          {/* Buscador — pegado a la izquierda */}
-          <div className="relative w-full lg:max-w-md lg:justify-self-start">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-lime-300" strokeWidth={1.75} />
+        <div className="rounded-3xl border border-white/10 bg-white/[0.055] p-3 shadow-xl shadow-black/10 backdrop-blur-md sm:p-4">
+          <div className="relative mx-auto w-full max-w-3xl">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-lime-300" strokeWidth={1.75} />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
+              aria-label="Buscar en el mercado"
               placeholder={
                 currentTab === 'fincas'
-                  ? 'Buscar fincas, cultivos, ubicación...'
+                  ? 'Buscar fincas, cultivos o ubicación'
                   : currentTab === 'empresas'
-                    ? 'Buscar empresas, cooperativas...'
-                    : 'Buscar...'
+                    ? 'Buscar empresas o cooperativas'
+                    : 'Buscar en el mercado'
               }
-              className="w-full rounded-xl border border-white/15 bg-white/10 py-2 pl-10 pr-9 text-xs text-white placeholder-stone-400 outline-none transition-all hover:bg-white/15 focus:border-lime-400 focus:bg-stone-900/70 focus:ring-2 focus:ring-lime-400/20 sm:py-3 sm:text-sm"
+              className="h-12 w-full rounded-2xl border border-white/10 bg-[#07170E]/55 py-3 pl-11 pr-11 text-sm text-white placeholder-emerald-50/50 outline-none transition hover:bg-[#07170E]/75 focus:border-lime-300/70 focus:ring-4 focus:ring-lime-300/10"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={onClearSearch}
                 aria-label="Limpiar búsqueda"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-stone-400 transition-colors hover:bg-white/15 hover:text-white"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-2 text-stone-300 transition-colors hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" strokeWidth={2} />
               </button>
             )}
           </div>
 
-          {/* En móvil: pestañas + acciones en una fila. En desktop se integran al grid */}
-          <div className="flex items-center justify-between gap-2 lg:contents">
-            <div className="inline-flex items-center gap-0.5 rounded-xl border border-white/10 bg-white/[0.06] p-0.5" role="tablist" aria-label="Vistas del mercado">
-              {tabs.map(({ id, label, icon: Icon, count, pro }) => {
-                const active = currentTab === id;
-                return (
-                  <button
-                    key={id}
-                    onClick={() => handleTab(id)}
-                    role="tab"
-                    aria-selected={active}
-                    className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-bold transition-all sm:px-4 sm:py-2 sm:text-xs ${
-                      active
-                        ? 'bg-agro-700 text-white shadow-md shadow-agro-900/40'
-                        : 'text-stone-300 hover:bg-white/10 hover:text-white'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
-                    <span>{label}</span>
-                    {count != null && (
-                      <span className={`hidden rounded-full px-1.5 text-[10px] sm:inline ${active ? 'bg-white/20' : 'bg-white/10 text-stone-400'}`}>
-                        {count}
-                      </span>
-                    )}
-                    {pro && (
-                      <span className="hidden rounded-full border border-amber-400/30 bg-amber-400/20 px-1.5 text-[9px] text-amber-200 sm:inline">
-                        Pro
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+          <div className="mt-3 flex flex-col gap-3 border-t border-white/10 pt-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-full overflow-x-auto pb-0.5">
+              <div className="inline-flex min-w-max items-center gap-1 rounded-2xl border border-white/10 bg-black/10 p-1" role="tablist" aria-label="Vistas del mercado">
+                {tabs.map(({ id, label, icon: Icon, count, pro }) => {
+                  const active = currentTab === id;
+                  return (
+                    <button
+                      key={id}
+                      onClick={() => handleTab(id)}
+                      role="tab"
+                      aria-selected={active}
+                      className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:px-4 ${
+                        active
+                          ? 'bg-[#D5E7BA] text-[#183B25] shadow-sm'
+                          : 'text-emerald-50/75 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" strokeWidth={1.75} />
+                      <span>{label}</span>
+                      {count != null && (
+                        <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-white/70 text-[#31513A]' : 'bg-white/10 text-emerald-50/60'}`}>
+                          {count}
+                        </span>
+                      )}
+                      {pro && (
+                        <span className="rounded-full border border-amber-300/30 bg-amber-300/15 px-1.5 py-0.5 text-[9px] text-amber-200">
+                          Pro
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="flex flex-shrink-0 items-center gap-1.5 lg:justify-self-end">
+            <div className="flex flex-shrink-0 items-center gap-2 self-end sm:self-auto">
               <ThemeToggle dark={dark} onToggle={onToggleDark} />
               <CartButton variant="inline" />
             </div>

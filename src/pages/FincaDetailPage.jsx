@@ -104,7 +104,7 @@ function FarmSidebar({ finca }) {
             />
           </div>
 
-          <div className="-mt-12 flex items-end gap-3 px-4 pb-4 sm:px-3 lg:px-5">
+          <div className="relative z-10 -mt-12 flex items-end gap-3 px-4 pb-4 sm:px-3 lg:px-5">
             <div className="h-24 w-24 flex-shrink-0 overflow-hidden rounded-xl border-4 border-white bg-[#F3ECDD] shadow-md sm:h-16 sm:w-16 lg:h-24 lg:w-24">
               {isImage(finca.logo) ? (
                 <SafeImage
