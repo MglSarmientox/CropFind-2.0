@@ -176,6 +176,7 @@ const toCultivo = (product) => {
     quantity: Number(product.availableQty) || 0,
     unit: product.unit || 'kg',
     availability: product.availability || 'Disponible',
+    featured: product.featured === true,
     image: product.image,
     imageBg: product.imageBg,
     description: product.description,

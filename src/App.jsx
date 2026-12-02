@@ -8,6 +8,7 @@ import FincaDetailPage from './pages/FincaDetailPage';
 const HomePage = lazy(() => import('./pages/HomePage'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
 const MarketplacePage = lazy(() => import('./pages/MarketplacePage'));
+const FarmProductDetailPage = lazy(() => import('./pages/FarmProductDetailPage'));
 const MyLocalPage = lazy(() => import('./pages/MyLocalPage'));
 const StorePage = lazy(() => import('./pages/StorePage'));
 const FollowingPage = lazy(() => import('./pages/FollowingPage'));
@@ -63,6 +64,7 @@ function App() {
               <Route path='/fincas' element={<MarketplacePage />} />
               <Route path='/fincas/:slug' element={<MarketplacePage />} />
               <Route path='/fincas/:slug/detail' element={<FincaDetailPage />} />
+              <Route path='/fincas/:slug/detail/productos/:productId' element={<FarmProductDetailPage />} />
               <Route path='/empresas/:slug' element={<StorePage />} />
               <Route path='/noticias' element={<NewsPage />} />
               <Route path='/siguiendo' element={<FollowingPage />} />
