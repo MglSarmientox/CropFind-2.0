@@ -73,9 +73,9 @@ function SidebarContent({
         </button>
       </div>
 
-      <div className="px-4 pb-4">
-        <div className="relative z-10 -mt-10">
-          <CompanyLogo company={company} className="h-20 w-20 shrink-0" />
+      <div className="relative z-20 px-4 pb-4">
+        <div className="relative z-20 -mt-10">
+          <CompanyLogo company={company} className="relative z-20 h-20 w-20 shrink-0" />
         </div>
 
         <div className="mt-3">

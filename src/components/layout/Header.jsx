@@ -22,7 +22,6 @@ const navLinks = [
 
 export default function Header() {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   // Diferimos la query hacia GlobalSearch: el input responde de inmediato
   // mientras la búsqueda (bucles sobre productos/empresas/usuarios) espera.
@@ -36,14 +35,6 @@ export default function Header() {
   // UI transitoria (panel de notificaciones, drawer móvil y carrito) para que
   // ningún panel quede flotando "como si la sesión siguiera abierta".
   const sessionId = user?.id ?? null;
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -85,15 +76,11 @@ export default function Header() {
     <>
       {/* ── HEADER — CÁPSULA FLOTANTE EN GLASSMORPHISM ── */}
       <header
-        className="fixed top-0 left-0 right-0 z-50 px-[3.2%] sm:px-6 pt-[var(--header-top)] pointer-events-none transition-all duration-300"
+        className="fixed top-0 left-0 right-0 z-50 px-[3.2%] sm:px-6 pt-[var(--header-top)] pointer-events-none"
       >
         <div className="max-w-7xl mx-auto pointer-events-auto">
           <div
-            className={`relative flex items-center justify-between h-[var(--header-capsule)] px-[3%] sm:px-6 rounded-full max-w-[1600px] transition-all duration-500 ${
-              scrolled
-                ? 'bg-green-950/85 backdrop-blur-xl border border-white/15 shadow-2xl shadow-black/50'
-                : 'bg-green-950/65 backdrop-blur-xl border border-white/10 shadow-xl shadow-black/35'
-            }`}
+            className="relative flex items-center justify-between h-[var(--header-capsule)] px-[3%] sm:px-6 rounded-full max-w-[1600px] bg-green-950/85 backdrop-blur-xl border border-white/15 shadow-2xl shadow-black/50"
           >
             {/* LOGO */}
             <Link to="/" onClick={scrollToTop} className="flex items-center gap-2.5 group flex-shrink-0">

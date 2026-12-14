@@ -86,11 +86,17 @@ function App() {
 
 // Al cambiar de sección (pathname) la página arranca desde arriba. Se salta el
 // primer render para no pisar la posición restaurada por el navegador al
-// recargar. El scroll es instantáneo: `html` usa scroll-behavior: smooth y aquí
-// no queremos ver la página anterior subir antes de cambiar.
+// recargar. Se desactiva la restauración automática del navegador para que no
+// compita con este comportamiento.
 function ScrollToTop() {
   const { pathname } = useLocation();
   const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+  }, []);
 
   useLayoutEffect(() => {
     if (isFirstRender.current) {
@@ -102,7 +108,7 @@ function ScrollToTop() {
     const root = document.documentElement;
     const previous = root.style.scrollBehavior;
     root.style.scrollBehavior = 'auto';
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     root.style.scrollBehavior = previous;
   }, [pathname]);
 

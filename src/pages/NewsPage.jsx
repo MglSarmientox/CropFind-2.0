@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Newspaper, Sparkles } from 'lucide-react';
 import NoticiasFeed from '../components/news/NoticiasFeed';
@@ -21,13 +21,16 @@ const VALUE_POINTS = [
 export default function NewsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState('');
+  const feedRef = useRef(null);
   const { noticias, loading, error, isDemo, reload } = useNoticias();
   const selectedId = searchParams.get('news');
 
   const handleSelect = (noticia) => {
     setSearchParams({ news: noticia.id }, { replace: true });
-    // Subir al inicio para que se vea la noticia destacada al darle "Leer"
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Llevar al feed para que la noticia destacada quede visible bajo el header fijo.
+    requestAnimationFrame(() => {
+      feedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   };
 
   const handleClearSelection = () => {
@@ -60,7 +63,7 @@ export default function NewsPage() {
         valuePoints={VALUE_POINTS}
       />
 
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <section ref={feedRef} className="mx-auto max-w-7xl scroll-mt-[calc(var(--header-h)+1rem)] px-4 py-8 sm:px-6 lg:px-8">
         <NoticiasFeed
           noticias={noticias}
           loading={loading}

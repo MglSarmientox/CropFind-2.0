@@ -104,8 +104,8 @@ function FarmSidebar({ finca }) {
             />
           </div>
 
-          <div className="relative z-10 -mt-12 flex items-end gap-3 px-4 pb-4 sm:px-3 lg:px-5">
-            <div className="h-24 w-24 flex-shrink-0 overflow-hidden rounded-xl border-4 border-white bg-[#F3ECDD] shadow-md sm:h-16 sm:w-16 lg:h-24 lg:w-24">
+          <div className="relative z-20 -mt-12 flex items-end gap-3 px-4 pb-4 sm:px-3 lg:px-5">
+            <div className="relative z-20 h-24 w-24 flex-shrink-0 overflow-hidden rounded-xl border-4 border-white bg-[#F3ECDD] shadow-lg sm:h-16 sm:w-16 lg:h-24 lg:w-24">
               {isImage(finca.logo) ? (
                 <SafeImage
                   src={finca.logo}
@@ -114,11 +114,11 @@ function FarmSidebar({ finca }) {
                   height={200}
                   loading="eager"
                   decoding="async"
-                  className="h-full w-full object-cover"
+                  className="relative z-20 h-full w-full object-cover"
                   fallback="Finca"
                 />
               ) : (
-                <span className="flex h-full items-center justify-center text-4xl" aria-hidden="true">
+                <span className="relative z-20 flex h-full items-center justify-center text-4xl" aria-hidden="true">
                   🌱
                 </span>
               )}
