@@ -50,7 +50,7 @@ function CompanyLogo({ company, className = '' }) {
 function SidebarContent({
   company, profile, tabs, activeTab, onTabChange, onToggle,
   isFollowing, onToggleFollow, isFeatured, hasFeaturedProducts,
-  onContact, onSample,
+  onContact, onSample, showNav = true,
 }) {
   return (
     <>
@@ -125,28 +125,30 @@ function SidebarContent({
           </div>
         )}
 
-        <nav className="mt-5 space-y-1">
-          {tabs.map((tab) => {
-            const Icon = TAB_ICONS[tab.id] || Package;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => onTabChange(tab.id)}
-                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold transition ${
-                  active
-                    ? 'bg-emerald-700 text-white shadow-sm shadow-emerald-900/20'
-                    : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
-                }`}
-              >
-                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-emerald-100' : 'text-stone-400'}`} />
-                <span className="flex-1">{tab.label}</span>
-                {active && <ChevronRight className="h-3.5 w-3.5" />}
-              </button>
-            );
-          })}
-        </nav>
+        {showNav && (
+          <nav className="mt-5 space-y-1">
+            {tabs.map((tab) => {
+              const Icon = TAB_ICONS[tab.id] || Package;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => onTabChange(tab.id)}
+                  className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold transition ${
+                    active
+                      ? 'bg-emerald-700 text-white shadow-sm shadow-emerald-900/20'
+                      : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+                  }`}
+                >
+                  <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-emerald-100' : 'text-stone-400'}`} />
+                  <span className="flex-1">{tab.label}</span>
+                  {active && <ChevronRight className="h-3.5 w-3.5" />}
+                </button>
+              );
+            })}
+          </nav>
+        )}
 
         <div className="mt-5 grid grid-cols-2 gap-2">
           <button
@@ -215,7 +217,7 @@ export function CompanyProfileSidebar(props) {
     >
       {props.open ? (
         <div className="max-h-[calc(100dvh-var(--header-h)-2rem)] overflow-y-auto overscroll-contain rounded-3xl border border-stone-200 bg-white shadow-xl">
-          <SidebarContent {...props} />
+          <SidebarContent {...props} showNav={false} />
         </div>
       ) : (
         <div className="flex flex-col items-center gap-2 rounded-3xl border border-stone-200 bg-white p-2 shadow-xl">

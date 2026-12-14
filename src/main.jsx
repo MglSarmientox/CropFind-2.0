@@ -7,7 +7,6 @@ import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext.jsx';
 import { FollowProvider } from './context/FollowContext.jsx';
 import { InventoryProvider } from './context/InventoryContext.jsx';
-import { OpportunityProvider } from './context/OpportunityContext.jsx';
 import { CartProvider } from './context/CartContext.jsx';
 import { purgeLegacyStorage } from './utils/storage.js';
 
@@ -19,11 +18,9 @@ createRoot(document.getElementById('root')).render(
       <AuthProvider>
         <FollowProvider>
           <InventoryProvider>
-            <OpportunityProvider>
-              <CartProvider>
-                <App />
-              </CartProvider>
-            </OpportunityProvider>
+            <CartProvider>
+              <App />
+            </CartProvider>
           </InventoryProvider>
         </FollowProvider>
       </AuthProvider>

@@ -1,6 +1,6 @@
 // ── Categorías del Mercado ──────────────────────────────────────────────
-// Configuración visual del menú lateral del Mercado (MarketplacePage →
-// ProductMarketSection). Cada categoría trae su icono y un "theme" con las
+// Configuración visual del menú de categorías del Mercado (MarketplacePage →
+// FloatingFilterMenu). Cada categoría trae su icono y un "theme" con las
 // clases de Tailwind de la paleta agro (ver src/index.css). Los nombres deben
 // coincidir con `cultivo.category` en src/data/fincas.js (la producción que
 // muestra ahora el mercado).

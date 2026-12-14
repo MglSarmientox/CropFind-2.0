@@ -82,15 +82,6 @@ export function getNoticiaImageSources(noticia) {
 }
 
 /**
- * URL principal de la portada (mantiene compatibilidad con llamadas previas).
- * @param {{ imagen_url?: string, image?: string } | null | undefined} noticia
- * @returns {string} URL https válida, nunca vacía.
- */
-export function getNoticiaImageSrc(noticia) {
-  return getNoticiaImageSources(noticia).src;
-}
-
-/**
  * Sanea un enlace de salida que irá en un <a href>. Regla estricta de seguridad:
  * SOLO se acepta HTTPS absoluto. Cualquier otro esquema (javascript:, data:,
  * file:, blob:, about:, http: plano o rutas relativas) se descarta devolviendo

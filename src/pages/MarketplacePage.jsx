@@ -305,100 +305,138 @@ const LocalStoresSection = memo(function LocalStoresSection({ selectedCity, onCi
 
 const CompanyDirectoryCard = memo(function CompanyDirectoryCard({ company }) {
   const navigate = useNavigate();
+  const openCompany = () => navigate(`/empresa/${company.slug}`);
+
+  const handleKeyDown = (event) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openCompany();
+    }
+  };
+
   return (
-    <div
-      onClick={() => navigate(`/empresa/${company.slug}`)}
-      className="group relative cursor-pointer overflow-hidden rounded-[2rem] border border-stone-200/80 bg-white dark:border-white/10 dark:bg-stone-900 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-green-300/60 hover:shadow-2xl"
+    <article
+      role="button"
+      tabIndex={0}
+      onClick={openCompany}
+      onKeyDown={handleKeyDown}
+      aria-label={`Ver empresa ${company.name}`}
+      className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border border-stone-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-agro-400/60 hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-agro-500/60 dark:border-white/10 dark:bg-stone-900"
     >
-      {/* Cover con degradado atmosférico */}
-      <div className={`h-28 bg-gradient-to-r ${company.coverColor} relative rounded-t-[2rem] overflow-hidden`}>
-        <div className="absolute inset-0 bg-black/10" />
-        <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-black/40 to-transparent" />
-        
-        {/* Sector en píldora flotante */}
-        <span className="absolute right-3.5 top-3.5 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+      {/* Portada con degradado atmosférico y textura sutil */}
+      <div className={`relative h-32 overflow-hidden bg-gradient-to-br ${company.coverColor} sm:h-36`}>
+        <div
+          className="absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.4) 1px, transparent 1px)',
+            backgroundSize: '16px 16px',
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+
+        <div className="absolute left-4 top-4 flex flex-wrap gap-1.5">
+          {company.featured && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/95 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-amber-950 shadow-sm">
+              <Trophy className="h-3 w-3" strokeWidth={2.5} />
+              Destacada
+            </span>
+          )}
+          {company.market === 'internacional' && (
+            <span className="rounded-full border border-white/25 bg-black/35 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-md">
+              Internacional
+            </span>
+          )}
+        </div>
+
+        <span className="absolute right-4 top-4 rounded-full border border-white/20 bg-black/35 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
           {company.sector}
         </span>
+
+        <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-black/50 to-transparent" />
       </div>
 
-      <div className="px-6 pb-6 pt-1">
-        {/* Avatar */}
+      <div className="flex flex-1 flex-col px-5 pb-5 pt-2 sm:px-6 sm:pb-6">
+        {/* Logo */}
         <div
-          className="w-16 h-16 -mt-9 rounded-2xl border-4 border-white dark:border-stone-900 shadow-xl overflow-hidden flex items-center justify-center bg-white relative z-10 transition-transform duration-300 group-hover:scale-105"
+          className="z-10 -mt-10 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-white shadow-xl transition-transform duration-300 group-hover:scale-105 dark:border-stone-900"
           style={{ borderColor: company.logoColor }}
         >
           {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
-            <img src={company.logo} alt={company.name} width={64} height={64} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+            <img src={company.logo} alt={company.name} width={64} height={64} className="h-full w-full object-cover" loading="lazy" decoding="async" />
           ) : (
             <span className="text-3xl">{company.logo}</span>
           )}
         </div>
 
-        <div className="mt-3">
+        <div className="mt-3 flex flex-1 flex-col">
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <h3
-                className="font-bold text-stone-900 dark:text-stone-100 text-base group-hover:text-green-700 dark:group-hover:text-green-400 transition-colors leading-tight"
-                style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
-              >
-                {company.name}
-              </h3>
-            </div>
+            <h3
+              className="text-base font-bold leading-tight text-stone-900 transition-colors group-hover:text-agro-700 dark:text-stone-100 dark:group-hover:text-agro-300"
+              style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+            >
+              {company.name}
+            </h3>
             <VerificationBadge status={company.verified ? 'verified' : 'unverified'} size="xs" />
           </div>
 
-          <div className="flex items-center gap-1.5 text-stone-400 text-xs mt-1.5 mb-2.5">
-            <MapPin className="w-3.5 h-3.5 flex-shrink-0 text-stone-400" />
+          <div className="mt-1.5 mb-2.5 flex items-center gap-1.5 text-xs text-stone-400">
+            <MapPin className="h-3.5 w-3.5 flex-shrink-0 text-stone-400" />
             <span className="truncate">{company.location}</span>
           </div>
 
-          <p className="text-stone-500 dark:text-stone-400 text-xs leading-relaxed line-clamp-2 mb-4 font-normal">
+          <p className="mb-4 line-clamp-2 text-xs font-normal leading-relaxed text-stone-500 dark:text-stone-400">
             {company.description}
           </p>
 
-          {/* Certificaciones en píldoras */}
+          {/* Certificaciones */}
           {company.certifications.length > 0 && (
             <div className="mb-4 flex flex-wrap gap-1">
-              {company.certifications.slice(0, 2).map((cert) => (
-                <span key={cert} className="rounded-full bg-green-50 dark:bg-green-950/40 border border-green-200/60 dark:border-green-800/40 px-2.5 py-0.5 text-[9px] font-bold text-green-800 dark:text-green-300">
+              {company.certifications.slice(0, 3).map((cert) => (
+                <span key={cert} className="rounded-full border border-green-200/60 bg-green-50 px-2.5 py-0.5 text-[9px] font-bold text-green-800 dark:border-green-800/40 dark:bg-green-950/40 dark:text-green-300">
                   {cert}
                 </span>
               ))}
-              {company.certifications.length > 2 && (
-                <span className="rounded-full bg-stone-100 dark:bg-stone-800 px-2 py-0.5 text-[9px] font-semibold text-stone-500">
-                  +{company.certifications.length - 2}
+              {company.certifications.length > 3 && (
+                <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[9px] font-semibold text-stone-500 dark:bg-stone-800">
+                  +{company.certifications.length - 3}
                 </span>
               )}
             </div>
           )}
 
-          {/* Estadísticas */}
-          <div className="flex items-center justify-between border-t border-stone-100 dark:border-white/5 pt-3.5 text-xs text-stone-500 dark:text-stone-400">
-            <div className="flex items-center gap-1">
-              <Building2 className="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
-              <span>{company.stats.products} productos</span>
+          {/* Estadísticas en bloques */}
+          <div className="mt-auto grid grid-cols-3 gap-1.5 rounded-2xl border border-stone-100 bg-stone-50/80 p-2.5 text-center dark:border-white/5 dark:bg-stone-800/50">
+            <div>
+              <div className="text-sm font-black tabular-nums text-stone-900 dark:text-stone-100">{company.stats.products}</div>
+              <div className="text-[9px] font-bold uppercase tracking-wide text-stone-400">Productos</div>
             </div>
-            <div className="flex items-center gap-0.5 text-amber-600 dark:text-amber-400 font-bold">
-              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-              <span>{company.stats.rating}</span>
+            <div>
+              <div className="flex items-center justify-center gap-0.5 text-sm font-black tabular-nums text-amber-600 dark:text-amber-400">
+                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                {company.stats.rating}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wide text-stone-400">Rating</div>
             </div>
-            <div className="text-green-700 dark:text-green-400 font-bold">
-              {company.stats.sales} ventas
+            <div>
+              <div className="text-sm font-black tabular-nums text-green-700 dark:text-green-400">{company.stats.sales}</div>
+              <div className="text-[9px] font-bold uppercase tracking-wide text-stone-400">Ventas</div>
             </div>
           </div>
 
-          {/* Botón Píldora */}
+          {/* CTA principal */}
           <button
-            onClick={(e) => { e.stopPropagation(); navigate(`/empresa/${company.slug}`); }}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-stone-200/80 bg-stone-50/80 dark:border-white/10 dark:bg-stone-800/80 py-2.5 text-xs font-bold text-stone-800 dark:text-stone-200 transition-all hover:bg-green-800 hover:border-green-800 hover:text-white active:scale-95"
+            type="button"
+            onClick={(event) => { event.stopPropagation(); openCompany(); }}
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-agro-700 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-agro-600 hover:shadow-md active:scale-[0.98]"
           >
-            <Store className="w-3.5 h-3.5" strokeWidth={1.75} />
-            <span>Explorar local</span>
-            <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} />
+            <Store className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>Ver empresa</span>
+            <ChevronRight className="h-3.5 w-3.5" strokeWidth={2} />
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 });
 
@@ -450,10 +488,10 @@ const CompanyListRow = memo(function CompanyListRow({ company }) {
       </div>
       <button
         onClick={(e) => { e.stopPropagation(); navigate(`/empresa/${company.slug}`); }}
-        className="hidden flex-shrink-0 items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-4 py-2 text-xs font-bold text-stone-700 transition-all hover:bg-green-800 hover:text-white active:scale-95 lg:inline-flex dark:border-white/10 dark:bg-stone-800 dark:text-stone-200"
+        className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full bg-agro-700 px-4 py-2 text-xs font-bold text-white shadow-sm transition-all hover:bg-agro-600 active:scale-95"
       >
         <Store className="w-3.5 h-3.5" strokeWidth={1.75} />
-        <span>Ver local</span>
+        <span>Ver empresa</span>
         <ChevronRight className="w-3 h-3" strokeWidth={2} />
       </button>
     </div>

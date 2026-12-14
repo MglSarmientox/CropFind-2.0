@@ -1,4 +1,4 @@
-﻿import { Suspense, lazy, useEffect } from 'react';
+﻿import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from 'react';
 import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import Header from './components/layout/Header';
@@ -51,6 +51,7 @@ function App() {
 
   return (
     <>
+      <ScrollToTop />
       <Suspense fallback={<div className='min-h-screen flex items-center justify-center bg-green-950'><div className='animate-pulse text-stone-400'>Cargando...</div></div>}>
         <RouteErrorBoundary>
           <Routes>
@@ -81,6 +82,31 @@ function App() {
       <Toaster position='bottom-right' richColors closeButton />
     </>
   );
+}
+
+// Al cambiar de sección (pathname) la página arranca desde arriba. Se salta el
+// primer render para no pisar la posición restaurada por el navegador al
+// recargar. El scroll es instantáneo: `html` usa scroll-behavior: smooth y aquí
+// no queremos ver la página anterior subir antes de cambiar.
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  const isFirstRender = useRef(true);
+
+  useLayoutEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    // `html` tiene scroll-behavior: smooth. Lo anulamos un instante para que el
+    // cambio de sección sea instantáneo y no se vea la página anterior subiendo.
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = previous;
+  }, [pathname]);
+
+  return null;
 }
 
 // Layout del sitio: header fijo arriba y las páginas con lazy + Suspense.

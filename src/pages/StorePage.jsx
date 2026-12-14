@@ -1,12 +1,12 @@
-import { useState, useEffect, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   MapPin, Package, ShieldCheck, Phone, Search, Mail, Star, Users,
   Globe, Calendar, Building2, Tag, Eye,
   X, Clock, Trophy,
   ArrowRight, Truck, CheckCircle2, Handshake,
-  ChevronRight,
+  ChevronRight, ChevronLeft, FlaskConical, TrendingUp, Megaphone,
 } from 'lucide-react';
 import { useFollow } from '../context/FollowContext';
 import { useAuth } from '../context/AuthContext';
@@ -28,9 +28,11 @@ import { buildCompanyProfile, buildSeedSampleRequests, SAMPLE_STATUS_FLOW } from
 import ProductDetailModal from '../components/ui/ProductDetailModal';
 import SafeImage from '../components/ui/SafeImage';
 import { CompanyProfileSidebar, MobileCompanyMenu } from '../components/store/CompanyProfileSidebar';
+import { buildWhatsAppLink } from '../utils/inventory';
 
 const isRealImage = (v) => typeof v === 'string' && (v.startsWith('data:image') || v.startsWith('http://') || v.startsWith('https://'));
 const normalize = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const priceFormatter = new Intl.NumberFormat('es-CO');
 
 const availabilityLabel = (product) => {
   if (!product) return '';
@@ -48,6 +50,17 @@ const tabs = [
   { id: 'logistics', label: 'Logística' },
   { id: 'recognitions', label: 'Reconocimientos' },
 ];
+
+const TAB_ICONS = {
+  catalog: Package,
+  about: Building2,
+  certifications: ShieldCheck,
+  transparency: TrendingUp,
+  samples: FlaskConical,
+  reputation: Star,
+  logistics: Truck,
+  recognitions: Trophy,
+};
 
 function SectionTitle({ icon: Icon, title, subtitle }) {
   return (
@@ -376,7 +389,204 @@ function WeeklyDiscountsSection({ products = [], onSelect }) {
 }
 
 // ── CATALOG TAB PRINCIPAL ──────────────────────────────────
-function CatalogTab({ companyProducts }) {
+// ── BARRA DE NAVEGACIÓN DE LA EMPRESA ───────────────────────
+function SectionNav({ items, activeTab, onTabChange }) {
+  return (
+    <nav
+      aria-label="Secciones de la empresa"
+      className="sticky top-[calc(var(--header-h)_+_0.5rem)] z-20 mb-5 overflow-hidden rounded-2xl border border-stone-200 bg-white/95 shadow-sm backdrop-blur"
+    >
+      <div className="flex gap-1 overflow-x-auto p-1.5 no-scrollbar">
+        {items.map((tab) => {
+          const Icon = TAB_ICONS[tab.id] || Package;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onTabChange(tab.id)}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                active
+                  ? 'bg-emerald-700 text-white shadow-sm shadow-emerald-900/20'
+                  : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+              }`}
+            >
+              <Icon className={`h-3.5 w-3.5 ${active ? 'text-emerald-100' : 'text-stone-400'}`} />
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+// ── BANNER COMERCIAL / PUBLICIDAD ───────────────────────────
+function CatalogPromoBanner({ company }) {
+  const waLink = buildWhatsAppLink(
+    company.whatsapp,
+    `Hola ${company.name}, vi su empresa en CropFind y me gustaría recibir una cotización.`,
+  );
+
+  return (
+    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#294E2F] via-[#1F3D25] to-[#0F2415] p-5 text-white shadow-xl sm:p-7">
+      <div className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-amber-400/20 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-20 left-1/3 h-52 w-52 rounded-full bg-emerald-400/10 blur-3xl" />
+      <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="max-w-2xl">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/95 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-amber-950">
+            <Megaphone className="h-3 w-3" strokeWidth={2.5} />
+            Publicidad · Promoción B2B
+          </span>
+          <h3 className="mt-3 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+            Compra directa a {company.name}
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-white/80">
+            Precios por volumen, muestras de calidad y despacho nacional con trazabilidad.
+            Cotiza hoy y recibe respuesta comercial directa.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {['Envío nacional', 'Muestras disponibles', 'Facturación DIAN', 'Atención directa'].map((item) => (
+              <span
+                key={item}
+                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-white/90"
+              >
+                <CheckCircle2 className="h-3 w-3 text-amber-300" strokeWidth={2.5} />
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-col gap-2 sm:flex-row lg:flex-col">
+          <a
+            href={waLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-black text-amber-950 shadow-lg transition hover:bg-amber-300 active:scale-[0.98]"
+          >
+            <Handshake className="h-4 w-4" strokeWidth={2.25} />
+            Hablar con ventas
+          </a>
+          <span className="text-center text-[10px] text-white/60">Respuesta comercial en horario hábil</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── CARRUSEL HORIZONTAL DE PRODUCTOS ────────────────────────
+function ProductCarousel({ eyebrow, title, subtitle, products: items = [], onSelect }) {
+  const scrollerRef = useRef(null);
+
+  if (!items.length) return null;
+
+  const scroll = (direction) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * Math.max(el.clientWidth * 0.8, 240), behavior: 'smooth' });
+  };
+
+  const getImage = (product) => product?.cover || product?.photos?.[0] || product?.image;
+
+  return (
+    <section className="rounded-3xl border border-[#E7DECD] bg-[#FBF8F1] p-4 shadow-sm sm:p-6">
+      <header className="mb-4 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          {eyebrow && (
+            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#8D6E63]">{eyebrow}</p>
+          )}
+          <h3 className="mt-1 font-display text-xl font-extrabold text-[#3E2723]">{title}</h3>
+          {subtitle && <p className="mt-1 text-xs leading-relaxed text-[#6D4C41]">{subtitle}</p>}
+        </div>
+        <div className="hidden shrink-0 items-center gap-2 sm:flex">
+          <button
+            type="button"
+            onClick={() => scroll(-1)}
+            aria-label="Productos anteriores"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E7DECD] bg-white text-[#5D4037] transition hover:border-[#294E2F] hover:text-[#294E2F]"
+          >
+            <ChevronLeft className="h-4 w-4" strokeWidth={2} />
+          </button>
+          <button
+            type="button"
+            onClick={() => scroll(1)}
+            aria-label="Más productos"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E7DECD] bg-white text-[#5D4037] transition hover:border-[#294E2F] hover:text-[#294E2F]"
+          >
+            <ChevronRight className="h-4 w-4" strokeWidth={2} />
+          </button>
+        </div>
+      </header>
+
+      <div
+        ref={scrollerRef}
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {items.map((product) => {
+          const image = getImage(product);
+          const isOut = product.availability === 'Agotado' || product.inventoryStatus === 'out' || Number(product.availableQty) <= 0;
+          return (
+            <button
+              key={product.id}
+              type="button"
+              onClick={() => onSelect?.(product)}
+              className="group w-[210px] shrink-0 snap-start overflow-hidden rounded-2xl border border-[#E7DECD] bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:border-[#294E2F]/40 hover:shadow-md sm:w-[230px]"
+            >
+              <div className="relative aspect-[4/3] overflow-hidden bg-[#F3ECDD]">
+                {isRealImage(image) ? (
+                  <SafeImage
+                    src={image}
+                    alt={product.name}
+                    width={400}
+                    height={300}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    fallback="Producto"
+                  />
+                ) : (
+                  <span className="flex h-full items-center justify-center text-4xl" aria-hidden="true">
+                    {image || '🌿'}
+                  </span>
+                )}
+                <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#5D4037]">
+                  {product.category || 'Agro'}
+                </span>
+                {product.discount > 0 && (
+                  <span className="absolute right-2 top-2 rounded-full bg-rose-600 px-2 py-0.5 text-[9px] font-black text-white">
+                    -{product.discount}%
+                  </span>
+                )}
+              </div>
+              <div className="p-3">
+                <h4 className="line-clamp-2 min-h-8 text-xs font-bold leading-snug text-[#3E2723] transition-colors group-hover:text-[#294E2F]">
+                  {product.name}
+                </h4>
+                <p className={`mt-1 text-[10px] ${isOut ? 'text-rose-700' : 'text-[#8D6E63]'}`}>
+                  {isOut
+                    ? 'Sin disponibilidad actual'
+                    : `${priceFormatter.format(product.availableQty ?? 0)} ${product.unit} disponibles`}
+                </p>
+                <div className="mt-2 flex items-end justify-between gap-2">
+                  <span className="text-sm font-black text-[#294E2F]">
+                    ${priceFormatter.format(Number(product.price) || 0)}
+                    <span className="text-[9px] font-normal text-[#8D6E63]"> /{product.unit}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#294E2F]">
+                    Ver
+                    <ChevronRight className="h-3 w-3" strokeWidth={2.5} />
+                  </span>
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function CatalogTab({ company, companyProducts, recommendedProducts = [] }) {
   const [selected, setSelected] = useState(null);
   const [activeCategory, setActiveCategory] = useState('Todo');
   const [search, setSearch] = useState('');
@@ -403,12 +613,37 @@ function CatalogTab({ companyProducts }) {
 
   const getImage = (product) => product.cover || product.photos?.[0] || product.image;
 
+  const featuredForCarousel = useMemo(() => {
+    if (!companyProducts.length) return [];
+    const featured = companyProducts.filter((product) => product.featured);
+    return (featured.length ? featured : companyProducts).slice(0, 10);
+  }, [companyProducts]);
+
   return (
     <div className="space-y-8">
       {/* 1. Carrusel Exclusivo de la Empresa */}
       <CompanyExclusiveCarousel products={companyProducts} onSelect={setSelected} />
 
-      {/* 2. Descuentos de la Semana */}
+      {/* 2. Publicidad / promoción comercial */}
+      <CatalogPromoBanner company={company} />
+
+      {/* 3. Carruseles comerciales */}
+      <ProductCarousel
+        eyebrow="Selección de la empresa"
+        title="Productos destacados"
+        subtitle="Lo más representativo del catálogo, listo para cotizar."
+        products={featuredForCarousel}
+        onSelect={setSelected}
+      />
+      <ProductCarousel
+        eyebrow="Marketplace CropFind"
+        title="También te puede interesar"
+        subtitle="Productos de otras empresas del mercado que complementan tu compra."
+        products={recommendedProducts}
+        onSelect={setSelected}
+      />
+
+      {/* 4. Descuentos de la Semana */}
       <WeeklyDiscountsSection products={companyProducts} onSelect={setSelected} />
 
       {/* 3. Garantías y Condiciones B2B */}
@@ -667,6 +902,12 @@ export default function StorePage() {
     () => (company ? products.filter((p) => p.companyId === company.id).map(resolveProduct) : []),
     [company, resolveProduct],
   );
+  const recommendedProducts = useMemo(
+    () => (company
+      ? products.filter((p) => p.companyId !== company.id).slice(0, 12).map(resolveProduct)
+      : []),
+    [company, resolveProduct],
+  );
   const profile = useMemo(() => buildCompanyProfile(company, companyProducts), [company, companyProducts]);
 
   const [activeTab, setActiveTab] = useState('catalog');
@@ -749,7 +990,20 @@ export default function StorePage() {
   const isFeatured = topIds.has(company.id);
 
   return (
-    <main className="min-h-screen bg-stone-50 pb-16 pt-[calc(var(--header-h)_+_1rem)]">
+    <main className="min-h-screen bg-[#F7F5EF] pb-16 pt-[calc(var(--header-h)_+_1rem)]">
+      <div className="mx-auto mb-4 flex max-w-[1500px] items-center gap-2 px-4 sm:px-6 lg:px-8">
+        <Link
+          to="/empresas?tab=empresas"
+          className="inline-flex items-center gap-2 rounded-full border border-[#E7DECD] bg-white px-4 py-2 text-xs font-bold text-[#5D4037] shadow-sm transition hover:border-[#294E2F]/40 hover:text-[#294E2F]"
+        >
+          <ChevronLeft className="h-4 w-4" strokeWidth={2} />
+          Volver al mercado
+        </Link>
+        <span className="hidden text-[11px] font-semibold uppercase tracking-wider text-[#8D6E63] sm:inline">
+          {company.sector}
+          {company.market === 'internacional' ? ' · Internacional' : ''}
+        </span>
+      </div>
       <div className="mx-auto flex max-w-[1500px] items-start gap-6 px-4 sm:px-6 lg:px-8">
         <CompanyProfileSidebar
           company={company}
@@ -811,6 +1065,8 @@ export default function StorePage() {
             </div>
           </div>
 
+          <SectionNav items={visibleTabs} activeTab={activeTab} onTabChange={handleTabChange} />
+
           <div className="mb-5 flex items-end justify-between gap-3">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">{company.name}</p>
@@ -827,7 +1083,13 @@ export default function StorePage() {
           </div>
 
           {activeTab === 'about' && <AboutTab company={company} profile={profile} />}
-          {activeTab === 'catalog' && <CatalogTab companyProducts={companyProducts} />}
+          {activeTab === 'catalog' && (
+            <CatalogTab
+              company={company}
+              companyProducts={companyProducts}
+              recommendedProducts={recommendedProducts}
+            />
+          )}
           {activeTab === 'certifications' && <CertificationsTab company={company} profile={profile} />}
           {activeTab === 'transparency' && <PriceTransparencyPanel transparency={profile.transparency} />}
           {activeTab === 'samples' && (

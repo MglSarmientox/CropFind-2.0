@@ -21,6 +21,8 @@ const certificationsSuggestions = [
 ];
 
 const MAX_PHOTOS = 5;
+const MIN_SALE_QTY = 100;
+const MAX_DISCOUNT = 90;
 
 const readFileAsDataURL = (file) => new Promise((resolve, reject) => {
   const reader = new FileReader();
@@ -29,48 +31,246 @@ const readFileAsDataURL = (file) => new Promise((resolve, reject) => {
   reader.readAsDataURL(file);
 });
 
+const toInt = (value) => Math.floor(Number(value));
+
+// Estado inicial único para alta y edición: evita duplicar ~30 campos.
+const buildInitialForm = (product) => ({
+  name: product?.name || '',
+  category: categories.find((c) => c.label === product?.category)?.id || categories[1]?.id || 'frutas',
+  subcategory: product?.subcategory || '',
+  price: product?.price != null ? String(product.price) : '',
+  unit: product?.unit || 'Kg',
+  availability: product?.availability || 'Disponible',
+  availableQty: product?.availableQty != null ? String(product.availableQty) : '',
+  minOrder: product?.minOrder != null ? String(product.minOrder) : String(MIN_SALE_QTY),
+  maxOrder: product?.maxOrder != null ? String(product.maxOrder) : '',
+  negotiable: product?.negotiable ?? true,
+  variety: product?.variety || '',
+  presentation: product?.presentation || '',
+  origin: product?.origin || '',
+  deliveryMethod: product?.deliveryMethod || '',
+  dispatchTime: product?.dispatchTime || '',
+  cover: product?.cover || '',
+  photos: Array.isArray(product?.photos) ? product.photos : [],
+  certifications: Array.isArray(product?.certifications) ? product.certifications : [],
+  description: product?.description || '',
+  discountEnabled: Number(product?.discount) > 0,
+  discountPercent: Number(product?.discount) > 0 ? String(product.discount) : '',
+  discountStart: product?.discountStart || '',
+  discountEnd: product?.discountEnd || '',
+});
+
+// Una sola fuente de verdad para validar y pintar errores.
+const getFormValidation = (form) => {
+  const availableQtyNum = toInt(form.availableQty);
+  const minOrderNum = toInt(form.minOrder);
+  const discountNum = toInt(form.discountPercent);
+  const hasPhoto = !!form.cover || form.photos.length > 0;
+  const hasValidQty = Number.isFinite(availableQtyNum) && availableQtyNum >= MIN_SALE_QTY;
+  const hasValidMinOrder = Number.isFinite(minOrderNum)
+    && minOrderNum >= MIN_SALE_QTY
+    && (!hasValidQty || minOrderNum <= availableQtyNum);
+  const hasValidDiscount = !form.discountEnabled || (
+    Number.isFinite(discountNum)
+    && discountNum > 0
+    && discountNum <= MAX_DISCOUNT
+    && !!form.discountStart
+    && !!form.discountEnd
+    && form.discountStart <= form.discountEnd
+  );
+
+  return { availableQtyNum, minOrderNum, discountNum, hasPhoto, hasValidQty, hasValidMinOrder, hasValidDiscount };
+};
+
+const normalizeStock = (value) => Math.max(MIN_SALE_QTY, toInt(value) || MIN_SALE_QTY);
+const normalizeMinOrder = (value, stock) => Math.min(stock, Math.max(MIN_SALE_QTY, toInt(value) || MIN_SALE_QTY));
+const normalizeDiscount = (value) => Math.min(MAX_DISCOUNT, Math.max(1, toInt(value) || 0));
+
+const buildProductPayload = ({ product, form, companyId, companyName }) => {
+  const activeCategory = categories.find((c) => c.id === form.category);
+  const stock = normalizeStock(form.availableQty);
+  const minOrder = normalizeMinOrder(form.minOrder, stock);
+  const discount = form.discountEnabled ? normalizeDiscount(form.discountPercent) : 0;
+
+  return {
+    ...product,
+    id: product?.id || Date.now(),
+    name: form.name.trim(),
+    category: activeCategory?.label || categories[1]?.label || form.category,
+    subcategory: form.subcategory.trim(),
+    price: Number(form.price),
+    unit: form.unit,
+    availability: form.availability,
+    availableQty: stock,
+    minOrder,
+    maxOrder: Math.max(minOrder, toInt(form.maxOrder) || stock),
+    negotiable: form.negotiable,
+    variety: form.variety.trim(),
+    presentation: form.presentation.trim(),
+    origin: form.origin.trim(),
+    deliveryMethod: form.deliveryMethod,
+    dispatchTime: form.dispatchTime.trim(),
+    cover: form.cover || null,
+    photos: [...form.photos],
+    certifications: [...form.certifications],
+    image: form.cover || form.photos[0] || '',
+    imageBg: '#f4f1ea',
+    companyId,
+    companyName,
+    companyVerified: product?.companyVerified || false,
+    description: form.description.trim() || `${form.name.trim()} de ${companyName}, listo para cotizar.`,
+    tags: [form.availability],
+    featured: product?.featured || false,
+    discount,
+    discountStart: discount > 0 ? form.discountStart : '',
+    discountEnd: discount > 0 ? form.discountEnd : '',
+  };
+};
+
+const fieldClass = 'w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white focus:outline-none focus:ring-2 transition-all';
+const validFieldClass = `${fieldClass} border-stone-200 focus:border-green-500 focus:ring-green-500/20`;
+const invalidFieldClass = `${fieldClass} border-red-300 focus:border-red-400 focus:ring-red-500/15`;
+
+function QuantityAndMinimumFields({ form, set, validation }) {
+  const { hasValidQty, hasValidMinOrder } = validation;
+
+  return (
+    <div className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-bold text-stone-800">Cantidad y mínimo de venta</h3>
+          <p className="mt-1 text-[11px] text-stone-500">
+            Para publicar, la cantidad disponible debe ser de <span className="font-semibold text-stone-700">{MIN_SALE_QTY} en adelante</span>.
+          </p>
+        </div>
+        <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-800">
+          Mín. {MIN_SALE_QTY}
+        </span>
+      </div>
+
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label className="mb-1.5 block text-xs font-semibold text-stone-500">Cantidad disponible ({form.unit})</label>
+          <input
+            type="number"
+            min={MIN_SALE_QTY}
+            step="1"
+            value={form.availableQty}
+            onChange={set('availableQty')}
+            placeholder={`Ej: ${MIN_SALE_QTY}`}
+            className={form.availableQty && !hasValidQty ? invalidFieldClass : validFieldClass}
+          />
+          {form.availableQty && !hasValidQty && (
+            <p className="mt-1 text-[11px] text-red-600">La cantidad mínima para publicar es {MIN_SALE_QTY}.</p>
+          )}
+        </div>
+        <div>
+          <label className="mb-1.5 block text-xs font-semibold text-stone-500">Mínimo de venta ({form.unit})</label>
+          <input
+            type="number"
+            min={MIN_SALE_QTY}
+            step="1"
+            value={form.minOrder}
+            onChange={set('minOrder')}
+            placeholder={`Ej: ${MIN_SALE_QTY}`}
+            className={form.minOrder && !hasValidMinOrder ? invalidFieldClass : validFieldClass}
+          />
+          {form.minOrder && !hasValidMinOrder && (
+            <p className="mt-1 text-[11px] text-red-600">
+              El mínimo debe ser {MIN_SALE_QTY} o más y no mayor a la cantidad disponible.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DiscountFields({ form, set, setForm, validation }) {
+  const { hasValidDiscount, discountNum } = validation;
+  const price = Number(form.price) || 0;
+  const discountedPrice = Math.round(price * (1 - discountNum / 100));
+
+  const toggleDiscount = () => setForm((current) => ({
+    ...current,
+    discountEnabled: !current.discountEnabled,
+    discountPercent: !current.discountEnabled ? current.discountPercent : '',
+    discountStart: !current.discountEnabled ? current.discountStart : '',
+    discountEnd: !current.discountEnabled ? current.discountEnd : '',
+  }));
+
+  return (
+    <div className="rounded-2xl border border-stone-200 bg-white p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-bold text-stone-800">Descuento</h3>
+          <p className="mt-1 text-[11px] text-stone-500">Opcional. Define porcentaje y vigencia para mostrar una oferta en tu vitrina.</p>
+        </div>
+        <button
+          type="button"
+          onClick={toggleDiscount}
+          className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition ${form.discountEnabled ? 'bg-emerald-600' : 'bg-stone-300'}`}
+          aria-pressed={form.discountEnabled}
+          aria-label="Activar descuento"
+        >
+          <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${form.discountEnabled ? 'translate-x-6' : 'translate-x-1'}`} />
+        </button>
+      </div>
+
+      {form.discountEnabled && (
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-stone-500">Descuento (%)</label>
+            <input
+              type="number"
+              min="1"
+              max={MAX_DISCOUNT}
+              value={form.discountPercent}
+              onChange={set('discountPercent')}
+              placeholder="Ej: 10"
+              className={validFieldClass}
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-stone-500">Fecha inicio</label>
+            <input
+              type="date"
+              value={form.discountStart}
+              onChange={set('discountStart')}
+              className={validFieldClass}
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-stone-500">Fecha fin</label>
+            <input
+              type="date"
+              value={form.discountEnd}
+              min={form.discountStart || undefined}
+              onChange={set('discountEnd')}
+              className={validFieldClass}
+            />
+          </div>
+
+          {!hasValidDiscount && (
+            <p className="text-[11px] text-red-600 sm:col-span-3">
+              Para activar el descuento indica un porcentaje (1-{MAX_DISCOUNT}) y un rango de fechas válido.
+            </p>
+          )}
+          {hasValidDiscount && discountNum > 0 && price > 0 && (
+            <p className="rounded-xl bg-emerald-50 px-3 py-2 text-[11px] text-emerald-800 sm:col-span-3">
+              Precio con descuento: <span className="font-bold">${discountedPrice.toLocaleString('es-CO')}</span> por {form.unit}.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AddProductModal({ onClose, onSave, onDelete, companyName, companyId, product }) {
   const isEditing = !!product;
   const schedule = useTimeout();
-  const [form, setForm] = useState(() => (product ? {
-    name: product.name || '',
-    category: categories.find((c) => c.label === product.category)?.id || categories[1]?.id || 'frutas',
-    subcategory: product.subcategory || '',
-    price: product.price != null ? String(product.price) : '',
-    unit: product.unit || 'kg',
-    availability: product.availability || 'Disponible',
-    availableQty: product.availableQty != null ? String(product.availableQty) : '',
-    maxOrder: product.maxOrder != null ? String(product.maxOrder) : '',
-    negotiable: product.negotiable ?? true,
-    variety: product.variety || '',
-    presentation: product.presentation || '',
-    origin: product.origin || '',
-    deliveryMethod: product.deliveryMethod || '',
-    dispatchTime: product.dispatchTime || '',
-    cover: product.cover || '',
-    photos: Array.isArray(product.photos) ? product.photos : [],
-    certifications: Array.isArray(product.certifications) ? product.certifications : [],
-    description: product.description || '',
-  } : {
-    name: '',
-    category: categories[1]?.id || 'frutas',
-    subcategory: '',
-    price: '',
-    unit: 'Kg',
-    availability: 'Disponible',
-    availableQty: '',
-    maxOrder: '',
-    negotiable: true,
-    variety: '',
-    presentation: '',
-    origin: '',
-    deliveryMethod: '',
-    dispatchTime: '',
-    cover: '',
-    photos: [],
-    certifications: [],
-    description: '',
-  }));
+  const [form, setForm] = useState(() => buildInitialForm(product));
   const [saved, setSaved] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [newCert, setNewCert] = useState('');
@@ -83,8 +283,15 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
     return opts.includes(form.unit) ? opts : [form.unit, ...opts];
   })();
 
-  const hasPhoto = !!form.cover || form.photos.length > 0;
-  const canSubmit = form.name.trim() && Number(form.price) > 0 && unitOptions.length > 0 && hasPhoto;
+  const validation = getFormValidation(form);
+  const { hasPhoto, hasValidQty } = validation;
+  const canSubmit = Boolean(form.name.trim())
+    && Number(form.price) > 0
+    && unitOptions.length > 0
+    && hasPhoto
+    && hasValidQty
+    && validation.hasValidMinOrder
+    && validation.hasValidDiscount;
 
   const handleCoverFile = async (e) => {
     const file = e.target.files?.[0];
@@ -122,37 +329,7 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
 
   const handleSubmit = () => {
     if (!canSubmit) return;
-    const activeCategory = categories.find((c) => c.id === form.category);
-    const stock = Math.max(1, Math.floor(Number(form.availableQty)) || 1);
-    onSave({
-      ...product,
-      id: product?.id || Date.now(),
-      name: form.name.trim(),
-      category: activeCategory?.label || categories[1]?.label || form.category,
-      subcategory: form.subcategory.trim(),
-      price: Number(form.price),
-      unit: form.unit,
-      availability: form.availability,
-      availableQty: stock,
-      maxOrder: Math.max(1, Math.floor(Number(form.maxOrder)) || stock),
-      negotiable: form.negotiable,
-      variety: form.variety.trim(),
-      presentation: form.presentation.trim(),
-      origin: form.origin.trim(),
-      deliveryMethod: form.deliveryMethod,
-      dispatchTime: form.dispatchTime.trim(),
-      cover: form.cover || null,
-      photos: [...form.photos],
-      certifications: [...form.certifications],
-      image: form.cover || form.photos[0] || '',
-      imageBg: '#f4f1ea',
-      companyId,
-      companyName,
-      companyVerified: product?.companyVerified || false,
-      description: form.description.trim() || `${form.name.trim()} de ${companyName}, listo para cotizar.`,
-      tags: [form.availability],
-      featured: product?.featured || false,
-    });
+    onSave(buildProductPayload({ product, form, companyId, companyName }));
     setSaved(true);
     schedule(() => setSaved(false), 900);
   };
@@ -298,7 +475,7 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
               </div>
             </div>
 
-            <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-stone-500 mb-1.5">Precio por {form.unit} (COP)</label>
                 <input
@@ -321,6 +498,10 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
                 />
               </div>
             </div>
+
+            <QuantityAndMinimumFields form={form} set={set} validation={validation} />
+
+            <DiscountFields form={form} set={set} setForm={setForm} validation={validation} />
 
             {/* Reconocimientos del producto (ilimitados) */}
             <div>
@@ -427,6 +608,12 @@ export default function AddProductModal({ onClose, onSave, onDelete, companyName
             {!hasPhoto && (
               <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-xs text-red-600 font-medium">
                 Sube al menos una foto real del producto para publicarlo.
+              </div>
+            )}
+
+            {(form.availableQty && !hasValidQty) && (
+              <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-xs text-red-600 font-medium">
+                La cantidad disponible y el mínimo de venta deben ser de 100 en adelante.
               </div>
             )}
 

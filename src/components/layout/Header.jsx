@@ -1,10 +1,9 @@
-import { useState, useEffect, useRef, useDeferredValue } from 'react';
+import { useState, useEffect, useDeferredValue } from 'react';
 import {
-  Menu, X, Bell, Search, ChevronDown, ChevronUp,
+  Menu, X, Bell, Search,
   LogIn, UserPlus, Store, Home, Package, Newspaper,
-  Bookmark, BookmarkCheck,
 } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useFollow } from '../../context/FollowContext';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -21,35 +20,6 @@ const navLinks = [
   { to: '/mi-local', label: 'Mi Local', icon: Store },
 ];
 
-// Búsquedas guardadas por el usuario desde la lupa del Mercado. Se persisten en
-// el navegador (localStorage) para que sigan disponibles entre visitas. Si el
-// almacenamiento no está disponible, la lista funciona solo en memoria.
-const SAVED_SEARCHES_KEY = 'cropfind:saved-searches';
-const MAX_SAVED_SEARCHES = 8;
-
-function readSavedSearches() {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = window.localStorage.getItem(SAVED_SEARCHES_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((item) => typeof item === 'string' && item.trim())
-      .slice(0, MAX_SAVED_SEARCHES);
-  } catch {
-    return [];
-  }
-}
-
-function writeSavedSearches(list) {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(SAVED_SEARCHES_KEY, JSON.stringify(list));
-  } catch {
-    /* almacenamiento no disponible: la lista sigue viva en memoria */
-  }
-}
-
 export default function Header() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -58,84 +28,28 @@ export default function Header() {
   // mientras la búsqueda (bucles sobre productos/empresas/usuarios) espera.
   const deferredSearchQuery = useDeferredValue(searchQuery);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [navCollapsed, setNavCollapsed] = useState(false);
-  const [navPinned, setNavPinned] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [savedSearches, setSavedSearches] = useState(readSavedSearches);
-  const lastY = useRef(0);
-  const searchButtonRef = useRef(null);
-  const searchPanelRef = useRef(null);
-  const searchInputRef = useRef(null);
   const { notifications, unreadCount: notifUnread, markAllRead } = useFollow();
   const { user, openAuth, logout } = useAuth();
   const { open: cartOpen, setOpen: setCartOpen } = useCart();
   const location = useLocation();
-  const navigate = useNavigate();
-  const isMarket = location.pathname.startsWith('/empresas') || location.pathname.startsWith('/fincas');
   // Identidad de la sesión: al abrir, cerrar o cambiar de cuenta se resetea la
-  // UI transitoria (panel de notificaciones, drawer móvil, carrito y nav) para
-  // que ningún panel quede flotando "como si la sesión siguiera abierta".
+  // UI transitoria (panel de notificaciones, drawer móvil y carrito) para que
+  // ningún panel quede flotando "como si la sesión siguiera abierta".
   const sessionId = user?.id ?? null;
 
   useEffect(() => {
-    const handleScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 20);
-
-      // El header solo se auto-colapsa en el Mercado.
-      if (!isMarket) {
-        setNavCollapsed(false);
-        lastY.current = y;
-        return;
-      }
-
-      if (y <= 16) {
-        // De vuelta al inicio: aparece automáticamente.
-        setNavCollapsed(false);
-        setNavPinned(false);
-      } else if (!navPinned && y > 180 && y > lastY.current) {
-        // Bajando: se oculta dejando logo + flechita.
-        setNavCollapsed(true);
-      }
-
-      lastY.current = y;
-    };
+    const handleScroll = () => setScrolled(window.scrollY > 20);
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [isMarket, navPinned]);
+  }, []);
 
   useEffect(() => {
     setDrawerOpen(false);
     setNotifOpen(false);
     setCartOpen(false);
-    setNavCollapsed(false);
-    setNavPinned(false);
-    setSearchOpen(false);
   }, [location.pathname, sessionId, setCartOpen]);
-
-  // La lupa del Mercado abre un panel de búsqueda flotante. Se cierra con
-  // Escape o al hacer clic fuera de él (sin interferir con los demás paneles).
-  useEffect(() => {
-    if (!searchOpen) return;
-
-    const handlePointerDown = (event) => {
-      const insidePanel = searchPanelRef.current?.contains(event.target);
-      const insideToggle = searchButtonRef.current?.contains(event.target);
-      if (!insidePanel && !insideToggle) setSearchOpen(false);
-    };
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setSearchOpen(false);
-    };
-
-    document.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [searchOpen]);
 
   const handleNotifClick = () => {
     setNotifOpen((prev) => !prev);
@@ -152,57 +66,20 @@ export default function Header() {
   const isActive = (to) =>
     to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
 
+  // Los enlaces de la barra también suben al inicio cuando ya estamos en esa
+  // sección (el ScrollToTop global solo actúa al cambiar de pathname).
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+  };
+
+  const handleNavClick = (to) => {
+    if (location.pathname === to) scrollToTop();
+  };
+
   const visibleLinks = navLinks.filter((l) => {
     if (l.to === '/mi-local') return !!user;
     return true;
   });
-
-  const saveSearch = (rawTerm) => {
-    const term = String(rawTerm ?? '').trim();
-    if (!term) return;
-    setSavedSearches((prev) => {
-      const next = [term, ...prev.filter((item) => item.toLowerCase() !== term.toLowerCase())].slice(
-        0,
-        MAX_SAVED_SEARCHES,
-      );
-      writeSavedSearches(next);
-      return next;
-    });
-  };
-
-  const removeSavedSearch = (term) => {
-    setSavedSearches((prev) => {
-      const next = prev.filter((item) => item !== term);
-      writeSavedSearches(next);
-      return next;
-    });
-  };
-
-  const toggleSearch = () => {
-    if (searchOpen) {
-      setSearchOpen(false);
-    } else {
-      setSearchOpen(true);
-      // El panel se monta con autoFocus; este ref es solo un respaldo.
-      window.requestAnimationFrame(() => searchInputRef.current?.focus());
-    }
-  };
-
-  // Enviar con Enter guarda la búsqueda y lleva al mercado con el término.
-  const submitSearch = (event) => {
-    event?.preventDefault();
-    const term = searchQuery.trim();
-    if (!term) return;
-    saveSearch(term);
-    setSearchQuery('');
-    setSearchOpen(false);
-    navigate(`/empresas?tab=fincas&search=${encodeURIComponent(term)}`);
-  };
-
-  const trimmedQuery = searchQuery.trim();
-  const isCurrentSaved =
-    trimmedQuery.length > 0 &&
-    savedSearches.some((item) => item.toLowerCase() === trimmedQuery.toLowerCase());
 
   return (
     <>
@@ -212,33 +89,32 @@ export default function Header() {
       >
         <div className="max-w-7xl mx-auto pointer-events-auto">
           <div
-            className={`relative flex items-center justify-between h-[var(--header-capsule)] px-[3%] sm:px-6 rounded-full transition-all duration-500 ${
-              navCollapsed ? 'max-w-[252px]' : 'max-w-[1600px]'
-            } ${
+            className={`relative flex items-center justify-between h-[var(--header-capsule)] px-[3%] sm:px-6 rounded-full max-w-[1600px] transition-all duration-500 ${
               scrolled
                 ? 'bg-green-950/85 backdrop-blur-xl border border-white/15 shadow-2xl shadow-black/50'
                 : 'bg-green-950/65 backdrop-blur-xl border border-white/10 shadow-xl shadow-black/35'
             }`}
           >
             {/* LOGO */}
-            <Link to="/" onClick={() => window.scrollTo(0, 0)} className="flex items-center gap-2.5 group flex-shrink-0">
+            <Link to="/" onClick={scrollToTop} className="flex items-center gap-2.5 group flex-shrink-0">
               <Logo className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl shadow-lg group-hover:scale-105 transition-transform" />
               <div className="flex flex-col leading-none pt-0.5">
                 <span className="text-stone-50 font-bold text-lg sm:text-xl tracking-tight whitespace-nowrap" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                   Crop<span className="text-green-300">Find</span>
                 </span>
-                <span className={`text-stone-400 text-[8px] sm:text-[9px] font-medium tracking-[0.18em] uppercase overflow-hidden whitespace-nowrap transition-all duration-300 ${navCollapsed ? 'max-h-0 opacity-0' : 'max-h-4 mt-0.5 opacity-100'}`}>
+                <span className="text-stone-400 text-[8px] sm:text-[9px] font-medium tracking-[0.18em] uppercase overflow-hidden whitespace-nowrap max-h-4 mt-0.5 opacity-100">
                   Ecosistema B2B
                 </span>
               </div>
             </Link>
 
             {/* NAV LINKS — centrados en la barra */}
-            <nav className={`absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-1 lg:flex transition-all duration-300 ease-out ${navCollapsed ? 'max-w-0 opacity-0 pointer-events-none' : 'max-w-[640px] opacity-100'}`}>
+            <nav className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-1 lg:flex max-w-[640px] opacity-100">
               {visibleLinks.map(({ to, label }) => (
                 <Link
                   key={to}
                   to={to}
+                  onClick={() => handleNavClick(to)}
                   className={`relative px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide whitespace-nowrap transition-colors duration-200 ${
                     isActive(to)
                       ? 'text-white'
@@ -253,10 +129,10 @@ export default function Header() {
               ))}
             </nav>
 
-            {/* ACCIONES + botón — a la derecha */}
-            <div className={`flex items-center transition-all duration-300 ease-out ${navCollapsed ? 'gap-0' : 'gap-2'}`}>
+            {/* ACCIONES — a la derecha */}
+            <div className="flex items-center gap-2">
             {/* RIGHT ACTIONS — Desktop */}
-            <div className={`hidden lg:flex items-center gap-2 min-w-0 transition-all duration-300 ease-out ${navCollapsed ? 'max-w-0 opacity-0 pointer-events-none' : 'max-w-[460px] opacity-100'}`}>
+            <div className="hidden lg:flex items-center gap-2 min-w-0 max-w-[460px] opacity-100">
               {/* Notificaciones */}
               {user && (
                 <button
@@ -318,7 +194,7 @@ export default function Header() {
             </div>
 
             {/* MOBILE ACTIONS */}
-            <div className={`flex lg:hidden items-center gap-1.5 min-w-0 transition-all duration-300 ease-out ${navCollapsed ? 'max-w-0 opacity-0 pointer-events-none' : 'max-w-[170px] opacity-100'}`}>
+            <div className="flex lg:hidden items-center gap-1.5 min-w-0 max-w-[170px] opacity-100">
               {user && (
                 <button
                   onClick={handleNotifClick}
@@ -344,173 +220,8 @@ export default function Header() {
                 <Menu className="w-5 h-5" strokeWidth={1.75} />
               </button>
             </div>
-
-            {/* Lupa — aparece junto a la flechita cuando la barra está oculta en Mercado */}
-            {isMarket && navCollapsed && (
-              <button
-                ref={searchButtonRef}
-                type="button"
-                onClick={toggleSearch}
-                aria-label="Abrir búsqueda"
-                aria-expanded={searchOpen}
-                aria-controls="market-search-panel"
-                className={`mr-1 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border transition-all duration-300 ease-out ${
-                  searchOpen
-                    ? 'border-green-400/40 bg-green-400/20 text-white'
-                    : 'border-white/15 bg-white/[0.08] text-stone-200 hover:bg-white/[0.16] hover:text-white'
-                }`}
-              >
-                <Search className="w-4 h-4" strokeWidth={2} />
-              </button>
-            )}
-
-            {/* Botón ocultar/mostrar la barra (solo Mercado) */}
-            {isMarket && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (navCollapsed) {
-                    setNavCollapsed(false);
-                    setNavPinned(true);
-                  } else {
-                    setNavCollapsed(true);
-                    setNavPinned(false);
-                  }
-                }}
-                aria-label={navCollapsed ? 'Mostrar navegación' : 'Ocultar navegación'}
-                aria-expanded={!navCollapsed}
-                className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.08] text-stone-200 transition-all duration-300 ease-out hover:bg-white/[0.16] hover:text-white"
-              >
-                {navCollapsed
-                  ? <ChevronDown className="w-4 h-4" strokeWidth={2} />
-                  : <ChevronUp className="w-4 h-4" strokeWidth={2} />}
-              </button>
-            )}
             </div>
           </div>
-
-          {/* ── PANEL DE BÚSQUEDA DEL MERCADO (se abre desde la lupa) ── */}
-          {searchOpen && isMarket && (
-            <div
-              id="market-search-panel"
-              ref={searchPanelRef}
-              className="mt-2 w-full overflow-hidden rounded-3xl border border-white/15 bg-green-950/95 p-3 shadow-2xl shadow-black/50 backdrop-blur-xl animate-scale-in origin-top sm:max-w-2xl"
-            >
-              <form onSubmit={submitSearch} className="flex items-center gap-2" role="search">
-                <div className="relative min-w-0 flex-1">
-                  <Search
-                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
-                    strokeWidth={1.75}
-                  />
-                  <input
-                    ref={searchInputRef}
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Buscar fincas, empresas o productos..."
-                    autoFocus
-                    aria-label="Buscar en el mercado"
-                    className="w-full rounded-full border border-white/10 bg-white/[0.06] py-2.5 pl-10 pr-10 text-sm text-stone-100 placeholder-stone-500 transition-all focus:border-green-400/60 focus:bg-white/[0.08] focus:outline-none"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery('')}
-                      aria-label="Limpiar búsqueda"
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-stone-400 transition-colors hover:bg-white/10 hover:text-white"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => saveSearch(searchQuery)}
-                  disabled={!trimmedQuery}
-                  title={isCurrentSaved ? 'Búsqueda guardada' : 'Guardar búsqueda'}
-                  aria-label={isCurrentSaved ? 'Búsqueda guardada' : 'Guardar búsqueda'}
-                  className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border transition-all ${
-                    !trimmedQuery
-                      ? 'cursor-not-allowed border-white/10 bg-white/[0.04] text-stone-600'
-                      : isCurrentSaved
-                        ? 'border-green-400/40 bg-green-400/15 text-green-300'
-                        : 'border-white/15 bg-white/[0.08] text-stone-200 hover:bg-white/[0.16] hover:text-white'
-                  }`}
-                >
-                  {isCurrentSaved
-                    ? <BookmarkCheck className="h-4 w-4" strokeWidth={2} />
-                    : <Bookmark className="h-4 w-4" strokeWidth={2} />}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setSearchOpen(false)}
-                  aria-label="Cerrar búsqueda"
-                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.08] text-stone-200 transition-all hover:bg-white/[0.16] hover:text-white"
-                >
-                  <X className="h-4 w-4" strokeWidth={2} />
-                </button>
-              </form>
-
-              {/* Búsquedas guardadas */}
-              {savedSearches.length > 0 && (
-                <div className="mt-3 border-t border-white/10 pt-3">
-                  <div className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400">
-                    <BookmarkCheck className="h-3 w-3 text-green-300" strokeWidth={2} />
-                    Búsquedas guardadas
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {savedSearches.map((term) => (
-                      <span
-                        key={term}
-                        className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.06] py-1 pl-3 pr-1 text-xs text-stone-200"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setSearchQuery(term)}
-                          className="max-w-[160px] truncate font-medium transition-colors hover:text-white"
-                          title={`Buscar "${term}"`}
-                        >
-                          {term}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => removeSavedSearch(term)}
-                          aria-label={`Eliminar búsqueda ${term}`}
-                          className="rounded-full p-1 text-stone-500 transition-colors hover:bg-white/10 hover:text-white"
-                        >
-                          <X className="h-3 w-3" strokeWidth={2} />
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Resultados en vivo */}
-              {deferredSearchQuery.trim() ? (
-                <div className="mt-3">
-                  <GlobalSearch
-                    query={deferredSearchQuery}
-                    onNavigate={() => {
-                      setSearchQuery('');
-                      setSearchOpen(false);
-                    }}
-                    maxItems={5}
-                    compact
-                  />
-                </div>
-              ) : (
-                savedSearches.length === 0 && (
-                  <p className="mt-3 border-t border-white/10 pt-3 text-xs text-stone-400">
-                    Escribe para buscar en fincas, empresas y productos. Usa el marcador para guardar la búsqueda.
-                  </p>
-                )
-              )}
-            </div>
-          )}
-
         </div>
       </header>
 
@@ -575,6 +286,7 @@ export default function Header() {
             <Link
               key={to}
               to={to}
+              onClick={() => handleNavClick(to)}
               className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                 isActive(to)
                   ? 'text-stone-50 bg-white/[0.07]'
