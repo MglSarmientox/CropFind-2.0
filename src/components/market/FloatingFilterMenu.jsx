@@ -34,7 +34,7 @@ function FloatingFilterMenu({ isOpen, onClose, category, onCategoryChange, hasAc
         animate={{ opacity: 1, x: 0, scale: 1 }}
         exit={{ opacity: 0, x: -48, scale: 0.96 }}
         transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-        className="fixed inset-y-0 left-0 z-[116] w-full max-w-[320px] border-r border-stone-200/80 bg-white/95 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-stone-900/95"
+        className="market-filter-drawer fixed inset-y-0 left-0 z-[116] w-full max-w-[320px] border-r border-stone-200/80 bg-white/95 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-stone-900/95"
       >
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between border-b border-stone-200/80 px-4 py-3 dark:border-white/10">
@@ -112,7 +112,7 @@ function FloatingFilterTrigger({ isOpen, onToggle, hasActiveFilters }) {
       onClick={onToggle}
       aria-label={isOpen ? 'Cerrar filtros' : 'Abrir filtros'}
       aria-expanded={isOpen}
-      className={`fixed bottom-6 left-6 z-[116] flex items-center gap-2 rounded-full px-4 py-3 text-white shadow-2xl transition-colors active:scale-95 ${
+      className={`market-filter-trigger fixed bottom-6 left-6 z-[116] flex items-center gap-2 rounded-full px-4 py-3 text-white shadow-2xl transition-colors active:scale-95 ${
         isOpen
           ? 'bg-amber-500 shadow-amber-500/40 hover:bg-amber-400'
           : 'bg-[#5D4037] shadow-[#3E2723]/40 hover:bg-[#4E342E]'

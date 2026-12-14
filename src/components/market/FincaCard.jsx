@@ -5,6 +5,17 @@ import { buildWhatsAppLink } from '../../utils/inventory';
 
 const numberFormatter = new Intl.NumberFormat('es-CO');
 
+const CATEGORY_COVERS = {
+  Café: '/images/market/categoria-cafe.jpg',
+  Cacao: '/images/market/categoria-cacao.jpg',
+  Frutas: '/images/market/categoria-frutas.jpg',
+  Hortalizas: '/images/market/categoria-hortalizas.jpg',
+  Lácteos: '/images/market/categoria-lacteos.jpg',
+  Insumos: '/images/market/categoria-insumos.jpg',
+  Maquinaria: '/images/market/categoria-maquinaria.jpg',
+  Granos: '/images/market/hero-campo.jpg',
+};
+
 const isImage = (value) =>
   typeof value === 'string' && (value.startsWith('https://') || value.startsWith('http://') || value.startsWith('data:image'));
 
@@ -31,15 +42,18 @@ const availableSummary = (production) => {
     : `${numberFormatter.format(unidades)} unidades disponibles`;
 };
 
-// Tarjeta de una finca: en móvil es compacta (foto, badges, nombre, municipio,
-// total disponible y "Ver →"); desde sm se muestra el resumen completo con
-// cultivos, cantidades y el botón de WhatsApp. Toda la tarjeta abre el panel.
+// La ficha prioriza cultivo, ubicación y disponibilidad; los datos extensos
+// siguen disponibles en el detalle y en la vista intermedia.
 export default memo(function FincaCard({ finca, highlight = false, onSelect, navigate }) {
   const [expanded, setExpanded] = useState(false);
   const cultivos = expanded ? finca.production : finca.production.slice(0, 3);
   const hiddenCount = finca.production.length - cultivos.length;
   const municipio = String(finca.location || '').split(',')[0] || finca.location;
   const disponible = availableSummary(finca.production);
+  const primaryCultivo = finca.production[0];
+  const coverImage =
+    CATEGORY_COVERS[primaryCultivo?.category] ||
+    (isImage(primaryCultivo?.image) ? primaryCultivo.image : finca.logo);
 
   const openDetail = () => onSelect?.(finca);
 
@@ -65,17 +79,17 @@ export default memo(function FincaCard({ finca, highlight = false, onSelect, nav
       onClick={openDetail}
       onKeyDown={handleKeyDown}
       aria-label={`Ver finca ${finca.name}`}
-      className={`group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-agro-500/70 dark:bg-stone-900 ${
+      className={`market-finca-card group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-agro-500/70 dark:bg-stone-900 ${
         highlight
           ? 'border-agro-500 ring-2 ring-agro-500/60'
           : 'border-stone-200/80 hover:border-agro-500/40 dark:border-white/10 dark:hover:border-agro-500/40'
       }`}
     >
-      {/* Portada: 24 en móvil, 36 desde sm */}
-      <div className={`relative h-24 w-full flex-shrink-0 overflow-hidden bg-gradient-to-br ${finca.coverColor} sm:h-36`}>
-        {isImage(finca.logo) ? (
+      {/* Portada con proporción fluida en móvil y formato compacto en escritorio */}
+      <div className={`market-finca-cover relative aspect-[1.4] w-full flex-shrink-0 overflow-hidden bg-gradient-to-br ${finca.coverColor} sm:aspect-auto sm:h-36`}>
+        {isImage(coverImage) ? (
           <SafeImage
-            src={finca.logo}
+            src={coverImage}
             alt={finca.name}
             width={800}
             height={450}
@@ -90,11 +104,11 @@ export default memo(function FincaCard({ finca, highlight = false, onSelect, nav
           </span>
         )}
 
-        <span className="absolute right-2 top-2 hidden rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black text-[#5D4037] shadow-sm transition-transform group-hover:translate-x-0.5 sm:inline-block">
-          Ver finca →
+        <span className="absolute right-2 top-2 hidden rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black text-[#5D4037] shadow-sm sm:inline-block">
+          {finca.productionCount} {finca.productionCount === 1 ? 'lote' : 'lotes'}
         </span>
 
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2 pt-6 sm:p-4 sm:pt-10">
+        <div className="market-finca-cover-content absolute inset-x-0 top-0 bg-gradient-to-b from-black/60 to-transparent p-[4%] sm:inset-x-0 sm:bottom-0 sm:top-auto sm:bg-gradient-to-t sm:from-black/80 sm:p-4 sm:pt-10">
           <div className="flex flex-wrap items-center gap-1 sm:gap-2">
             {finca.featured && (
               <span className="hidden rounded-full bg-amber-400/95 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-950 sm:inline-block sm:px-2.5">
@@ -108,21 +122,22 @@ export default memo(function FincaCard({ finca, highlight = false, onSelect, nav
               </span>
             )}
           </div>
-          <h3
-            className="mt-1 line-clamp-1 text-sm font-extrabold leading-tight text-white sm:mt-2 sm:text-lg"
-            style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
-          >
-            {finca.name}
-          </h3>
-          <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-white/80 sm:mt-1">
-            <MapPin className="h-3 w-3 flex-shrink-0 sm:h-3.5 sm:w-3.5" strokeWidth={2} />
-            <span className="truncate">{municipio}</span>
-          </p>
         </div>
       </div>
 
       {/* Contenido */}
-      <div className="flex flex-1 flex-col p-2.5 sm:p-[5%]">
+      <div className="market-finca-details flex flex-1 flex-col p-[4%] sm:p-[5%]">
+        <h3
+          className="market-finca-card-title mb-[2%] line-clamp-1 text-sm font-extrabold leading-tight text-stone-900 dark:text-white sm:text-base"
+          style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+        >
+          {finca.name}
+        </h3>
+        <p className="market-finca-card-location mb-[3%] flex items-center gap-[2%] truncate text-xs text-stone-500 dark:text-stone-400">
+          <MapPin className="h-3 w-3 flex-shrink-0" strokeWidth={2} />
+          <span className="truncate">{municipio}</span>
+        </p>
+
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1 rounded-full bg-agro-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-agro-700 dark:bg-agro-900/40 dark:text-agro-300 sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[10px]">
             <Sprout className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={2} />
@@ -133,20 +148,27 @@ export default memo(function FincaCard({ finca, highlight = false, onSelect, nav
           </span>
         </div>
 
-        {/* Únicos datos extra en móvil */}
-        <p className="mt-1.5 flex items-center gap-1 text-xs font-black tabular-nums text-green-800 dark:text-green-400 sm:hidden">
-          {disponible}
-        </p>
+        <div className="market-finca-product-tags hidden">
+          {primaryCultivo && (
+            <span>
+              {primaryCultivo.category}
+              {primaryCultivo.variety ? ` · ${primaryCultivo.variety}` : ''}
+              {' · '}{numberFormatter.format(primaryCultivo.quantity)} {primaryCultivo.unit}
+            </span>
+          )}
+          {finca.certifications[0] && <span>{finca.certifications[0]}</span>}
+        </div>
 
-        <p className="mt-1 hidden text-[10px] font-black uppercase tracking-wider text-[#8D6E63] dark:text-[#BCAAA4] sm:block">
+        {/* Datos complementarios de la ficha */}
+        <p className="market-finca-farmer mt-1 hidden text-[10px] font-black uppercase tracking-wider text-[#8D6E63] dark:text-[#BCAAA4] sm:block">
           Finca de {finca.farmer}
         </p>
-        <p className="mt-[2%] hidden line-clamp-2 text-xs leading-relaxed text-stone-600 dark:text-stone-300 sm:block">
+        <p className="market-finca-tagline mt-[2%] hidden line-clamp-2 text-xs leading-relaxed text-stone-600 dark:text-stone-300 sm:block">
           {finca.tagline}
         </p>
 
         {/* Lista detallada: solo desde sm */}
-        <div className="mt-[4%] hidden rounded-2xl border border-stone-100 bg-stone-50/70 p-[4%] dark:border-white/5 dark:bg-stone-800/50 sm:block">
+        <div className="market-finca-production-list mt-[4%] hidden rounded-2xl border border-stone-100 bg-stone-50/70 p-[4%] dark:border-white/5 dark:bg-stone-800/50 sm:block">
           <p className="mb-2 text-[10px] font-black uppercase tracking-wider text-[#795548] dark:text-[#BCAAA4]">
             Producción de la finca
           </p>
@@ -198,7 +220,7 @@ export default memo(function FincaCard({ finca, highlight = false, onSelect, nav
           onClick={stop}
           onKeyDown={stop}
           aria-label={`Contactar por WhatsApp con ${finca.name}`}
-          className="mt-auto hidden w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-black text-[#064e2b] shadow-sm transition-all hover:bg-[#1ebe5d] hover:shadow-md active:scale-[0.98] sm:inline-flex"
+          className="market-finca-contact-action mt-auto hidden w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-black text-[#064e2b] shadow-sm transition-all hover:bg-[#1ebe5d] hover:shadow-md active:scale-[0.98] sm:inline-flex"
         >
           <MessageCircle className="h-4 w-4" strokeWidth={2.25} />
           Contactar
@@ -213,23 +235,55 @@ export default memo(function FincaCard({ finca, highlight = false, onSelect, nav
           }}
           onKeyDown={stop}
           aria-label={`Ver detalle de ${finca.name}`}
-          className="mt-2 sm:mt-4 hidden sm:block rounded-lg border border-agro-200 bg-agro-50 px-4 py-2 text-sm font-bold text-agro-800 transition-colors hover:bg-agro-100"
+          className="market-finca-more-action mt-2 sm:mt-4 hidden rounded-lg border border-agro-200 bg-agro-50 px-4 py-2 text-sm font-bold text-agro-800 transition-colors hover:bg-agro-100 sm:block"
         >
           Ver más
         </button>
 
-        {/* Acceso corto en móvil al detalle completo */}
-        <button
-          type="button"
-          onClick={(event) => {
-            stop(event);
-            openDetail();
-          }}
-          onKeyDown={stop}
-          className="mt-auto inline-flex w-full items-center justify-center rounded-lg border border-agro-200 bg-agro-50 px-2 py-1.5 text-xs font-bold text-agro-800 transition-colors hover:bg-agro-100 sm:hidden"
-        >
-          Ver →
-        </button>
+        <div className="market-finca-mobile-footer hidden items-center justify-between gap-[2%] sm:hidden">
+          <p className="market-finca-availability flex items-center gap-1 text-xs font-black tabular-nums text-green-800 dark:text-green-400">
+            {disponible}
+          </p>
+          {/* Acceso corto en móvil al detalle completo */}
+          <button
+            type="button"
+            onClick={(event) => {
+              stop(event);
+              openDetail();
+            }}
+            onKeyDown={stop}
+            className="market-finca-mobile-action inline-flex items-center justify-center text-xs font-bold text-agro-800 transition-colors hover:text-agro-600 dark:text-agro-300 sm:hidden"
+          >
+            Ver finca →
+          </button>
+        </div>
+
+        <div className="market-finca-desktop-footer hidden">
+          <span>{disponible}</span>
+          <div>
+            <a
+              href={buildWhatsAppLink(finca.whatsapp, contactMessage)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={stop}
+              onKeyDown={stop}
+              aria-label={`Contactar por WhatsApp con ${finca.name}`}
+              title="Contactar por WhatsApp"
+            >
+              <MessageCircle aria-hidden="true" />
+            </a>
+            <button
+              type="button"
+              onClick={(event) => {
+                stop(event);
+                navigate?.(`/fincas/${finca.slug}/detail`);
+              }}
+              onKeyDown={stop}
+            >
+              Explorar finca <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
       </div>
     </article>
   );

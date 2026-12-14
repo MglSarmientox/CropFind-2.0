@@ -19,6 +19,7 @@ import FloatingFilterMenuWrapper from '../components/market/FloatingFilterMenu';
 import { useAuth } from '../context/AuthContext';
 import SellSection from '../components/market/SellSection';
 import ThemeToggle from '../components/ui/ThemeToggle';
+import { MARKET_CATEGORIES } from '../data/marketCategories';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -322,10 +323,19 @@ const CompanyDirectoryCard = memo(function CompanyDirectoryCard({ company }) {
       onClick={openCompany}
       onKeyDown={handleKeyDown}
       aria-label={`Ver empresa ${company.name}`}
-      className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border border-stone-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-agro-400/60 hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-agro-500/60 dark:border-white/10 dark:bg-stone-900"
+      className="market-company-card group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border border-stone-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-agro-400/60 hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-agro-500/60 dark:border-white/10 dark:bg-stone-900"
     >
       {/* Portada con degradado atmosférico y textura sutil */}
-      <div className={`relative h-32 overflow-hidden bg-gradient-to-br ${company.coverColor} sm:h-36`}>
+      <div className={`market-company-cover relative h-32 overflow-hidden bg-gradient-to-br ${company.coverColor} sm:h-36`}>
+        {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) && (
+          <img
+            src={company.logo}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="market-company-mobile-photo"
+          />
+        )}
         <div
           className="absolute inset-0 opacity-20"
           style={{
@@ -335,7 +345,7 @@ const CompanyDirectoryCard = memo(function CompanyDirectoryCard({ company }) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
 
-        <div className="absolute left-4 top-4 flex flex-wrap gap-1.5">
+        <div className="market-company-cover-badges absolute left-4 top-4 flex flex-wrap gap-1.5">
           {company.featured && (
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/95 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-amber-950 shadow-sm">
               <Trophy className="h-3 w-3" strokeWidth={2.5} />
@@ -349,17 +359,17 @@ const CompanyDirectoryCard = memo(function CompanyDirectoryCard({ company }) {
           )}
         </div>
 
-        <span className="absolute right-4 top-4 rounded-full border border-white/20 bg-black/35 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+        <span className="market-company-sector absolute right-4 top-4 rounded-full border border-white/20 bg-black/35 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
           {company.sector}
         </span>
 
         <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-black/50 to-transparent" />
       </div>
 
-      <div className="flex flex-1 flex-col px-5 pb-5 pt-2 sm:px-6 sm:pb-6">
+      <div className="market-company-details flex flex-1 flex-col px-5 pb-5 pt-2 sm:px-6 sm:pb-6">
         {/* Logo */}
         <div
-          className="z-10 -mt-10 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-white shadow-xl transition-transform duration-300 group-hover:scale-105 dark:border-stone-900"
+          className="market-company-logo z-10 -mt-10 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-white shadow-xl transition-transform duration-300 group-hover:scale-105 dark:border-stone-900"
           style={{ borderColor: company.logoColor }}
         >
           {typeof company.logo === 'string' && (company.logo.startsWith('http://') || company.logo.startsWith('https://')) ? (
@@ -380,18 +390,18 @@ const CompanyDirectoryCard = memo(function CompanyDirectoryCard({ company }) {
             <VerificationBadge status={company.verified ? 'verified' : 'unverified'} size="xs" />
           </div>
 
-          <div className="mt-1.5 mb-2.5 flex items-center gap-1.5 text-xs text-stone-400">
+          <div className="market-company-location mt-1.5 mb-2.5 flex items-center gap-1.5 text-xs text-stone-400">
             <MapPin className="h-3.5 w-3.5 flex-shrink-0 text-stone-400" />
             <span className="truncate">{company.location}</span>
           </div>
 
-          <p className="mb-4 line-clamp-2 text-xs font-normal leading-relaxed text-stone-500 dark:text-stone-400">
+          <p className="market-company-description mb-4 line-clamp-2 text-xs font-normal leading-relaxed text-stone-500 dark:text-stone-400">
             {company.description}
           </p>
 
           {/* Certificaciones */}
           {company.certifications.length > 0 && (
-            <div className="mb-4 flex flex-wrap gap-1">
+            <div className="market-company-certifications mb-4 flex flex-wrap gap-1">
               {company.certifications.slice(0, 3).map((cert) => (
                 <span key={cert} className="rounded-full border border-green-200/60 bg-green-50 px-2.5 py-0.5 text-[9px] font-bold text-green-800 dark:border-green-800/40 dark:bg-green-950/40 dark:text-green-300">
                   {cert}
@@ -406,7 +416,7 @@ const CompanyDirectoryCard = memo(function CompanyDirectoryCard({ company }) {
           )}
 
           {/* Estadísticas en bloques */}
-          <div className="mt-auto grid grid-cols-3 gap-1.5 rounded-2xl border border-stone-100 bg-stone-50/80 p-2.5 text-center dark:border-white/5 dark:bg-stone-800/50">
+          <div className="market-company-stats mt-auto grid grid-cols-3 gap-1.5 rounded-2xl border border-stone-100 bg-stone-50/80 p-2.5 text-center dark:border-white/5 dark:bg-stone-800/50">
             <div>
               <div className="text-sm font-black tabular-nums text-stone-900 dark:text-stone-100">{company.stats.products}</div>
               <div className="text-[9px] font-bold uppercase tracking-wide text-stone-400">Productos</div>
@@ -424,11 +434,16 @@ const CompanyDirectoryCard = memo(function CompanyDirectoryCard({ company }) {
             </div>
           </div>
 
+          <div className="market-company-mobile-meta hidden sm:hidden">
+            <span>{company.stats.products} productos</span>
+            <span><Star aria-hidden="true" /> {company.stats.rating}</span>
+          </div>
+
           {/* CTA principal */}
           <button
             type="button"
             onClick={(event) => { event.stopPropagation(); openCompany(); }}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-agro-700 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-agro-600 hover:shadow-md active:scale-[0.98]"
+            className="market-company-cta mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-agro-700 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-agro-600 hover:shadow-md active:scale-[0.98]"
           >
             <Store className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>Ver empresa</span>
@@ -445,7 +460,7 @@ const CompanyListRow = memo(function CompanyListRow({ company }) {
   return (
     <div
       onClick={() => navigate(`/empresa/${company.slug}`)}
-      className="group flex cursor-pointer items-center gap-5 rounded-2xl border border-stone-200/70 bg-white p-5 shadow-sm transition-all duration-300 hover:border-green-300/60 hover:shadow-lg dark:border-white/10 dark:bg-stone-900"
+      className="company-list-row group flex cursor-pointer items-center gap-5 rounded-2xl border border-stone-200/70 bg-white p-5 shadow-sm transition-all duration-300 hover:border-green-300/60 hover:shadow-lg dark:border-white/10 dark:bg-stone-900"
     >
       <div
         className="w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center text-2xl flex-shrink-0 bg-white shadow-sm"
@@ -499,6 +514,8 @@ const CompanyListRow = memo(function CompanyListRow({ company }) {
 });
 
 const sectors = ['Todos', 'Café', 'Cacao', 'Frutas', 'Hortalizas', 'Lácteos', 'Insumos', 'Maquinaria'];
+const verifiedFincasCount = fincas.filter((finca) => finca.verified).length;
+const listedLotsCount = fincas.reduce((total, finca) => total + finca.productionCount, 0);
 
 function CompanyDirectorySection({ searchQuery, activeSector, onSectorChange }) {
   const [verifiedOnly, setVerifiedOnly] = useState(false);
@@ -525,12 +542,12 @@ function CompanyDirectorySection({ searchQuery, activeSector, onSectorChange }) 
   }, [searchQuery, activeSector, verifiedOnly]);
 
   return (
-    <section id="directorio" className="scroll-mt-[calc(var(--header-h)_+_1.25rem)] py-12 lg:py-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="directorio" className="company-directory-section scroll-mt-[calc(var(--header-h)_+_1.25rem)] py-12 lg:py-16">
+      <div className="company-directory-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Barra de control en cristal refinado */}
-        <div className="glass-panel mb-8 rounded-[2rem] p-6 sm:p-8">
+        <div className="company-directory-controls glass-panel mb-8 rounded-[2rem] p-6 sm:p-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="min-w-0">
+            <div className="company-directory-intro min-w-0">
               <div className="inline-flex items-center gap-2 rounded-full border border-stone-200/80 bg-white/70 px-3 py-1 text-[11px] font-semibold text-stone-600 dark:border-white/10 dark:bg-stone-900/60 dark:text-stone-300">
                 <Building2 className="w-3.5 h-3.5 text-agro-600 dark:text-agro-400" strokeWidth={1.75} />
                 <span>Directorio Empresarial</span>
@@ -539,13 +556,17 @@ function CompanyDirectorySection({ searchQuery, activeSector, onSectorChange }) 
                 Red de Productores y Proveedores del Agro
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-stone-500 dark:text-stone-400">
-                <span className="font-semibold text-agro-700 dark:text-agro-400">{filtered.length} empresas</span> encontradas
-                {activeSector !== 'Todos' ? ` · Filtrando por "${activeSector}"` : ' · Todos los sectores agroindustriales'}
+                <span className="company-results-count">
+                  <span className="font-semibold text-agro-700 dark:text-agro-400">{filtered.length} empresas</span> encontradas
+                </span>
+                <span className="company-results-context">
+                  {activeSector !== 'Todos' ? ` · Filtrando por "${activeSector}"` : ' · Todos los sectores agroindustriales'}
+                </span>
               </p>
             </div>
 
             {/* Controles */}
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="company-directory-actions flex flex-wrap items-center gap-2.5">
               <button
                 onClick={() => setVerifiedOnly(!verifiedOnly)}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all active:scale-95 ${
@@ -557,7 +578,7 @@ function CompanyDirectorySection({ searchQuery, activeSector, onSectorChange }) 
                 <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.75} />
                 <span>Solo verificadas</span>
               </button>
-              <div className="flex items-center gap-1 rounded-full border border-stone-200/80 bg-white/70 p-1 dark:border-white/10 dark:bg-stone-800/80">
+              <div className="company-view-toggle flex items-center gap-1 rounded-full border border-stone-200/80 bg-white/70 p-1 dark:border-white/10 dark:bg-stone-800/80">
                 <button
                   onClick={() => setViewMode('grid')}
                   className={`rounded-full p-2 transition-all ${viewMode === 'grid' ? 'bg-agro-700 text-white shadow-sm' : 'text-stone-500 hover:text-agro-700 dark:text-stone-400'}`}
@@ -579,7 +600,7 @@ function CompanyDirectorySection({ searchQuery, activeSector, onSectorChange }) 
           </div>
 
           {/* Filtros de sector en pills modernos */}
-          <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
+          <div className="company-sector-pills mt-6 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
             {sectors.map((s) => (
               <button
                 key={s}
@@ -604,7 +625,7 @@ function CompanyDirectorySection({ searchQuery, activeSector, onSectorChange }) 
             <p className="text-sm text-stone-400">Intenta ajustar tu búsqueda o categoría</p>
           </div>
         ) : viewMode === 'grid' ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+          <div className="company-results-grid grid grid-cols-2 gap-[3%] sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {filtered.map((company, idx) => (
               <Reveal key={company.id} delay={(idx % 3) * 80} className="h-full">
                 <CompanyDirectoryCard company={company} />
@@ -612,7 +633,7 @@ function CompanyDirectorySection({ searchQuery, activeSector, onSectorChange }) 
             ))}
           </div>
         ) : (
-          <div className="space-y-3.5">
+          <div className="company-results-list space-y-3.5">
             {filtered.map((company, idx) => (
               <Reveal key={company.id} delay={idx * 50}>
                 <CompanyListRow company={company} />
@@ -733,9 +754,21 @@ function RankingModal({ rows, onClose, onSelect }) {
 
 // ─── Página Principal ─────────────────────────────────────────────────────────
 
+// Cambio de pestaña sin animación: el nav debe quedarse fijo y no "desaparecer"
+// mientras se hace scroll (la barra global ya es fixed).
+const jumpToTopInstant = () => {
+  const root = document.documentElement;
+  const previous = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  root.style.scrollBehavior = previous;
+};
+
 function MarketHeroHeader({
   currentTab,
   onTabChange,
+  activeCategory,
+  onCategoryChange,
   searchQuery,
   onSearchChange,
   onClearSearch,
@@ -745,18 +778,26 @@ function MarketHeroHeader({
   onToggleDark,
   fincasCount = 0,
   companiesCount = 24,
+  verifiedFincasCount = 0,
+  listedLotsCount = 0,
 }) {
   const tabs = [
     { id: 'fincas', label: 'Fincas', icon: Sprout, count: fincasCount },
     { id: 'empresas', label: 'Empresas', icon: Building2, count: companiesCount },
     { id: 'vender', label: 'Vender', icon: Tag, pro: !user },
   ];
+  const mobileCategories = currentTab === 'fincas'
+    ? MARKET_CATEGORIES.map(({ name, icon }) => ({ name, icon }))
+    : currentTab === 'empresas'
+      ? sectors.map((name) => ({ name, icon: Building2 }))
+      : [];
 
   const handleTab = (id) => {
     if (id === 'vender' && !user) {
       openAuth?.('login');
       return;
     }
+    if (id !== currentTab) jumpToTopInstant();
     onTabChange(id);
   };
 
@@ -770,26 +811,45 @@ function MarketHeroHeader({
         : { main: 'Mercado de', accent: 'Fincas' };
 
   return (
-    <section className="relative overflow-hidden border-b border-white/5 bg-gradient-to-b from-[#07170E] via-[#0B2114] to-[#08170D] pt-[calc(var(--header-h)_+_0.75rem)] pb-5 text-white sm:pt-[calc(var(--header-h)_+_2rem)] sm:pb-8">
-      {/* Luces atmosféricas con gradientes radiales */}
-      <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_-10%,rgba(34,197,94,0.22),transparent_55%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_88%_25%,rgba(212,160,74,0.14),transparent_45%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_8%_100%,rgba(144,192,70,0.14),transparent_45%)]" />
+    <section className={`market-hero relative overflow-hidden border-b border-white/5 bg-gradient-to-b from-[#07170E] via-[#0B2114] to-[#08170D] pt-[calc(var(--header-h)_+_0.75rem)] pb-5 text-white sm:pt-[calc(var(--header-h)_+_2rem)] sm:pb-8 ${currentTab === 'fincas' ? 'market-hero-fincas' : ''}`}>
+      {/* Collage del campo: fotos locales, sin servicios externos en runtime */}
+      <div className="market-hero-collage pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute inset-0 grid grid-cols-3 opacity-45">
+          <img src="/images/market/hero-campo.jpg" alt="" className="h-full w-full object-cover" />
+          <img src="/images/market/categoria-cafe.jpg" alt="" className="h-full w-full object-cover" />
+          <img src="/images/market/categoria-frutas.jpg" alt="" className="h-full w-full object-cover" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-[#07170E]/70 via-[#07170E]/80 to-[#07170E]/95" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_-10%,rgba(34,197,94,0.18),transparent_55%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_88%_25%,rgba(212,160,74,0.12),transparent_45%)]" />
       </div>
 
       {/* Palabra monumental de fondo, según la pestaña (Mercado / Empresas / Vender) */}
-      <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 select-none items-center justify-center overflow-hidden opacity-[0.04]" aria-hidden="true">
-        <span key={ghostWord} className="animate-fade-in whitespace-nowrap font-display text-[16vw] font-black tracking-tight text-white sm:text-[12vw]">
+      <div className="market-hero-ghost pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 select-none items-center justify-center overflow-hidden opacity-[0.04]" aria-hidden="true">
+        <span className="whitespace-nowrap font-display text-[16vw] font-black tracking-tight text-white sm:text-[12vw]">
           {ghostWord}
         </span>
       </div>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-4 text-center sm:mb-6">
+      <div className="market-hero-inner relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <nav className="market-mobile-tabs" role="tablist" aria-label="Secciones del mercado">
+          {tabs.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => handleTab(id)}
+              role="tab"
+              aria-selected={currentTab === id}
+              className={currentTab === id ? 'market-mobile-tab is-active' : 'market-mobile-tab'}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="market-hero-title mb-4 text-center sm:mb-6">
           <h1
-            key={heading.accent}
-            className="animate-fade-in font-display text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl"
+            className="font-display text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl"
             style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
           >
             {heading.main}{' '}
@@ -800,11 +860,23 @@ function MarketHeroHeader({
           <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-emerald-50/70 sm:text-sm">
             Encuentra productores, explora su oferta y conecta directamente con el campo.
           </p>
+          {currentTab === 'fincas' && (
+            <div className="market-mobile-stats" aria-label="Resumen del mercado de fincas">
+              <div>
+                <strong>{verifiedFincasCount}</strong>
+                <span>Fincas verificadas</span>
+              </div>
+              <div>
+                <strong>{listedLotsCount}</strong>
+                <span>Lotes publicados</span>
+              </div>
+            </div>
+          )}
         </div>
 
-        <div className="rounded-3xl border border-white/10 bg-white/[0.055] p-3 shadow-xl shadow-black/10 backdrop-blur-md sm:p-4">
-          <div className="relative mx-auto w-full max-w-3xl">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-lime-300" strokeWidth={1.75} />
+        <div className="market-hero-panel rounded-3xl border border-white/10 bg-white/[0.055] p-3 shadow-xl shadow-black/10 backdrop-blur-md sm:p-4">
+          <div className="market-hero-search relative mx-auto w-full max-w-3xl">
+            <Search className="market-hero-search-icon pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-lime-300" strokeWidth={1.75} />
             <input
               type="text"
               value={searchQuery}
@@ -817,7 +889,7 @@ function MarketHeroHeader({
                     ? 'Buscar empresas o cooperativas'
                     : 'Buscar en el mercado'
               }
-              className="h-12 w-full rounded-2xl border border-white/10 bg-[#07170E]/55 py-3 pl-11 pr-11 text-sm text-white placeholder-emerald-50/50 outline-none transition hover:bg-[#07170E]/75 focus:border-lime-300/70 focus:ring-4 focus:ring-lime-300/10"
+              className="market-hero-search-input h-12 w-full rounded-2xl border border-white/10 bg-[#07170E]/55 py-3 pl-11 pr-11 text-sm text-white placeholder-emerald-50/50 outline-none transition hover:bg-[#07170E]/75 focus:border-lime-300/70 focus:ring-4 focus:ring-lime-300/10"
             />
             {searchQuery && (
               <button
@@ -831,9 +903,10 @@ function MarketHeroHeader({
             )}
           </div>
 
-          <div className="mt-3 flex flex-col gap-3 border-t border-white/10 pt-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="max-w-full overflow-x-auto pb-0.5">
-              <div className="inline-flex min-w-max items-center gap-1 rounded-2xl border border-white/10 bg-black/10 p-1" role="tablist" aria-label="Vistas del mercado">
+          <div className="market-hero-controls mt-3 grid grid-cols-1 items-center gap-3 border-t border-white/10 pt-3 sm:grid-cols-[1fr_auto_1fr]">
+            <div className="hidden sm:block" aria-hidden="true" />
+            <div className="mx-auto w-full max-w-fit overflow-x-auto pb-0.5">
+              <div className="market-desktop-tabs inline-flex min-w-max items-center gap-1 rounded-2xl border border-white/10 bg-black/10 p-1" role="tablist" aria-label="Vistas del mercado">
                 {tabs.map(({ id, label, icon: Icon, count, pro }) => {
                   const active = currentTab === id;
                   return (
@@ -866,11 +939,32 @@ function MarketHeroHeader({
               </div>
             </div>
 
-            <div className="flex flex-shrink-0 items-center gap-2 self-end sm:self-auto">
+            <div className="flex flex-shrink-0 items-center justify-center gap-2 sm:justify-end">
               <ThemeToggle dark={dark} onToggle={onToggleDark} />
               <CartButton variant="inline" />
             </div>
           </div>
+
+          {mobileCategories.length > 0 && (
+            <nav className="market-mobile-categories" aria-label={currentTab === 'fincas' ? 'Categorías de fincas' : 'Sectores de empresas'}>
+              {mobileCategories.map(({ name, icon: Icon }) => {
+                const active = activeCategory === name;
+                const count = name === 'Todos' ? (currentTab === 'fincas' ? fincasCount : companiesCount) : null;
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() => onCategoryChange(name)}
+                    aria-pressed={active}
+                    className={active ? 'market-mobile-category is-active' : 'market-mobile-category'}
+                  >
+                    <Icon aria-hidden="true" />
+                    <span>{name}{count != null ? ` (${count})` : ''}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          )}
         </div>
       </div>
     </section>
@@ -960,6 +1054,8 @@ export default function MarketplacePage() {
       <MarketHeroHeader
         currentTab={currentTab}
         onTabChange={setActiveTab}
+        activeCategory={currentTab === 'fincas' ? productCategory : activeSector}
+        onCategoryChange={currentTab === 'fincas' ? setProductCategory : handleSectorSelect}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onClearSearch={clearSearch}
@@ -969,6 +1065,8 @@ export default function MarketplacePage() {
         onToggleDark={toggleDark}
         fincasCount={fincas.length}
         companiesCount={companies.length}
+        verifiedFincasCount={verifiedFincasCount}
+        listedLotsCount={listedLotsCount}
       />
 
       {/* Menú flotante de filtros (izquierda) */}
@@ -991,6 +1089,7 @@ export default function MarketplacePage() {
           sort={sortBy}
           onSortChange={setSortBy}
           highlightSlug={highlightSlug}
+          onToggleFilters={toggleFilterMenu}
         />
       ) : (
         <>
